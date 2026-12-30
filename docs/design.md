@@ -139,8 +139,12 @@ Choices that follow:
   page loads once more.
 - The starting page does not go through `my.home-assistant.io`. That website asks for the address too, shows a page of its own in
   between, and tells the extension nothing. It is only in the message for somebody else, whose address nobody knows.
-- Looking for Home Assistant needs no access to the address. Our own path and, in newer versions, `manifest.json` may be read by
-  everybody. In older ones, all there is to see is that something answers.
+- Looking for Home Assistant means looking whether two pictures load: its own icon, which every version has, and ours at
+  `/api/mind_the_meeting/icon.png`. Every website may show a picture of another, so nobody has to allow anything. Reading an
+  answer needs `Access-Control-Allow-Origin`, which Home Assistant does not send for what is not there, and the browser then lists
+  an error for the extension.
+- One such error is left. When a proxy answers in place of Home Assistant, for example while that restarts, the browser lists
+  that the report was blocked. Nothing is wrong then: the report is sent again.
 - The answers carry `Access-Control-Allow-Origin`, so the extension needs no access to the address and the browser asks nothing.
   The page has a strict content security policy, because it shares its address with Home Assistant.
 

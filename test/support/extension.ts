@@ -14,8 +14,10 @@ declare global {
       updateProfileConfiguration(change: { inDeveloperMode: boolean }): Promise<void>;
       updateExtensionConfiguration(change: {
         extensionId: string;
-        hostAccess: 'ON_CLICK' | 'ON_ALL_SITES';
+        hostAccess?: 'ON_CLICK' | 'ON_ALL_SITES';
+        errorCollection?: boolean;
       }): Promise<void>;
+      getExtensionInfo(id: string): Promise<{ runtimeErrors: { message: string }[] }>;
     };
   }
 }
@@ -144,6 +146,23 @@ export class Extension {
       } as const,
     );
     await settings.close();
+  }
+
+  /** From here on, what the browser lists under "Errors" on its extensions page. It only does so for developers. */
+  async watchErrors(): Promise<() => Promise<string[]>> {
+    const settings = await this.openExtensionsPage();
+    await settings.evaluate(async (extensionId) => {
+      await chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true });
+      await chrome.developerPrivate.updateExtensionConfiguration({
+        extensionId,
+        errorCollection: true,
+      });
+    }, this.files.id);
+    return () =>
+      settings.evaluate(async (id) => {
+        const { runtimeErrors } = await chrome.developerPrivate.getExtensionInfo(id);
+        return runtimeErrors.map(({ message }) => message);
+      }, this.files.id);
   }
 
   private async openExtensionsPage(): Promise<Page> {

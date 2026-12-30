@@ -162,6 +162,14 @@ class Extension:
         return await self.say("report", secret, message or said())
 
 
+@pytest.fixture(autouse=True)
+def nothing_that_will_stop_working(caplog):
+    """Home Assistant writes a line when an integration does something that a later version refuses."""
+    yield
+    lines = [each.getMessage() for part in ("setup", "call") for each in caplog.get_records(part)]
+    assert not [line for line in lines if "Detected that custom integration" in line]
+
+
 @pytest.fixture
 async def extension(hass, hass_client_no_auth):
     return Extension(hass, await hass_client_no_auth())
@@ -724,6 +732,20 @@ async def test_the_secret_half_of_a_browser_is_not_kept(hass, extension, code):
     kept = json.dumps([dict(entry.data), *(dict(one.data) for one in entry.subentries.values())])
     assert open_half(ANNA) in kept
     assert ANNA not in kept
+
+
+async def test_the_icon_is_there_while_mind_the_meeting_is(hass, hass_client_no_auth, code):
+    client = await hass_client_no_auth()
+
+    async def icon():
+        return await client.get("/api/mind_the_meeting/icon.png")
+
+    there = await icon()
+    assert (there.status, there.content_type) == (HTTPStatus.OK, "image/png")
+    # Or the browser would still show it after the removal.
+    assert there.headers["Cache-Control"] == "no-store"
+    await hass.config_entries.async_remove(household(hass).entry_id)
+    assert (await icon()).status == HTTPStatus.NOT_FOUND
 
 
 # ---- Over plain http -------------------------------------------------------------------------------------------------------

@@ -420,11 +420,11 @@
     "description": "After typing the address and pressing \"Go on\", until there is an answer."
   },
   "start_home_nothing": {
-    "message": "Nothing answers at this address. Open Home Assistant in this browser, and copy the address from there.",
+    "message": "Home Assistant isn't at this address. Open it in this browser, and copy the address from there.",
     "description": "An error under the field for the address."
   },
   "start_home_not_ready": {
-    "message": "$ADDRESS$ answers, and Mind the Meeting isn't in it yet. That takes two steps.",
+    "message": "Home Assistant is at $ADDRESS$. Mind the Meeting isn't in it yet, and that takes two steps.",
     "description": "After typing the address and pressing \"Go on\". The two steps are below it.",
     "placeholders": {
       "address": {

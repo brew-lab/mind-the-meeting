@@ -93,10 +93,10 @@ to can read it, and nobody who listens can send messages in your name. The secre
 - This is about our messages only. When you open Home Assistant itself at an `http` address, others on the network can read
   its pages and your login. That includes the window that shows the invitation.
 
-**If you type the address of your Home Assistant** on the starting page, the extension asks there whether Home Assistant and Mind the
-Meeting are at that address. It also tries `http`, `https` and port 8123 on the same computer, because people often leave them out. It
-says nothing about you, and does not keep what you typed. As with every website, whatever answers sees your network address and the
-version of your browser.
+**If you type the address of your Home Assistant** on the starting page, the extension looks whether Home Assistant and Mind the
+Meeting are there, by loading the icon of each. It also tries `http`, `https` and port 8123 on the same computer, because people often leave them out. It
+says nothing about you, and does not keep what you typed. As with every website, whatever answers sees your network address, the
+version of your browser, and cookies if it left some there itself.
 
 ## What stays in your browser, and until when
 
