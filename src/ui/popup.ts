@@ -66,14 +66,14 @@ function deliveryText({ delivery, enabled }: Status): string {
 
 async function refresh(): Promise<void> {
   try {
-    // All of it before anything is shown, or the popup would change its height while it opens.
-    const [status, { haUrl, name }] = await Promise.all([
-      ask({ type: 'get-status' }),
+    // All of it before anything is shown, or the popup would change its height while it opens. The status comes last, or
+    // it could be older than one that was sent to us in the meantime.
+    const [{ haUrl, name }] = await Promise.all([
       loadSettings(),
       document.fonts.load('1rem "Google Sans Flex"').catch(() => []),
     ]);
     write(element('connection'), t('popup_sends_to', apart(haUrl), apart(name)));
-    render(status);
+    render(await ask({ type: 'get-status' }));
   } catch {
     say('broken', t('not_answering'), 'note');
     element('content').hidden = true;

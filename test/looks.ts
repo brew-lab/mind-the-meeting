@@ -14,6 +14,7 @@ import type {
   Answers,
   Delivery,
   DiagStatus,
+  Found,
   Invitation,
   MeetingState,
   Settings,
@@ -108,18 +109,30 @@ const options = (
   settings: Partial<Settings>,
   after?: Look['after'],
   test?: Delivery,
+  found?: Found,
 ): Look => ({
   name,
   file: FILES.options,
-  answers: { 'get-status': state, 'send-test': test },
+  answers: { 'get-status': state, 'send-test': test, 'find-home': found },
   settings,
   after,
 });
 const click = (selector: string) => (page: Page) => page.locator(selector).click();
 
+const looked = (name: string, found: Found): Look => {
+  const look = async (page: Page) => {
+    await click('#me')(page);
+    await click('#find')(page);
+  };
+  return options(name, NOT_CONNECTED, {}, look, undefined, found);
+};
+
 const SETTINGS: Look[] = [
   options('start', NOT_CONNECTED, {}),
   options('for me', NOT_CONNECTED, {}, click('#me')),
+  looked('nothing there', { at: null }),
+  looked('two steps left', { at: HOME, ready: false }),
+  looked('ready', { at: HOME, ready: true }),
   options('for someone', NOT_CONNECTED, {}, async (page) => {
     await click('#someone')(page);
     await click('#copy')(page);
@@ -263,8 +276,9 @@ const LOOKS = [...POPUPS, ...SETTINGS, ...CONNECTING, ...CHECKS, ...INVITED];
 
 // ---- Taking the pictures --------------------------------------------------------------------------------------------
 
-/** Runs in the page before its own script: answers for the background. */
+/** Runs in the page before its own script: answers for the background, and keeps the real one from interrupting. */
 function answerWith(answers: Partial<Answers>): void {
+  chrome.runtime.onMessage.addListener = () => undefined;
   chrome.runtime.sendMessage = ((message: { type: keyof Answers }) =>
     Promise.resolve(answers[message.type])) as typeof chrome.runtime.sendMessage;
 }

@@ -120,10 +120,10 @@ export interface Delivery {
  */
 export type Problem = 'no-answer' | 'starting' | 'removed' | 'version';
 
-/** How a request to be let in went. */
 /** What answers at an address, and whether Mind the Meeting is in it. */
 export type Found = { at: string; ready: boolean } | { at: null };
 
+/** How a request to be let in went. */
 export type JoinAnswer =
   | { result: 'accepted'; name: string }
   | { result: 'taken' | 'no-invitation' | Exclude<Problem, 'removed'> };
