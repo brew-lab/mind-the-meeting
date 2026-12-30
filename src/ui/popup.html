@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html>
   <head>
     <meta charset="utf-8" />
-    <title>OnAir</title>
+    <title data-i18n="app_name"></title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="popup.js"></script>
   </head>
-  <body class="popup">
+  <body class="popup" hidden>
     <p id="broken" class="note" role="alert" hidden></p>
     <main id="content" hidden>
       <div id="reading" role="status">
-        <h1 id="title"></h1>
+        <h1 id="title" tabindex="-1"></h1>
         <p id="detail" class="quiet"></p>
         <ul class="lamp">
           <li id="camera" class="pane">
@@ -22,7 +22,7 @@
               <path class="gap" d="M4.5 3.5 21 20" />
               <path class="slash" d="M3.5 4.5 19.5 20.5" />
             </svg>
-            <span class="pane-name">Camera</span>
+            <span class="pane-name" data-i18n="camera"></span>
             <span class="pane-text"></span>
           </li>
           <li id="mic" class="pane">
@@ -32,34 +32,44 @@
               <path class="gap" d="M4.5 3.5 21 20" />
               <path class="slash" d="M3.5 4.5 19.5 20.5" />
             </svg>
-            <span class="pane-name">Microphone</span>
+            <span class="pane-name" data-i18n="mic"></span>
             <span class="pane-text"></span>
           </li>
         </ul>
       </div>
 
       <section id="access" hidden>
-        <button id="allow" class="primary" type="button">Allow Google Meet</button>
+        <button id="allow" class="primary" type="button" data-i18n="popup_allow"></button>
       </section>
 
       <section id="setup" hidden>
-        <h1>Not connected yet</h1>
-        <p>OnAir has no Home Assistant to tell, so it reads nothing from Meet.</p>
-        <button id="open-setup" class="primary" type="button">Set up</button>
+        <h1 id="not-connected" tabindex="-1" data-i18n="popup_not_connected"></h1>
+        <p data-i18n="popup_reads_nothing"></p>
+        <button id="open-setup" class="primary" type="button" data-i18n="set_up"></button>
+        <button id="try" type="button" aria-describedby="try-about" data-i18n="try_start"></button>
+        <p id="try-about" class="quiet" data-i18n="try_about"></p>
+      </section>
+
+      <section id="trying" hidden>
+        <p data-i18n="try_now"></p>
+        <div class="actions">
+          <button id="connect" class="primary" type="button" data-i18n="set_up"></button>
+          <button id="stop-trying" type="button" data-i18n="try_stop"></button>
+        </div>
       </section>
 
       <section id="sending" hidden>
         <label class="switch">
-          <span>Send to Home Assistant</span>
+          <span data-i18n="popup_send"></span>
           <input id="enabled" type="checkbox" role="switch" />
         </label>
         <p id="delivery" class="quiet"></p>
         <p id="connection" class="quiet"></p>
       </section>
 
-      <nav aria-label="More">
-        <button id="open-settings" class="link" type="button">Settings</button>
-        <button id="open-check" class="link" type="button">Guided check</button>
+      <nav data-i18n-aria-label="popup_more">
+        <button id="open-settings" class="link" type="button" data-i18n="settings"></button>
+        <button id="open-check" class="link" type="button" data-i18n="guided_check"></button>
       </nav>
     </main>
   </body>

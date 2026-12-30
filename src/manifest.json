@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "OnAir for Google Meet",
+  "name": "__MSG_extension_name__",
   "version": "0.3.0",
-  "description": "Tells Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on.",
+  "description": "__MSG_extension_description__",
+  "default_locale": "en",
   "minimum_chrome_version": "142",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxjjyeeg5A24gOrenEIeG1Ne/yTGsC2TzbUbCM9rMLycaQ8mqV4zsLEwHyqrF6QuEwtro5BK8uoNzf1CVkZRiFTcXSz7X3YEBwQffAj3U/IC4CEoKuBt1+5rE9HpOD7AdjkWF+5Xs1hM6Kfft8bFW8YgiEm6gng/eiFhYzqoMY0EoEEJDswg5S2Iuqmr6F2Wj3V3wE4H1XxJ36JvX/tv8N1fkzkE46lNcZQQgVWHe030bAbTsgSyiDCgtckHDEpZhN9QNEftI1E+Ebr7HoBFUPqU248urewloRG514C4/pXp2fk4bLABMoZelDLOtyTDJETcTaK7X7tJ6stjm5XEkuwIDAQAB",
   "icons": {
@@ -22,7 +23,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "OnAir"
+    "default_title": "__MSG_app_name__"
   },
   "options_ui": {
     "page": "options.html",

@@ -1,58 +1,57 @@
 <!doctype html>
-<html lang="en">
+<html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>OnAir</title>
+    <title data-i18n="app_name"></title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="options.js"></script>
   </head>
-  <body class="options">
+  <body class="options" hidden>
     <main>
       <header>
-        <h1>OnAir for Google Meet</h1>
-        <p>
-          OnAir tells your Home Assistant whether you're in a Google Meet call, and whether your
-          camera and microphone are on. It never sends meeting codes, names, sound or pictures.
-        </p>
+        <h1 data-i18n="start_title"></h1>
+        <p data-i18n="start_about"></p>
       </header>
 
       <section id="start" aria-labelledby="start-heading" hidden>
-        <h2 id="start-heading" tabindex="-1">Connect it to your home</h2>
+        <h2 id="start-heading" tabindex="-1" data-i18n="start_connect"></h2>
         <p id="disconnected" role="status"></p>
-        <p>
-          OnAir works with Home Assistant, the system that controls lights and devices in some
-          homes. Who looks after it in yours?
-        </p>
+        <p data-i18n="start_who"></p>
         <div class="actions">
-          <button id="me" type="button" aria-expanded="false" aria-controls="for-me">I do</button>
-          <button id="someone" type="button" aria-expanded="false" aria-controls="for-someone">
-            Someone else, or I'm not sure
-          </button>
+          <button
+            id="me"
+            type="button"
+            aria-expanded="false"
+            aria-controls="for-me"
+            data-i18n="start_me"
+          ></button>
+          <button
+            id="someone"
+            type="button"
+            aria-expanded="false"
+            aria-controls="for-someone"
+            data-i18n="start_someone"
+          ></button>
         </div>
 
         <div id="for-me" class="steps" hidden>
           <ol>
             <li>
-              <p>Install OnAir in Home Assistant.</p>
-              <a id="install" class="button primary" target="_blank" rel="noreferrer"
-                >Add OnAir to Home Assistant</a
-              >
-              <p class="quiet">
-                Needs Home Assistant 2026.11 or newer. With an older one, update it first, or use
-                HACS if you have it. Home Assistant can ask you to connect a free GitHub account.
-                Come back and press this button again after that.
-              </p>
+              <p data-i18n="start_install"></p>
+              <a
+                id="install"
+                class="button primary"
+                target="_blank"
+                rel="noreferrer"
+                data-i18n="start_install_link"
+              ></a>
+              <p class="quiet" data-i18n="start_install_needs"></p>
             </li>
             <li>
-              <p>
-                At the end, Home Assistant shows
-                <strong>Connect a computer or invite someone</strong>. Open that in this browser.
-              </p>
-              <a id="connect" target="_blank" rel="noreferrer"
-                >Already installed? Connect a computer</a
-              >
+              <p data-i18n="start_open_link"></p>
+              <a id="connect" target="_blank" rel="noreferrer" data-i18n="start_installed"></a>
             </li>
           </ol>
         </div>
@@ -60,54 +59,56 @@
         <div id="for-someone" class="steps" hidden>
           <ol>
             <li>
-              <label for="request">Send them this message.</label>
-              <textarea id="request" rows="8" readonly></textarea>
-              <button id="copy" type="button">Copy the message</button>
+              <label for="request" data-i18n="start_send"></label>
+              <textarea id="request" readonly></textarea>
+              <button id="copy" type="button" data-i18n="start_copy"></button>
               <p id="copied" role="status"></p>
             </li>
-            <li>Open the link they send you in this browser.</li>
+            <li data-i18n="start_open_theirs"></li>
           </ol>
         </div>
 
         <details>
-          <summary>I have a link, but it doesn't open OnAir</summary>
+          <summary data-i18n="start_have_link"></summary>
           <form id="link-form" novalidate>
-            <label for="link">Link from Home Assistant</label>
+            <label for="link" data-i18n="start_link"></label>
             <input
               id="link"
               type="text"
+              dir="ltr"
               inputmode="url"
               autocomplete="off"
               autocapitalize="none"
               spellcheck="false"
               aria-describedby="link-result"
             />
-            <button type="submit">Go on</button>
+            <button type="submit" data-i18n="start_link_go_on"></button>
             <p id="link-result" role="status"></p>
           </form>
         </details>
+
+        <div id="trying">
+          <h3 data-i18n="start_try"></h3>
+          <button id="try" type="button"></button>
+          <p id="try-how" role="status"></p>
+        </div>
       </section>
 
       <section id="connected" aria-labelledby="connected-heading" hidden>
-        <h2 id="connected-heading">Connected to Home Assistant</h2>
+        <h2 id="connected-heading" data-i18n="start_connected"></h2>
         <p id="origin"></p>
-        <p id="paused" class="note" hidden>
-          Sending is paused. Turn it back on from the OnAir button in your browser's toolbar.
-        </p>
+        <p id="paused" class="note" data-i18n="start_paused" hidden></p>
         <div class="actions">
-          <button id="test" type="button">Send a test</button>
-          <button id="disconnect" type="button">Disconnect</button>
+          <button id="test" type="button" data-i18n="start_test"></button>
+          <button id="disconnect" type="button" data-i18n="start_disconnect"></button>
         </div>
         <p id="test-result" role="status"></p>
       </section>
 
       <section id="check" aria-labelledby="check-heading" hidden>
-        <h2 id="check-heading">Is OnAir reading Meet correctly?</h2>
-        <p>
-          The guided check takes you through a call of your own, one step at a time, and shows
-          whether OnAir noticed each one.
-        </p>
-        <button id="open-check" type="button">Open the guided check</button>
+        <h2 id="check-heading" data-i18n="start_check"></h2>
+        <p data-i18n="start_check_about"></p>
+        <button id="open-check" type="button" data-i18n="start_check_open"></button>
       </section>
     </main>
   </body>

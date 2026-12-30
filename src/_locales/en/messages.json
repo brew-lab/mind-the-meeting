@@ -1,0 +1,1170 @@
+{
+  "language": {
+    "message": "en",
+    "description": "Not shown. The code of this language: the name of this folder, with - in place of _, such as de or pt-BR."
+  },
+  "sentences": {
+    "message": "$SENTENCE$ $NEXT$",
+    "description": "Puts two sentences after each other. If your language has no space between sentences, take it out.",
+    "placeholders": {
+      "sentence": {
+        "content": "$1",
+        "example": "OnAir couldn't reach Home Assistant."
+      },
+      "next": {
+        "content": "$2",
+        "example": "Last tried 12 seconds ago."
+      }
+    }
+  },
+  "extension_name": {
+    "message": "OnAir for Google Meet",
+    "description": "The name in the Chrome Web Store and in the list of extensions. \"OnAir\" and \"Google Meet\" are names and stay as they are. At most 75 characters."
+  },
+  "extension_description": {
+    "message": "Tells your own Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on.",
+    "description": "The short text in the Chrome Web Store and in the list of extensions. At most 132 characters."
+  },
+  "app_name": {
+    "message": "OnAir",
+    "description": "The title of the starting page and the popup, and what the button in the toolbar says before anything is known. A name, so it stays as it is."
+  },
+  "note": {
+    "message": "Note:",
+    "description": "Only for screen readers: said before a warning, where others see an exclamation mark."
+  },
+  "not_answering": {
+    "message": "OnAir has stopped responding. Turn it off and on again on your browser's extensions page.",
+    "description": "An error. The extensions page is the one at chrome://extensions."
+  },
+  "button_not_connected": {
+    "message": "OnAir: not connected to Home Assistant yet",
+    "description": "Shown when the mouse is on the button in the toolbar."
+  },
+  "button_none": {
+    "message": "OnAir: not in a call",
+    "description": "Shown when the mouse is on the button in the toolbar."
+  },
+  "button_lobby": {
+    "message": "OnAir: about to join, $CAMERA$, $MICROPHONE$",
+    "description": "Shown when the mouse is on the button in the toolbar. The camera and microphone are described by the texts that start with \"button_camera\" and \"button_mic\".",
+    "placeholders": {
+      "camera": {
+        "content": "$1",
+        "example": "camera on"
+      },
+      "microphone": {
+        "content": "$2",
+        "example": "microphone off"
+      }
+    }
+  },
+  "button_in_call": {
+    "message": "OnAir: in a call, $CAMERA$, $MICROPHONE$",
+    "description": "Shown when the mouse is on the button in the toolbar. The camera and microphone are described by the texts that start with \"button_camera\" and \"button_mic\".",
+    "placeholders": {
+      "camera": {
+        "content": "$1",
+        "example": "camera on"
+      },
+      "microphone": {
+        "content": "$2",
+        "example": "microphone off"
+      }
+    }
+  },
+  "button_unknown": {
+    "message": "OnAir: can't tell if you are in a call",
+    "description": "Shown when the mouse is on the button in the toolbar."
+  },
+  "button_camera_on": {
+    "message": "camera on",
+    "description": "Part of button_lobby and button_in_call."
+  },
+  "button_camera_off": {
+    "message": "camera off",
+    "description": "Part of button_lobby and button_in_call."
+  },
+  "button_camera_unknown": {
+    "message": "camera unknown",
+    "description": "Part of button_lobby and button_in_call. OnAir cannot tell whether the camera is on."
+  },
+  "button_mic_on": {
+    "message": "microphone on",
+    "description": "Part of button_lobby and button_in_call."
+  },
+  "button_mic_off": {
+    "message": "microphone off",
+    "description": "Part of button_lobby and button_in_call."
+  },
+  "button_mic_unknown": {
+    "message": "microphone unknown",
+    "description": "Part of button_lobby and button_in_call. OnAir cannot tell whether the microphone is on."
+  },
+  "button_no_access": {
+    "message": "Your browser does not let it read Google Meet",
+    "description": "A line of its own under the state, on the button in the toolbar. \"It\" is OnAir."
+  },
+  "button_unreadable": {
+    "message": "Meet's page can no longer be read properly",
+    "description": "A line of its own under the state, on the button in the toolbar."
+  },
+  "button_failing": {
+    "message": "Home Assistant is not getting this",
+    "description": "A line of its own under the state, on the button in the toolbar."
+  },
+  "button_trying": {
+    "message": "Only shown here, not sent",
+    "description": "A line of its own under the state, on the button in the toolbar."
+  },
+  "button_paused": {
+    "message": "Sending is paused",
+    "description": "A line of its own under the state, on the button in the toolbar."
+  },
+  "state_none": {
+    "message": "Not in a call",
+    "description": "The large title of the popup."
+  },
+  "state_lobby": {
+    "message": "In the lobby",
+    "description": "The large title of the popup. The lobby is the screen of Google Meet before you join, and where you wait to be let in."
+  },
+  "state_in_call": {
+    "message": "In a call",
+    "description": "The large title of the popup."
+  },
+  "state_unknown": {
+    "message": "Can't tell",
+    "description": "The large title of the popup. OnAir does not know whether you are in a call."
+  },
+  "detail_lobby": {
+    "message": "You haven't joined yet.",
+    "description": "Under the title \"In the lobby\"."
+  },
+  "detail_unknown": {
+    "message": "OnAir can't see whether you're in a call.",
+    "description": "Under the title \"Can't tell\"."
+  },
+  "detail_unreadable": {
+    "message": "Meet's page has changed, so OnAir can't read it reliably.",
+    "description": "Under the title \"Can't tell\"."
+  },
+  "detail_no_access": {
+    "message": "Your browser doesn't let OnAir read Google Meet.",
+    "description": "Under the title \"Can't tell\"."
+  },
+  "camera": {
+    "message": "Camera",
+    "description": "A label in the popup. What the camera does stands below it."
+  },
+  "device_camera_on": {
+    "message": "On",
+    "description": "About the camera."
+  },
+  "device_camera_off": {
+    "message": "Off",
+    "description": "About the camera."
+  },
+  "device_camera_unknown": {
+    "message": "Can't tell",
+    "description": "About the camera."
+  },
+  "device_camera_will_be_on": {
+    "message": "Will be on",
+    "description": "About the camera, before you join a call."
+  },
+  "device_camera_will_be_off": {
+    "message": "Will be off",
+    "description": "About the camera, before you join a call."
+  },
+  "mic": {
+    "message": "Microphone",
+    "description": "A label in the popup. What the microphone does stands below it."
+  },
+  "device_mic_on": {
+    "message": "On",
+    "description": "About the microphone."
+  },
+  "device_mic_off": {
+    "message": "Off",
+    "description": "About the microphone."
+  },
+  "device_mic_unknown": {
+    "message": "Can't tell",
+    "description": "About the microphone."
+  },
+  "device_mic_will_be_on": {
+    "message": "Will be on",
+    "description": "About the microphone, before you join a call."
+  },
+  "device_mic_will_be_off": {
+    "message": "Will be off",
+    "description": "About the microphone, before you join a call."
+  },
+  "popup_allow": {
+    "message": "Allow Google Meet",
+    "description": "A button. It makes the browser ask whether OnAir may read Google Meet."
+  },
+  "popup_not_connected": {
+    "message": "Not connected yet",
+    "description": "The title of the popup before OnAir is connected."
+  },
+  "popup_reads_nothing": {
+    "message": "OnAir has no Home Assistant to tell, so it reads nothing from Meet.",
+    "description": "Under the title \"Not connected yet\"."
+  },
+  "set_up": {
+    "message": "Set up",
+    "description": "A button that opens the starting page."
+  },
+  "try_start": {
+    "message": "Try it here first",
+    "description": "A button. OnAir then shows what it sees in Google Meet, only in this browser, without Home Assistant."
+  },
+  "try_stop": {
+    "message": "Stop",
+    "description": "A button that ends what \"Try it here first\" started."
+  },
+  "try_about": {
+    "message": "Shows your next call here. Nothing is sent.",
+    "description": "In the popup, about the button \"Try it here first\"."
+  },
+  "try_now": {
+    "message": "Only shown here. Nothing is sent.",
+    "description": "In the popup, below what OnAir sees, after \"Try it here first\"."
+  },
+  "popup_send": {
+    "message": "Send to Home Assistant",
+    "description": "A switch."
+  },
+  "popup_paused": {
+    "message": "Paused. To Home Assistant, you are not in a call.",
+    "description": "Under the switch \"Send to Home Assistant\" when it is off."
+  },
+  "popup_sends_to": {
+    "message": "Sends to $ADDRESS$ as $NAME$.",
+    "description": "Under the switch \"Send to Home Assistant\".",
+    "placeholders": {
+      "address": {
+        "content": "$1",
+        "example": "http://homeassistant.local:8123"
+      },
+      "name": {
+        "content": "$2",
+        "example": "Anna"
+      }
+    }
+  },
+  "popup_more": {
+    "message": "More",
+    "description": "Only for screen readers: what the links at the bottom of the popup are called together."
+  },
+  "settings": {
+    "message": "Settings",
+    "description": "A link in the popup, and a word in delivery_not_set_up."
+  },
+  "guided_check": {
+    "message": "Guided check",
+    "description": "A link in the popup, and the title of the window that it opens."
+  },
+  "delivery_never": {
+    "message": "Nothing sent to Home Assistant yet.",
+    "description": "How sending goes."
+  },
+  "delivery_up_to_date": {
+    "message": "Home Assistant is up to date.",
+    "description": "How sending goes."
+  },
+  "delivery_not_set_up": {
+    "message": "OnAir isn't connected to Home Assistant yet, so connect it in Settings.",
+    "description": "How sending goes. \"Settings\" is the text called settings."
+  },
+  "problem_no_answer": {
+    "message": "Home Assistant doesn't answer for OnAir, so check that it's running, that this computer can open it, and that OnAir is still added there.",
+    "description": "An error: what is wrong, and what to do about it."
+  },
+  "problem_starting": {
+    "message": "Home Assistant is still starting, or OnAir is switched off in it, so wait a minute or look there.",
+    "description": "An error: what is wrong, and what to do about it."
+  },
+  "problem_removed": {
+    "message": "Home Assistant no longer knows this browser, so ask for a new invitation to connect it again.",
+    "description": "An error: what is wrong, and what to do about it."
+  },
+  "problem_version": {
+    "message": "Home Assistant's OnAir integration and this extension don't understand each other, so update both.",
+    "description": "An error: what is wrong, and what to do about it. \"Integration\" must be as Home Assistant shows it in your language."
+  },
+  "problem_certificate": {
+    "message": "If your browser warns about this address's certificate, OnAir can't use it, even after you accepted the warning. Use an address with a valid certificate, or your http address at home.",
+    "description": "Follows problem_no_answer when the address starts with https."
+  },
+  "problem_invitation": {
+    "message": "This invitation no longer works. Ask whoever looks after Home Assistant for a new one: they find it there under Devices & services, OnAir, \"Connect or invite\".",
+    "description": "An error. \"Devices & services\" and \"Connect or invite\" must be as Home Assistant shows them in your language."
+  },
+  "test_works": {
+    "message": "It works. Home Assistant got the test.",
+    "description": "After pressing \"Send a test\"."
+  },
+  "last_updated_now": {
+    "message": "Home Assistant updated just now.",
+    "description": "When Home Assistant was last told something: less than 10 seconds ago."
+  },
+  "last_updated_ago": {
+    "message": "Home Assistant updated $AGO$.",
+    "description": "When Home Assistant was last told something. The browser writes the time, in your language.",
+    "placeholders": {
+      "ago": {
+        "content": "$1",
+        "example": "12 seconds ago"
+      }
+    }
+  },
+  "last_updated_at": {
+    "message": "Home Assistant updated at $TIME$.",
+    "description": "When Home Assistant was last told something: today.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:45 PM"
+      }
+    }
+  },
+  "last_updated_on": {
+    "message": "Home Assistant updated on $DAY$ at $TIME$.",
+    "description": "When Home Assistant was last told something: on an earlier day.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "December 28"
+      },
+      "time": {
+        "content": "$2",
+        "example": "2:45 PM"
+      }
+    }
+  },
+  "last_tried_now": {
+    "message": "Last tried just now.",
+    "description": "Follows an error: when it was last tried, less than 10 seconds ago."
+  },
+  "last_tried_ago": {
+    "message": "Last tried $AGO$.",
+    "description": "Follows an error: when it was last tried. The browser writes the time, in your language.",
+    "placeholders": {
+      "ago": {
+        "content": "$1",
+        "example": "12 seconds ago"
+      }
+    }
+  },
+  "last_tried_at": {
+    "message": "Last tried at $TIME$.",
+    "description": "Follows an error: when it was last tried, today.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:45 PM"
+      }
+    }
+  },
+  "last_tried_on": {
+    "message": "Last tried on $DAY$ at $TIME$.",
+    "description": "Follows an error: when it was last tried, on an earlier day.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "December 28"
+      },
+      "time": {
+        "content": "$2",
+        "example": "2:45 PM"
+      }
+    }
+  },
+  "start_title": {
+    "message": "OnAir for Google Meet",
+    "description": "The title of the starting page. \"OnAir\" and \"Google Meet\" are names and stay as they are."
+  },
+  "start_about": {
+    "message": "OnAir tells your Home Assistant whether you're in a Google Meet call, and whether your camera and microphone are on. It never sends meeting codes, other people's names, sound or pictures.",
+    "description": "Under the title of the starting page. The second sentence is a promise, so keep it exact."
+  },
+  "start_connect": {
+    "message": "Connect it to your home",
+    "description": "A heading on the starting page. \"It\" is OnAir."
+  },
+  "start_who": {
+    "message": "OnAir works with Home Assistant, the system that controls lights and devices in some homes. Who looks after it in yours?",
+    "description": "The two buttons below it are the answers: \"I do\" and \"Someone else, or I'm not sure\"."
+  },
+  "start_me": {
+    "message": "I do",
+    "description": "A button: the answer to \"Who looks after it in yours?\""
+  },
+  "start_someone": {
+    "message": "Someone else, or I'm not sure",
+    "description": "A button: the answer to \"Who looks after it in yours?\""
+  },
+  "start_install": {
+    "message": "Install OnAir in Home Assistant.",
+    "description": "The first of two steps."
+  },
+  "start_install_link": {
+    "message": "Add OnAir to Home Assistant",
+    "description": "A button that opens Home Assistant."
+  },
+  "start_install_needs": {
+    "message": "Needs Home Assistant 2026.11 or newer. With an older one, update it first, or use HACS if you have it. Home Assistant can ask you to connect a free GitHub account. Come back and press this button again after that.",
+    "description": "Under the button \"Add OnAir to Home Assistant\". HACS and GitHub are names."
+  },
+  "start_open_link": {
+    "message": "At the end, Home Assistant shows **Connect a computer or invite someone**. Open that in this browser.",
+    "description": "The second of two steps. The part between ** and ** is bold: a link in Home Assistant, which must be as Home Assistant shows it in your language."
+  },
+  "start_installed": {
+    "message": "Already installed? Connect a computer",
+    "description": "A link that opens Home Assistant."
+  },
+  "start_send": {
+    "message": "Send them this message.",
+    "description": "The first of two steps, and the label of the message below it."
+  },
+  "start_message": {
+    "message": "Could you add OnAir to our Home Assistant? It shows at home when I'm in a Google Meet call, and whether my camera and microphone are on, so that a light by the door can warn people before they open it.\n\n1. Open this link and install OnAir:\n$LINK$\n\n2. At the end, Home Assistant shows an invitation. Please send it to me.",
+    "description": "A message that people send to somebody they live with, under their own name. Write it the way people write to each other.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "https://my.home-assistant.io/redirect/…"
+      }
+    }
+  },
+  "start_copy": {
+    "message": "Copy the message",
+    "description": "A button."
+  },
+  "start_copied": {
+    "message": "Copied.",
+    "description": "After pressing \"Copy the message\"."
+  },
+  "start_copy_yourself": {
+    "message": "Copy the marked text yourself, for example with Ctrl+C.",
+    "description": "After pressing \"Copy the message\", when the browser did not allow it."
+  },
+  "start_open_theirs": {
+    "message": "Open the link they send you in this browser.",
+    "description": "The second of two steps."
+  },
+  "start_have_link": {
+    "message": "I have a link, but it doesn't open OnAir",
+    "description": "Opens a field to paste the link into."
+  },
+  "start_link": {
+    "message": "Link from Home Assistant",
+    "description": "The label of the field for the link."
+  },
+  "start_link_go_on": {
+    "message": "Go on",
+    "description": "The button beside the field for the link."
+  },
+  "start_link_wrong": {
+    "message": "That isn't the whole link. Copy it again, from http to the last character.",
+    "description": "An error under the field for the link."
+  },
+  "start_try": {
+    "message": "Want to see it work first?",
+    "description": "A small heading on the starting page, above the button \"Try it here first\"."
+  },
+  "start_try_how": {
+    "message": "Open Google Meet in this browser and start a call. Then choose the OnAir button in the toolbar: it shows whether you're in a call, and whether your camera and microphone are on. Nothing is sent, and it stops when you close the browser.",
+    "description": "After pressing \"Try it here first\"."
+  },
+  "start_connected": {
+    "message": "Connected to Home Assistant",
+    "description": "A heading in the settings."
+  },
+  "start_sends_to": {
+    "message": "OnAir sends to $ADDRESS$ as $NAME$.",
+    "description": "In the settings, under \"Connected to Home Assistant\".",
+    "placeholders": {
+      "address": {
+        "content": "$1",
+        "example": "http://homeassistant.local:8123"
+      },
+      "name": {
+        "content": "$2",
+        "example": "Anna"
+      }
+    }
+  },
+  "start_paused": {
+    "message": "Sending is paused. Turn it back on from the OnAir button in your browser's toolbar.",
+    "description": "In the settings, under \"Connected to Home Assistant\"."
+  },
+  "start_test": {
+    "message": "Send a test",
+    "description": "A button in the settings."
+  },
+  "start_testing": {
+    "message": "Sending…",
+    "description": "After pressing \"Send a test\", until there is an answer."
+  },
+  "start_disconnect": {
+    "message": "Disconnect",
+    "description": "A button in the settings."
+  },
+  "start_disconnected": {
+    "message": "Disconnected. To remove your sensors too, delete this browser in Home Assistant, under Devices & services, OnAir.",
+    "description": "After pressing \"Disconnect\". \"Devices & services\" must be as Home Assistant shows it in your language."
+  },
+  "start_check": {
+    "message": "Is OnAir reading Meet correctly?",
+    "description": "A heading, above the button \"Open the guided check\"."
+  },
+  "start_check_about": {
+    "message": "The guided check takes you through a call of your own, one step at a time, and shows whether OnAir noticed each one.",
+    "description": "Above the button \"Open the guided check\"."
+  },
+  "start_check_open": {
+    "message": "Open the guided check",
+    "description": "A button."
+  },
+  "connect_title": {
+    "message": "Connect OnAir",
+    "description": "The title of the window that asks whether to connect."
+  },
+  "connect_nothing": {
+    "message": "Open your invitation again",
+    "description": "The heading when there is nothing to connect to."
+  },
+  "connect_nothing_why": {
+    "message": "This one was already used, or it's from before your browser restarted.",
+    "description": "Under \"Open your invitation again\"."
+  },
+  "connect_ask": {
+    "message": "Connect to Home Assistant?",
+    "description": "The heading of the window. The address stands below it."
+  },
+  "connect_only_if": {
+    "message": "Only continue if you or someone you live with sent you this link, or if you set it up.",
+    "description": "A warning."
+  },
+  "connect_knows": {
+    "message": "What it will know",
+    "description": "A heading. \"It\" is Home Assistant."
+  },
+  "connect_knows_call": {
+    "message": "Whether you're in a Google Meet call, or about to join one",
+    "description": "In the list under \"What it will know\"."
+  },
+  "connect_knows_devices": {
+    "message": "Whether your camera and microphone are on there",
+    "description": "In the list under \"What it will know\". \"There\" is in Google Meet."
+  },
+  "connect_privacy": {
+    "message": "Everyone who can sign in to this Home Assistant can see this, and it keeps a history. It never gets meeting codes, other people's names, sound or pictures. OnAir reads nothing from Meet before you connect, unless you try it first.",
+    "description": "What people agree to when they connect, so keep it exact. \"Try it first\" is what the button \"Try it here first\" does."
+  },
+  "connect_plain": {
+    "message": "The connection to this address isn't encrypted, so others on the same network could read along.",
+    "description": "A remark about an address that starts with http, in the home network."
+  },
+  "connect_exposed": {
+    "message": "This address isn't encrypted and doesn't look like one on your own network. Others could read what OnAir sends, or fake it. If you have an https address, use an invitation from there.",
+    "description": "A warning about an address that starts with http, on the internet."
+  },
+  "connect_already": {
+    "message": "OnAir already tells $ADDRESS$, as $NAME$. Connecting here replaces that.",
+    "description": "When this browser is connected to a Home Assistant already.",
+    "placeholders": {
+      "address": {
+        "content": "$1",
+        "example": "http://homeassistant.local:8123"
+      },
+      "name": {
+        "content": "$2",
+        "example": "Anna"
+      }
+    }
+  },
+  "connect_name": {
+    "message": "Your name",
+    "description": "The label of a field."
+  },
+  "connect_name_example": {
+    "message": "Anna",
+    "description": "A first name that is common where your language is spoken. Shown in connect_preview until a name is typed."
+  },
+  "connect_name_missing": {
+    "message": "Type a name, so that Home Assistant can tell people apart.",
+    "description": "An error under the field \"Your name\"."
+  },
+  "connect_preview": {
+    "message": "Home Assistant will call it \"$NAME$ Google Meet\".",
+    "description": "Under the field \"Your name\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Anna"
+      }
+    }
+  },
+  "connect_yes": {
+    "message": "Connect",
+    "description": "A button."
+  },
+  "connect_no": {
+    "message": "Cancel",
+    "description": "A button that closes the window."
+  },
+  "connect_connecting": {
+    "message": "Connecting…",
+    "description": "After pressing \"Connect\", until there is an answer."
+  },
+  "connect_taken": {
+    "message": "Home Assistant already knows $NAME$",
+    "description": "A heading, when somebody has this name already.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Anna"
+      }
+    }
+  },
+  "connect_taken_you": {
+    "message": "Is that you?",
+    "description": "The three buttons below it are the answers."
+  },
+  "connect_replace": {
+    "message": "Replace it",
+    "description": "A button. This browser takes the place of the one with the same name."
+  },
+  "connect_replace_about": {
+    "message": "I reinstalled OnAir, or have a new computer. Automations go on working.",
+    "description": "In the button \"Replace it\". \"Automations\" must be as Home Assistant shows it in your language."
+  },
+  "connect_keep_both": {
+    "message": "Keep both",
+    "description": "A button. This browser gets a name of its own."
+  },
+  "connect_keep_both_about": {
+    "message": "This is another computer. It gets a number, such as \"$NAME$ 2\".",
+    "description": "In the button \"Keep both\".",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Anna"
+      }
+    }
+  },
+  "connect_rename": {
+    "message": "Choose another name",
+    "description": "A button."
+  },
+  "connect_done": {
+    "message": "Connected as $NAME$",
+    "description": "The heading when it has worked.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Anna"
+      }
+    }
+  },
+  "connect_done_about": {
+    "message": "That's all. Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use the OnAir button in your browser's toolbar.",
+    "description": "Under \"Connected as Anna\"."
+  },
+  "connect_close": {
+    "message": "Close",
+    "description": "A button that closes the window."
+  },
+  "check_title": {
+    "message": "OnAir guided check",
+    "description": "The title of the window of the guided check."
+  },
+  "check_about": {
+    "message": "You go through eight steps in a Meet call of your own, and OnAir shows whether it noticed each one. Everything stays in this browser unless you save the report and share it yourself.",
+    "description": "The start of the guided check."
+  },
+  "check_headset": {
+    "message": "Also offer Meet a pretend headset",
+    "description": "A box to tick."
+  },
+  "check_headset_about": {
+    "message": "An experiment to see whether Meet tells headsets when you mute. It only listens. If Meet offers it in its settings, choose **$HEADSET$**.",
+    "description": "Under \"Also offer Meet a pretend headset\". The part between ** and ** is bold: the name of the headset, which is the same in every language.",
+    "placeholders": {
+      "headset": {
+        "content": "$1",
+        "example": "OnAir status listener"
+      }
+    }
+  },
+  "check_start": {
+    "message": "Start the check",
+    "description": "A button."
+  },
+  "check_not_started": {
+    "message": "The check couldn't start. Reload OnAir on your browser's extensions page, then try again.",
+    "description": "An error. The extensions page is the one at chrome://extensions."
+  },
+  "check_not_reading": {
+    "message": "OnAir isn't reading Meet now. In the OnAir popup, choose \"Set up\" or \"Try it here first\". Then start the check.",
+    "description": "An error, when OnAir is no longer connected. The popup is what opens when you click the OnAir button in the toolbar, and its buttons are the texts set_up and try_start."
+  },
+  "check_open_meet": {
+    "message": "Open a new meeting, or reload your Meet tab",
+    "description": "A heading: what to do first."
+  },
+  "check_open_meet_why": {
+    "message": "OnAir can only check pages that load after this point.",
+    "description": "Under \"Open a new meeting, or reload your Meet tab\"."
+  },
+  "check_open_meet_stop": {
+    "message": "Stop at the screen before you join. If Meet takes you straight into the call, reload the tab.",
+    "description": "Under \"Open a new meeting, or reload your Meet tab\"."
+  },
+  "check_open_meet_headset": {
+    "message": "Then open Meet's settings. If they offer a headset called **$HEADSET$**, choose it. If your browser opens a list of devices of its own, that headset isn't in it. Close the list, and Meet still gets the headset.",
+    "description": "Only with the pretend headset. The part between ** and ** is bold: the name of the headset, which is the same in every language.",
+    "placeholders": {
+      "headset": {
+        "content": "$1",
+        "example": "OnAir status listener"
+      }
+    }
+  },
+  "check_open_meet_window": {
+    "message": "A click on Meet can hide this window. Alt+Tab or the taskbar brings it back.",
+    "description": "Under \"Open a new meeting, or reload your Meet tab\"."
+  },
+  "check_not_loaded": {
+    "message": "OnAir hasn't seen a Meet page load since the check started. Reload your Meet tab, then press the button again. If you already have, look in the OnAir popup whether it may read Google Meet.",
+    "description": "A warning. The popup is what opens when you click the OnAir button in the toolbar."
+  },
+  "check_done": {
+    "message": "I've done that",
+    "description": "A button: the user has done what the heading above it asks."
+  },
+  "check_step": {
+    "message": "Step $NUMBER$ of $STEPS$",
+    "description": "Above the instruction.",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "3"
+      },
+      "steps": {
+        "content": "$2",
+        "example": "8"
+      }
+    }
+  },
+  "check_pre_join": {
+    "message": "Before you join",
+    "description": "The name of a step, in the list."
+  },
+  "check_pre_join_do": {
+    "message": "Stay on the screen before you join, and turn your camera and microphone on there. If your browser asks, allow Meet to use them.",
+    "description": "An instruction."
+  },
+  "check_joined": {
+    "message": "Joined",
+    "description": "The name of a step, in the list."
+  },
+  "check_joined_do": {
+    "message": "Join the call with your camera and microphone on.",
+    "description": "An instruction."
+  },
+  "check_muted": {
+    "message": "Muted",
+    "description": "The name of a step, in the list."
+  },
+  "check_muted_do": {
+    "message": "Mute your microphone in Meet.",
+    "description": "An instruction."
+  },
+  "check_unmuted": {
+    "message": "Unmuted",
+    "description": "The name of a step, in the list."
+  },
+  "check_unmuted_do": {
+    "message": "Unmute your microphone.",
+    "description": "An instruction."
+  },
+  "check_camera_off": {
+    "message": "Camera off",
+    "description": "The name of a step, in the list."
+  },
+  "check_camera_off_do": {
+    "message": "Turn your camera off in Meet.",
+    "description": "An instruction."
+  },
+  "check_camera_on": {
+    "message": "Camera on",
+    "description": "The name of a step, in the list."
+  },
+  "check_camera_on_do": {
+    "message": "Turn your camera back on.",
+    "description": "An instruction."
+  },
+  "check_background": {
+    "message": "Meet in the background",
+    "description": "The name of a step, in the list."
+  },
+  "check_background_do": {
+    "message": "Open another tab in the same window, so that Meet is behind it, then press the button here.",
+    "description": "An instruction."
+  },
+  "check_left": {
+    "message": "Left",
+    "description": "The name of a step, in the list: the user has left the call. Not the direction."
+  },
+  "check_left_do": {
+    "message": "Go back to Meet and leave the call. Stay on the page Meet shows next.",
+    "description": "An instruction."
+  },
+  "check_again": {
+    "message": "Check again",
+    "description": "A button, after a step that did not match."
+  },
+  "check_go_on": {
+    "message": "Go on anyway",
+    "description": "A button, after a step that did not match."
+  },
+  "check_step_matched": {
+    "message": "$STEP$: matched.",
+    "description": "About the step before this one.",
+    "placeholders": {
+      "step": {
+        "content": "$1",
+        "example": "Muted"
+      }
+    }
+  },
+  "check_step_wrong": {
+    "message": "That didn't match.",
+    "description": "Followed by check_expected and check_saw."
+  },
+  "check_expected": {
+    "message": "Expected $WHAT$.",
+    "description": "What OnAir should have seen: one or more of the texts that start with \"saw\", such as \"a call and camera on\".",
+    "placeholders": {
+      "what": {
+        "content": "$1",
+        "example": "a call and camera on"
+      }
+    }
+  },
+  "check_saw": {
+    "message": "OnAir saw $WHAT$.",
+    "description": "What OnAir saw instead: one or more of the texts that start with \"saw\", such as \"a call and camera off\".",
+    "placeholders": {
+      "what": {
+        "content": "$1",
+        "example": "a call and camera off"
+      }
+    }
+  },
+  "check_saw_else": {
+    "message": "OnAir saw something else.",
+    "description": "In place of check_expected and check_saw, when it cannot say more."
+  },
+  "saw_none": {
+    "message": "no call",
+    "description": "Part of check_expected and check_saw."
+  },
+  "saw_lobby": {
+    "message": "the lobby",
+    "description": "Part of check_expected and check_saw. The lobby is the screen of Google Meet before you join."
+  },
+  "saw_in_call": {
+    "message": "a call",
+    "description": "Part of check_expected and check_saw."
+  },
+  "saw_unknown": {
+    "message": "a page it could not read",
+    "description": "Part of check_saw. \"It\" is OnAir."
+  },
+  "saw_camera_on": {
+    "message": "camera on",
+    "description": "Part of check_expected and check_saw."
+  },
+  "saw_camera_off": {
+    "message": "camera off",
+    "description": "Part of check_expected and check_saw."
+  },
+  "saw_camera_unknown": {
+    "message": "camera not readable",
+    "description": "Part of check_saw."
+  },
+  "saw_mic_on": {
+    "message": "microphone on",
+    "description": "Part of check_expected and check_saw."
+  },
+  "saw_mic_off": {
+    "message": "microphone off",
+    "description": "Part of check_expected and check_saw."
+  },
+  "saw_mic_unknown": {
+    "message": "microphone not readable",
+    "description": "Part of check_saw."
+  },
+  "check_result_now": {
+    "message": "Now",
+    "description": "In the list, beside the step that the user is at."
+  },
+  "check_result_open": {
+    "message": "Not checked",
+    "description": "In the list, beside a step that was left out."
+  },
+  "check_result_matched": {
+    "message": "Matched",
+    "description": "In the list, beside a step that OnAir noticed."
+  },
+  "check_result_wrong": {
+    "message": "Didn't match",
+    "description": "In the list, beside a step that OnAir did not notice."
+  },
+  "check_matched_one": {
+    "message": "$MATCHED$ of $STEPS$ matched",
+    "description": "The heading at the end, when 1 step matched. Your language can have more forms than one and other: see CONTRIBUTING.md.",
+    "placeholders": {
+      "matched": {
+        "content": "$1",
+        "example": "1"
+      },
+      "steps": {
+        "content": "$2",
+        "example": "8"
+      }
+    }
+  },
+  "check_matched_other": {
+    "message": "$MATCHED$ of $STEPS$ matched",
+    "description": "The heading at the end, when any other number of steps matched.",
+    "placeholders": {
+      "matched": {
+        "content": "$1",
+        "example": "7"
+      },
+      "steps": {
+        "content": "$2",
+        "example": "8"
+      }
+    }
+  },
+  "check_all_matched": {
+    "message": "OnAir noticed every step. As meetings go, it was a short one.",
+    "description": "The end of the guided check. The second sentence is a dry remark. Leave it out if it does not work in your language."
+  },
+  "check_some_wrong": {
+    "message": "Some steps did not match. The report helps to find out why.",
+    "description": "The end of the guided check."
+  },
+  "check_some_skipped": {
+    "message": "The check ended before every step was done.",
+    "description": "The end of the guided check."
+  },
+  "check_save": {
+    "message": "Save report",
+    "description": "A button that saves a file."
+  },
+  "check_restart": {
+    "message": "Start again",
+    "description": "A button."
+  },
+  "check_report_about": {
+    "message": "The report has times, what was on or off, which of Meet's known buttons were found, how many people Meet showed, how wide its window was, how its connections behaved and your browser's version. It has no meeting codes, names or words from the page. Starting again deletes it.",
+    "description": "About the file behind the button \"Save report\". This is a promise, so keep it exact. \"Starting again\" is the button \"Start again\"."
+  },
+  "check_stop": {
+    "message": "End the check here",
+    "description": "A link."
+  },
+  "signs": {
+    "message": "What else changed in Meet",
+    "description": "Opens a list for the curious, with the texts that start with \"sign\"."
+  },
+  "signs_about": {
+    "message": "Whether anything besides Meet's buttons shows these changes. It may help later.",
+    "description": "Under \"What else changed in Meet\"."
+  },
+  "signs_line": {
+    "message": "$STEP$: $SIGNS$",
+    "description": "A line in the list: a step of the check, and what changed at that moment.",
+    "placeholders": {
+      "step": {
+        "content": "$1",
+        "example": "Muted"
+      },
+      "signs": {
+        "content": "$2",
+        "example": "the sent track was switched off"
+      }
+    }
+  },
+  "signs_and": {
+    "message": "$SIGN$; $NEXT$",
+    "description": "Joins two things that changed at the same moment.",
+    "placeholders": {
+      "sign": {
+        "content": "$1",
+        "example": "the sent track was switched off"
+      },
+      "next": {
+        "content": "$2",
+        "example": "a volume went to zero"
+      }
+    }
+  },
+  "signs_none": {
+    "message": "no sign of it besides the buttons",
+    "description": "Part of signs_line."
+  },
+  "signs_not_recorded": {
+    "message": "not recorded",
+    "description": "Part of signs_line and signs_headset."
+  },
+  "signs_headset": {
+    "message": "Pretend headset: $USE$",
+    "description": "A line in the list: what Meet did with the pretend headset.",
+    "placeholders": {
+      "use": {
+        "content": "$1",
+        "example": "Meet used its lights"
+      }
+    }
+  },
+  "sign_connection_new": {
+    "message": "a connection became new",
+    "description": "Part of signs_line. The connection has just been made and has nothing to do yet."
+  },
+  "sign_connection_connecting": {
+    "message": "a connection became connecting",
+    "description": "Part of signs_line. The connection is looking for a way to the other side."
+  },
+  "sign_connection_connected": {
+    "message": "a connection became connected",
+    "description": "Part of signs_line. The connection works."
+  },
+  "sign_connection_disconnected": {
+    "message": "a connection became disconnected",
+    "description": "Part of signs_line. The connection stopped working, and may come back by itself."
+  },
+  "sign_connection_failed": {
+    "message": "a connection became failed",
+    "description": "Part of signs_line. The connection found no way to the other side."
+  },
+  "sign_connection_closed": {
+    "message": "a connection became closed",
+    "description": "Part of signs_line. The connection was ended."
+  },
+  "sign_connection_ended": {
+    "message": "a connection was closed",
+    "description": "Part of signs_line."
+  },
+  "sign_sender_empty": {
+    "message": "a sender was given nothing to send",
+    "description": "Part of signs_line. A sender is the part of a connection that sends sound or pictures."
+  },
+  "sign_sender_first": {
+    "message": "a sender that had nothing got a track",
+    "description": "Part of signs_line. A track is the sound of a microphone or the picture of a camera."
+  },
+  "sign_sender_new": {
+    "message": "a sender got a new track",
+    "description": "Part of signs_line."
+  },
+  "sign_call_light_on": {
+    "message": "the headset's call light was set on",
+    "description": "Part of signs_line."
+  },
+  "sign_call_light_off": {
+    "message": "the headset's call light was set off",
+    "description": "Part of signs_line."
+  },
+  "sign_mute_light_on": {
+    "message": "the headset's mute light was set on",
+    "description": "Part of signs_line."
+  },
+  "sign_mute_light_off": {
+    "message": "the headset's mute light was set off",
+    "description": "Part of signs_line."
+  },
+  "sign_volume_down": {
+    "message": "a volume went to zero",
+    "description": "Part of signs_line."
+  },
+  "sign_volume_up": {
+    "message": "a volume came up from zero",
+    "description": "Part of signs_line."
+  },
+  "sign_mic_linked": {
+    "message": "the microphone's sound was connected",
+    "description": "Part of signs_line."
+  },
+  "sign_mic_unlinked": {
+    "message": "the microphone's sound was disconnected",
+    "description": "Part of signs_line."
+  },
+  "sign_sound_linked": {
+    "message": "the sound that is sent was connected",
+    "description": "Part of signs_line."
+  },
+  "sign_sound_unlinked": {
+    "message": "the sound that is sent was disconnected",
+    "description": "Part of signs_line."
+  },
+  "sign_sent_on": {
+    "message": "the sent track was switched on",
+    "description": "Part of signs_line."
+  },
+  "sign_sent_off": {
+    "message": "the sent track was switched off",
+    "description": "Part of signs_line."
+  },
+  "sign_sent_stopped": {
+    "message": "the sent track was stopped",
+    "description": "Part of signs_line."
+  },
+  "sign_unsent_on": {
+    "message": "a track that is not sent was switched on",
+    "description": "Part of signs_line."
+  },
+  "sign_unsent_off": {
+    "message": "a track that is not sent was switched off",
+    "description": "Part of signs_line."
+  },
+  "sign_unsent_stopped": {
+    "message": "a track that is not sent was stopped",
+    "description": "Part of signs_line."
+  },
+  "sign_track_ended": {
+    "message": "a track was ended by the browser",
+    "description": "Part of signs_line."
+  },
+  "sign_device_opened": {
+    "message": "the device was opened",
+    "description": "Part of signs_line. The device is the microphone or the camera."
+  },
+  "sign_headset_lights": {
+    "message": "Meet used its lights",
+    "description": "Part of signs_headset. \"Its\" is the headset."
+  },
+  "sign_headset_opened": {
+    "message": "Meet opened it, but never used its lights",
+    "description": "Part of signs_headset. \"It\" is the headset."
+  },
+  "sign_headset_listed": {
+    "message": "Meet looked for headsets, but did not open it",
+    "description": "Part of signs_headset. \"It\" is the pretend headset."
+  },
+  "sign_headset_unseen": {
+    "message": "Meet never looked for one",
+    "description": "Part of signs_headset. \"One\" is a headset."
+  }
+}

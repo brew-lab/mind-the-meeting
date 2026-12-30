@@ -370,13 +370,16 @@ export function createBackground(
   async function loadStatus(): Promise<Status> {
     const settings = await loadSettings();
     const configured = toTarget(settings) !== null;
+    const trying = settings.trying && !configured;
     const delivery = (await ports.session.get(KEYS.delivery)) as Delivery | undefined;
+    // Right after connecting or trying, a busy page can take seconds to say what it shows.
+    const unread = (configured || trying) && (await ports.session.get(KEYS.reads)) !== true;
     return {
-      state: await loadState(),
+      state: merge(await loadTabs(), ports.now(), { unread }),
       delivery: delivery ?? { status: 'never', at: null },
       enabled: settings.enabled,
       configured,
-      trying: settings.trying && !configured,
+      trying,
       meetAllowed: await ports.allowed(MEET_MATCH),
     };
   }

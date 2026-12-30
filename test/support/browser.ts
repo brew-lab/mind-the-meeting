@@ -59,11 +59,21 @@ export function extensionFlags({ path }: ExtensionCopy): string[] {
   return [`--disable-extensions-except=${path}`, `--load-extension=${path}`];
 }
 
-/** Starts Chromium in its new headless mode, which runs extensions. The same `folder` gives the same profile. */
-export function launch(folder: string, extension: ExtensionCopy | null): Promise<BrowserContext> {
+/**
+ * Starts Chromium in its new headless mode, which runs extensions. The same `folder` gives the same profile. The language
+ * is that of the browser itself, as its user has it.
+ */
+export function launch(
+  folder: string,
+  extension: ExtensionCopy | null,
+  language = 'en-US',
+): Promise<BrowserContext> {
   return chromium.launchPersistentContext(join(folder, 'profile'), {
     channel: 'chromium',
-    env: SAFE_ENVIRONMENT,
+    // How Chromium learns it on Linux, where the tests run.
+    env: { ...SAFE_ENVIRONMENT, LANGUAGE: language },
+    // Otherwise Playwright tells pages that it is American English.
+    locale: language,
     args: [...SAFE_FLAGS, ...(extension ? extensionFlags(extension) : [])],
     ignoreDefaultArgs: UNWANTED_FLAGS,
   });

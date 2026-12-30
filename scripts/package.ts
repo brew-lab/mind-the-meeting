@@ -6,6 +6,7 @@ import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { INSTALL } from '../src/ui/install';
+import { build } from './build';
 
 /** Made up for development, before the store gave the extension an ID. */
 const STAND_IN_ID = 'mkmmjpfkkhkefjddniepaihhmjmddidc';
@@ -27,7 +28,8 @@ if (undecided.length && !isDraft) {
   process.exit(1);
 }
 
-await import('./build');
+// Afresh, so without made-up translations that a test build may have left in dist/.
+await build();
 
 const { key: _, ...manifest } = (await Bun.file(resolve(root, 'src/manifest.json')).json()) as {
   key: string;

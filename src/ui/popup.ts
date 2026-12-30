@@ -1,8 +1,10 @@
 import { FILES, MEET_MATCH, type Broadcast, type Status } from '../shared/contract';
-import { ask, element, NOT_ANSWERING, openCheck } from './page';
+import { sentences, t } from '../shared/words';
+import { ask, element, fillPage, openCheck } from './page';
 import { loadSettings, saveSettings } from './settings';
-import { describeDelivery, describeStatus, timeAgo, type DeviceView } from './wording';
+import { describeDelivery, describeStatus, sayWhen, type DeviceView } from './wording';
 
+fillPage();
 const enabled = element<HTMLInputElement>('enabled');
 let current: Status | null = null;
 
@@ -14,9 +16,13 @@ function render(status: Status): void {
   renderPane(element('camera'), view.camera);
   renderPane(element('mic'), view.mic);
 
-  element('access').hidden = status.meetAllowed || !status.configured;
-  element('setup').hidden = status.configured;
-  for (const id of ['reading', 'sending', 'open-check']) element(id).hidden = !status.configured;
+  const { configured, trying } = status;
+  const reads = configured || trying;
+  for (const id of ['reading', 'open-check']) element(id).hidden = !reads;
+  element('access').hidden = status.meetAllowed || !reads;
+  element('setup').hidden = reads;
+  element('trying').hidden = !trying;
+  element('sending').hidden = !configured;
   enabled.checked = status.enabled;
   renderDelivery(status);
 
@@ -37,22 +43,20 @@ function renderDelivery(status: Status): void {
 }
 
 function deliveryText({ delivery, enabled }: Status): string {
-  if (!enabled) return 'Paused. To Home Assistant, you are not in a call.';
-  const sentence = describeDelivery(delivery);
-  if (delivery.at === null) return sentence;
-  const when = timeAgo(delivery.at, Date.now());
-  return delivery.status === 'delivered'
-    ? `Home Assistant updated ${when}.`
-    : `${sentence} Last tried ${when}.`;
+  if (!enabled) return t('popup_paused');
+  const { at, status } = delivery;
+  if (at === null) return describeDelivery(delivery);
+  if (status === 'delivered') return sayWhen('updated', at, Date.now());
+  return sentences(describeDelivery(delivery), sayWhen('tried', at, Date.now()));
 }
 
 async function refresh(): Promise<void> {
   try {
     render(await ask({ type: 'get-status' }));
     const { haUrl, name } = await loadSettings();
-    element('connection').textContent = `Sends to ${haUrl} as ${name}.`;
+    element('connection').textContent = t('popup_sends_to', haUrl, name);
   } catch {
-    element('broken').textContent = NOT_ANSWERING;
+    element('broken').textContent = t('not_answering');
     element('broken').hidden = false;
     element('content').hidden = true;
   }
@@ -67,6 +71,17 @@ enabled.addEventListener('change', async () => {
   await refresh();
 });
 
+for (const [id, trying, next] of [
+  ['try', true, 'title'],
+  ['stop-trying', false, 'not-connected'],
+] as const)
+  element(id).addEventListener('click', async () => {
+    await saveSettings({ trying });
+    await refresh();
+    // The button that was pressed is gone, and the focus of keyboard and screen reader users with it.
+    element(next).focus();
+  });
+
 async function openSettings(): Promise<void> {
   await chrome.runtime.openOptionsPage();
   window.close();
@@ -75,8 +90,8 @@ async function openSettings(): Promise<void> {
 element('allow').addEventListener('click', () => {
   void chrome.permissions.request({ origins: [MEET_MATCH] }).catch(() => false);
 });
-element('open-setup').addEventListener('click', openSettings);
-element('open-settings').addEventListener('click', openSettings);
+for (const id of ['open-setup', 'connect', 'open-settings'])
+  element(id).addEventListener('click', openSettings);
 element('open-check').addEventListener('click', async () => {
   await openCheck(FILES.check);
   window.close();

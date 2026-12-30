@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import type { Delivery, OnAirState, Status } from '../shared/contract';
+import { t } from '../shared/words';
 import {
-  CANNOT_READ,
   describeDelivery,
   describeRefusal,
   describeState,
   describeStatus,
   describeTest,
   isoDay,
-  NO_ACCESS,
-  timeAgo,
+  sayWhen,
 } from './wording';
 
 const state = (change: Partial<OnAirState>): OnAirState => ({
@@ -44,7 +43,7 @@ describe('describeState', () => {
       camera: 'unknown',
       health: 'degraded',
     });
-    expect(view.detail).toBe(CANNOT_READ);
+    expect(view.detail).toBe(t('detail_unreadable'));
     expect([view.camera.text, view.mic.text]).toEqual(["Can't tell", "Can't tell"]);
   });
 });
@@ -52,7 +51,7 @@ describe('describeState', () => {
 test('without access to Meet, nothing found is not the same as no call', () => {
   const kept = (change: Partial<OnAirState>) =>
     describeStatus({ state: state(change), meetAllowed: false } as Status);
-  expect(kept({})).toMatchObject({ title: "Can't tell", detail: NO_ACCESS });
+  expect(kept({})).toMatchObject({ title: "Can't tell", detail: t('detail_no_access') });
   expect(kept({}).camera.text).toBe("Can't tell");
   // A tab that was already being read still is.
   expect(kept({ phase: 'in_call', camera: 'on' }).camera.live).toBe(true);
@@ -87,14 +86,15 @@ test('isoDay is the day here, also just after midnight', () => {
   expect(isoDay(new Date(2026, 11, 29, 23, 55))).toBe('2026-12-29');
 });
 
-test('timeAgo', () => {
+test('when it was, in a sentence of its own', () => {
   const now = new Date(2026, 11, 29, 14, 0).getTime();
-  const ago = (seconds: number) => timeAgo(now - seconds * 1000, now);
-  expect(ago(-5)).toBe('just now');
-  expect(ago(9)).toBe('just now');
-  expect(ago(42)).toBe('42 seconds ago');
-  expect(ago(60)).toBe('1 minute ago');
-  expect(ago(59 * 60)).toBe('59 minutes ago');
-  expect(ago(2 * 3600)).toMatch(/^at 12/);
-  expect(ago(20 * 3600)).toMatch(/^on December 28 at /);
+  const tried = (seconds: number) => sayWhen('tried', now - seconds * 1000, now);
+  expect(tried(-5)).toBe('Last tried just now.');
+  expect(tried(9)).toBe('Last tried just now.');
+  expect(tried(42)).toBe('Last tried 42 seconds ago.');
+  expect(tried(60)).toBe('Last tried 1 minute ago.');
+  expect(tried(59 * 60)).toBe('Last tried 59 minutes ago.');
+  expect(tried(2 * 3600)).toMatch(/^Last tried at 12[:.]00.*\.$/);
+  expect(tried(20 * 3600)).toMatch(/^Last tried on 28 December at .*\.$/);
+  expect(sayWhen('updated', now - 42_000, now)).toBe('Home Assistant updated 42 seconds ago.');
 });

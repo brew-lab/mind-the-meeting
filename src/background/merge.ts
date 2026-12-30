@@ -133,12 +133,13 @@ function mergeAll(readings: Reading[]): Reading {
   return { phase, mic: device('mic'), camera: device('camera') };
 }
 
-/** The state of the whole browser. */
-export function merge(tabs: Tabs, now: number): OnAirState {
+/** The state of the whole browser. `unread` when there can be tabs that nobody has read yet, and any of them can be a call. */
+export function merge(tabs: Tabs, now: number, { unread = false } = {}): OnAirState {
   const records = Object.values(tabs);
   const believed = records.map((tab) => (isUnreadable(tab, now) ? doubted(tab) : tab.reading));
   const degraded = records.some((tab) => isUnreadable(tab, now));
-  return { ...mergeAll(believed), health: degraded ? 'degraded' : 'ok' };
+  const state = mergeAll(unread ? [...believed, CANNOT_TELL] : believed);
+  return { ...state, health: degraded ? 'degraded' : 'ok' };
 }
 
 function doubted({ reading }: TabRecord): Reading {

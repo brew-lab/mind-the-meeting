@@ -22,6 +22,29 @@ bun run check
 [`docs/design.md`](docs/design.md) has the promises that every change must keep, and the reasons behind most choices.
 [`docs/meet-evidence.md`](docs/meet-evidence.md) has what is known about Meet's page.
 
+## Translating
+
+The extension's texts are in `src/_locales/en/messages.json`. A new language needs one new folder with one file:
+
+1. Copy `src/_locales/en` to a folder with the code of your language, such as `src/_locales/de` or `src/_locales/pt_BR`. Chrome
+   has [a list of the codes](https://developer.chrome.com/docs/extensions/reference/api/i18n#locales).
+2. Change `language` to the same code, with `-` in place of `_`.
+3. Translate each `message`. Its `description` says where the text is shown. Keep the `placeholders` as they are, and use each of
+   them, such as `$NAME$`, where it belongs in your language. What is between `**` and `**` is bold.
+4. `bun run test` finds most mistakes. To see the result, `bun run build` and start your browser in that language.
+
+- What you leave out is shown in English.
+- `check_matched_one` and `check_matched_other` are the same text for different numbers. If your language has more forms, add them:
+  `_zero`, `_two`, `_few` or `_many`. If it has only one, `_other` is enough.
+- Times, dates and numbers come from the browser, in your language.
+- The report of the guided check stays in English, because it is for us.
+
+When you add a text to a page: the HTML has only its name, in `data-i18n`, and code asks for it with `t('its_name')`. Always write
+whole sentences, with a placeholder where something is filled in. `bun run build --pseudo` adds a made-up translation with longer
+words, for a browser in Russian or Hebrew, and a browser test looks at every page with it.
+
+The integration's texts are in `custom_components/onair/translations`.
+
 ## Commits and pull requests
 
 The first line of a commit is `type(scope): description`.

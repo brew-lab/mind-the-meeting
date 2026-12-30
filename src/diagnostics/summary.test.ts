@@ -62,6 +62,21 @@ test('sees joining and leaving in what the connection is given to send', () => {
   ]);
 });
 
+test('has words of its own for every state of a connection', () => {
+  const states = ['new', 'connecting', 'connected', 'disconnected', 'failed', 'closed'];
+  const became = (state: string): DiagEvent => ({
+    t: 0,
+    source: 'connection',
+    name: 'state',
+    detail: { connection: 1, state },
+  });
+  const closed: DiagEvent = { t: 0, source: 'connection', name: 'closed' };
+  const events = [...states.map(became), closed, step('left')];
+  expect(summarize(report(['left'], events), String)).toEqual([
+    `left: ${states.map((state) => `a connection became ${state}; `).join('')}a connection was closed`,
+  ]);
+});
+
 test('does not take what nobody recorded for a sign that is missing', () => {
   const blind = { ...report(['muted'], [step('muted')], true), hooked: false };
   expect(summarize(blind, String)).toEqual([

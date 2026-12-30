@@ -56,20 +56,24 @@ microphone are on.
 **Permissions.**
 
 - `https://meet.google.com/*`: to read from Meet's buttons whether the user is in a call and whether camera and microphone are on.
-- `scripting`: to start reading Meet only after the user has connected OnAir, and to stop when they disconnect.
+- `scripting`: to start reading Meet only after the user has connected OnAir or chosen **Try it here first**, and to stop when
+  they disconnect or stop trying it.
 - `storage`: to keep the address of the user's Home Assistant, their name and the last state sent.
 - `alarms`: to repeat the state every 30 seconds during a call, so that Home Assistant notices when the browser is gone.
 
 **Pages that can contact the extension** (`externally_connectable`). Everyone's Home Assistant has an address of its own, often
 in the home network, so the addresses cannot be listed. It is limited to the one path of the invitation page. Such a page can
 only ask whether OnAir is there and open OnAir's own window. Nothing is read, stored or sent before the user has seen the address
-there, typed a name and chosen **Connect**.
+there, typed a name and chosen **Connect**, unless they try it first. Trying shows their calls only in the browser and sends
+nothing.
 
 **Remote code.** None.
 
 **Data.** The name that the user types, and their call status. It goes only to the server that the user chose and confirmed, and
 never to the maker.
 
-**For the reviewer.** Testing needs a Home Assistant with the OnAir integration. Without one: the starting page opens after
-installing, and nothing is read from Meet. A video of the whole way, from the invitation to a light that turns on, says more
-than instructions.
+**For the reviewer.** Without a Home Assistant: the starting page opens after installing. Choose **Try it here first** there, start
+a call in Google Meet, and choose the OnAir button in the toolbar. It shows whether you are in a call, and whether your camera
+and microphone are on. Nothing is read from Meet before you choose that, and nothing is sent. Testing the rest needs a Home
+Assistant with the OnAir integration. A video of the whole way, from the invitation to a light that turns on, says more than
+instructions.

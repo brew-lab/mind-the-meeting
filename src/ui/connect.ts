@@ -1,7 +1,8 @@
 /** Asks whether to follow an invitation. Everything it says about where that leads comes from the browser. */
 import { KEYS, type Invitation, type NameChoice } from '../shared/contract';
+import { t } from '../shared/words';
 import { safetyOf } from './address';
-import { ask, busy, element, NOT_ANSWERING } from './page';
+import { ask, busy, element, fillPage } from './page';
 import { loadSettings } from './settings';
 import { describeRefusal } from './wording';
 
@@ -20,8 +21,7 @@ const chosenName = () => name.value.trim().replace(/\s+/g, ' ');
 function preview(): void {
   name.removeAttribute('aria-invalid');
   element('result').textContent = '';
-  element('preview').textContent =
-    `Home Assistant will call it "${chosenName() || 'Anna'} Google Meet".`;
+  element('preview').textContent = t('connect_preview', chosenName() || t('connect_name_example'));
 }
 
 async function connect(
@@ -33,23 +33,24 @@ async function connect(
   if (!wanted) {
     name.setAttribute('aria-invalid', 'true');
     name.focus();
-    element('result').textContent = 'Type a name, so that Home Assistant can tell people apart.';
+    element('result').textContent = t('connect_name_missing');
     return;
   }
-  element(result).textContent = 'Connecting…';
+  element(result).textContent = t('connect_connecting');
   const answer = await ask({ type: 'join', name: wanted, choice }).catch(() => null);
   element(result).textContent = '';
   if (answer?.result === 'accepted') {
-    element('done-heading').textContent = `Connected as ${answer.name}`;
+    element('done-heading').textContent = t('connect_done', answer.name);
     show('done');
   } else if (answer?.result === 'taken') {
-    element('taken-heading').textContent = `Home Assistant already knows ${wanted}`;
-    element('keep-both-as').textContent =
-      `This is another computer. It gets a number, such as "${wanted} 2".`;
+    element('taken-heading').textContent = t('connect_taken', wanted);
+    element('keep-both-as').textContent = t('connect_keep_both_about', wanted);
     show('taken');
   } else {
     show('ask');
-    element('result').textContent = answer ? describeRefusal(answer.result, origin) : NOT_ANSWERING;
+    element('result').textContent = answer
+      ? describeRefusal(answer.result, origin)
+      : t('not_answering');
   }
 }
 
@@ -60,6 +61,7 @@ async function close(): Promise<void> {
 }
 
 async function start(): Promise<void> {
+  fillPage();
   for (const id of ['cancel', 'close']) element(id).addEventListener('click', () => void close());
   const stored = await chrome.storage.session.get(KEYS.invitation);
   const invitation = stored[KEYS.invitation] as Invitation | null | undefined;
@@ -71,8 +73,7 @@ async function start(): Promise<void> {
   element('plain').hidden = safety !== 'plain';
   element('exposed').hidden = safety !== 'exposed';
   element('already').hidden = settings.haUrl === '';
-  element('already').textContent =
-    `OnAir already tells ${settings.haUrl}, as ${settings.name}. Connecting here replaces that.`;
+  element('already').textContent = t('connect_already', settings.haUrl, settings.name);
   name.value = settings.name;
   name.addEventListener('input', preview);
   preview();

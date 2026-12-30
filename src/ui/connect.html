@@ -1,54 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Connect OnAir</title>
+    <title data-i18n="connect_title"></title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="connect.js"></script>
   </head>
-  <body class="connect">
+  <body class="connect" hidden>
     <main>
       <section id="nothing" hidden>
-        <h1 tabindex="-1">Open your invitation again</h1>
-        <p>This one was already used, or it's from before your browser restarted.</p>
+        <h1 tabindex="-1" data-i18n="connect_nothing"></h1>
+        <p data-i18n="connect_nothing_why"></p>
       </section>
 
       <section id="ask" hidden>
-        <h1 tabindex="-1">Connect to Home Assistant?</h1>
-        <p id="origin" class="address"></p>
-        <p class="note">
-          Only continue if you or someone you live with sent you this link, or if you set it up.
-        </p>
+        <h1 tabindex="-1" data-i18n="connect_ask"></h1>
+        <p id="origin" class="address" dir="ltr"></p>
+        <p class="note" data-i18n="connect_only_if"></p>
         <p id="already" hidden></p>
 
-        <h2>What it will know</h2>
+        <h2 data-i18n="connect_knows"></h2>
         <ul>
-          <li>Whether you're in a Google Meet call, or about to join one</li>
-          <li>Whether your camera and microphone are on there</li>
+          <li data-i18n="connect_knows_call"></li>
+          <li data-i18n="connect_knows_devices"></li>
         </ul>
-        <p>
-          Everyone who can sign in to this Home Assistant can see this, and it keeps a history. It
-          never gets meeting codes, names, sound or pictures. OnAir reads nothing from Meet before
-          you connect.
-        </p>
-        <p id="plain" hidden>
-          The connection to this address isn't encrypted, so others on the same network could read
-          along.
-        </p>
-        <p id="exposed" class="note" hidden>
-          This address isn't encrypted and doesn't look like one on your own network. Others could
-          read what OnAir sends, or fake it. If you have an https address, use an invitation from
-          there.
-        </p>
+        <p data-i18n="connect_privacy"></p>
+        <p id="plain" data-i18n="connect_plain" hidden></p>
+        <p id="exposed" class="note" data-i18n="connect_exposed" hidden></p>
 
         <form id="form" novalidate>
           <div>
-            <label for="name">Your name</label>
+            <label for="name" data-i18n="connect_name"></label>
             <input
               id="name"
               type="text"
+              dir="auto"
               maxlength="40"
               autocomplete="given-name"
               aria-describedby="preview result"
@@ -56,8 +44,8 @@
             <p id="preview" class="quiet"></p>
           </div>
           <div class="actions">
-            <button id="connect" class="primary" type="submit">Connect</button>
-            <button id="cancel" type="button">Cancel</button>
+            <button id="connect" class="primary" type="submit" data-i18n="connect_yes"></button>
+            <button id="cancel" type="button" data-i18n="connect_no"></button>
           </div>
         </form>
         <p id="result" role="status"></p>
@@ -65,28 +53,25 @@
 
       <section id="taken" hidden>
         <h1 id="taken-heading" tabindex="-1"></h1>
-        <p>Is that you?</p>
+        <p data-i18n="connect_taken_you"></p>
         <div class="answers">
           <button id="replace" type="button">
-            Replace it
-            <small>I reinstalled OnAir, or have a new computer. Automations go on working.</small>
+            <span data-i18n="connect_replace"></span>
+            <small data-i18n="connect_replace_about"></small>
           </button>
           <button id="keep-both" type="button">
-            Keep both
+            <span data-i18n="connect_keep_both"></span>
             <small id="keep-both-as"></small>
           </button>
-          <button id="rename" type="button">Choose another name</button>
+          <button id="rename" type="button" data-i18n="connect_rename"></button>
         </div>
         <p id="taken-result" role="status"></p>
       </section>
 
       <section id="done" hidden>
         <h1 id="done-heading" tabindex="-1"></h1>
-        <p>
-          Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use
-          the OnAir button in your browser's toolbar.
-        </p>
-        <button id="close" class="primary" type="button">Close</button>
+        <p data-i18n="connect_done_about"></p>
+        <button id="close" class="primary" type="button" data-i18n="connect_close"></button>
       </section>
     </main>
   </body>

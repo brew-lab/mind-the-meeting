@@ -2,6 +2,7 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import type { Answers, Settings, Status, ToBackground } from '../../src/shared/contract';
 import { FILES, KEYS } from '../../src/shared/contract';
+import { addPseudoLanguages } from '../../scripts/pseudo';
 import { copyExtension, DRIVER_PAGE, launch, type ExtensionCopy } from './browser';
 import { Meet, type MeetOptions } from './meet';
 
@@ -35,7 +36,7 @@ export async function changeSettings(page: Page, settings: Partial<Settings>): P
       // From here on, pages that load are read, or no longer are.
       for (let tries = 0; tries < 100; tries++) {
         const scripts = await chrome.scripting.getRegisteredContentScripts({ ids: [reader] });
-        if (scripts.length > 0 === (next.haUrl !== '')) return;
+        if (scripts.length > 0 === (next.haUrl !== '' || next.trying)) return;
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       throw new Error('The background did not notice the settings');
@@ -54,10 +55,14 @@ export class OnAir {
   private constructor(
     private readonly folder: string,
     private readonly extension: ExtensionCopy,
+    private readonly language?: string,
   ) {}
 
-  static async start(folder: string): Promise<OnAir> {
-    const onAir = new OnAir(folder, await copyExtension(folder));
+  /** With a `language`, the extension gets the made-up translations, and the browser speaks that one. */
+  static async start(folder: string, language?: string): Promise<OnAir> {
+    const extension = await copyExtension(folder);
+    if (language) await addPseudoLanguages(extension.path);
+    const onAir = new OnAir(folder, extension, language);
     await onAir.launch({ installed: true });
     return onAir;
   }
@@ -72,7 +77,7 @@ export class OnAir {
   }
 
   private async launch({ installed = false } = {}): Promise<void> {
-    this.context = await launch(this.folder, this.extension);
+    this.context = await launch(this.folder, this.extension, this.language);
     this.context.on('console', (message) => {
       const from = message.location().url;
       if (from.startsWith('chrome-extension:')) this.console.push(message.text());

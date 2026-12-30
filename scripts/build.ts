@@ -1,7 +1,11 @@
-/** Builds the extension into dist/. `--watch` rebuilds on change. */
+/**
+ * Builds the extension into dist/. `--watch` rebuilds on change. `--pseudo` adds made-up translations, to see in a browser
+ * that is set to one of PSEUDO_LANGUAGES.
+ */
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { existsSync, watch } from 'node:fs';
 import { resolve } from 'node:path';
+import { addPseudoLanguages } from './pseudo';
 
 const root = resolve(import.meta.dir, '..');
 const dist = resolve(root, 'dist');
@@ -22,6 +26,7 @@ const entries: Record<string, { from: string; format: 'iife' | 'esm' }> = {
 /** Files copied as they are. */
 const copies: Record<string, string> = {
   'src/manifest.json': 'manifest.json',
+  'src/_locales': '_locales',
   'src/ui/popup.html': 'popup.html',
   'src/ui/options.html': 'options.html',
   'src/ui/connect.html': 'connect.html',
@@ -30,7 +35,7 @@ const copies: Record<string, string> = {
   'static/icons': 'icons',
 };
 
-async function build(): Promise<void> {
+export async function build({ pseudo = false } = {}): Promise<void> {
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
   for (const [name, { from, format }] of Object.entries(entries)) {
@@ -50,15 +55,19 @@ async function build(): Promise<void> {
     if (!existsSync(resolve(root, from))) throw new Error(`missing ${from}`);
     await cp(resolve(root, from), resolve(dist, to), { recursive: true });
   }
+  if (pseudo) await addPseudoLanguages(dist);
   console.log(`built ${dist}`);
 }
 
-await build();
+if (import.meta.main) {
+  const options = { pseudo: process.argv.includes('--pseudo') };
+  await build(options);
 
-if (process.argv.includes('--watch')) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  watch(resolve(root, 'src'), { recursive: true }, () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => void build().catch((error) => console.error(error)), 100);
-  });
+  if (process.argv.includes('--watch')) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    watch(resolve(root, 'src'), { recursive: true }, () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void build(options).catch((error) => console.error(error)), 100);
+    });
+  }
 }

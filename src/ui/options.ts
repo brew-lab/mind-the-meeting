@@ -2,21 +2,24 @@
 import { FILES, KEYS, type Settings } from '../shared/contract';
 import { readLink } from '../shared/invitation';
 import { DISCONNECTED } from '../shared/settings';
-import { CONNECT, INSTALL, REQUEST } from './install';
-import { ask, busy, element, NOT_ANSWERING, openCheck } from './page';
+import { t } from '../shared/words';
+import { CONNECT, INSTALL } from './install';
+import { ask, busy, element, fillPage, openCheck } from './page';
 import { loadSettings, saveSettings } from './settings';
 import { describeTest } from './wording';
 
 const link = element<HTMLInputElement>('link');
 const request = element<HTMLTextAreaElement>('request');
 
-function render({ haUrl, name, enabled }: Settings): void {
+function render({ haUrl, name, enabled, trying }: Settings): void {
   const connected = haUrl !== '';
   element('start').hidden = connected;
   element('connected').hidden = !connected;
-  element('check').hidden = !connected;
-  element('origin').textContent = `OnAir sends to ${haUrl} as ${name}.`;
+  element('check').hidden = !connected && !trying;
+  element('origin').textContent = t('start_sends_to', haUrl, name);
   element('paused').hidden = enabled;
+  element('try').textContent = t(trying ? 'try_stop' : 'try_start');
+  say('try-how', trying ? t('start_try_how') : '');
 }
 
 function say(id: string, text: string): void {
@@ -38,7 +41,7 @@ async function copyRequest(): Promise<void> {
     () => false,
   );
   if (!copied) request.select();
-  say('copied', copied ? 'Copied.' : 'Copy the marked text yourself, for example with Ctrl+C.');
+  say('copied', t(copied ? 'start_copied' : 'start_copy_yourself'));
 }
 
 /** For when the page behind the link cannot reach OnAir. */
@@ -47,10 +50,7 @@ async function followLink(): Promise<void> {
   if (!invitation) {
     link.setAttribute('aria-invalid', 'true');
     link.focus();
-    say(
-      'link-result',
-      "That isn't the whole link. Copy it again, from http to the last character.",
-    );
+    say('link-result', t('start_link_wrong'));
     return;
   }
   await chrome.storage.session.set({ [KEYS.invitation]: invitation });
@@ -58,10 +58,10 @@ async function followLink(): Promise<void> {
 }
 
 async function test(): Promise<void> {
-  say('test-result', 'Sending…');
+  say('test-result', t('start_testing'));
   const { haUrl } = await loadSettings();
   const delivery = await ask({ type: 'send-test' }).catch(() => null);
-  say('test-result', delivery ? describeTest(delivery, haUrl) : NOT_ANSWERING);
+  say('test-result', delivery ? describeTest(delivery, haUrl) : t('not_answering'));
 }
 
 async function disconnect(): Promise<void> {
@@ -69,11 +69,13 @@ async function disconnect(): Promise<void> {
   // Makes the background say goodbye before this page says that it is done.
   await ask({ type: 'send-test' }).catch(() => null);
   say('test-result', '');
-  say(
-    'disconnected',
-    'Disconnected. To remove your sensors too, delete this browser in Home Assistant, under Devices & services, OnAir.',
-  );
+  say('disconnected', t('start_disconnected'));
   element('start-heading').focus();
+}
+
+/** Shows calls in the popup without Home Assistant, or stops that. The page follows when the settings have changed. */
+async function toggleTrying(): Promise<void> {
+  await saveSettings({ trying: !(await loadSettings()).trying });
 }
 
 /** Says what is wrong before anyone presses a button. */
@@ -84,9 +86,10 @@ async function warnWhenBroken(): Promise<void> {
 }
 
 async function start(): Promise<void> {
+  fillPage();
   element<HTMLAnchorElement>('install').href = INSTALL;
   element<HTMLAnchorElement>('connect').href = CONNECT;
-  request.value = REQUEST;
+  request.value = t('start_message', INSTALL);
   for (const answer of ['me', 'someone'] as const)
     element(answer).addEventListener('click', () => choose(answer));
   element('copy').addEventListener('click', () => void copyRequest());
@@ -100,13 +103,14 @@ async function start(): Promise<void> {
   });
   element('test').addEventListener('click', () => void busy('test', test));
   element('disconnect').addEventListener('click', () => void busy('disconnect', disconnect));
+  element('try').addEventListener('click', () => void busy('try', toggleTrying));
   element('open-check').addEventListener('click', () => openCheck(FILES.check));
   // Connecting happens in another window, and pausing in the popup.
   chrome.storage.onChanged.addListener(async (changes) => {
     if (KEYS.settings in changes) render(await loadSettings());
   });
   render(await loadSettings());
-  await warnWhenBroken().catch(() => say('test-result', NOT_ANSWERING));
+  await warnWhenBroken().catch(() => say('test-result', t('not_answering')));
 }
 
 void start();

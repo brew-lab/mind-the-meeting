@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { PageSigns, Reading } from '../shared/contract';
+import { CANNOT_TELL } from './merge';
 import {
   accepted,
   answers,
@@ -359,6 +360,26 @@ describe('trying it without Home Assistant', () => {
     await tick(world, bg);
     expect(await bg.status()).toMatchObject({ state: MUTED, delivery: { status: 'never' } });
     expect([world.received, world.joins]).toEqual([[], []]);
+  });
+
+  test('a call that nobody has looked at yet is not "not in a call"', async () => {
+    const world = new World();
+    world.local.clear();
+    const slow = meetTab('no script', {
+      hidden: new Promise((show) => setTimeout(show, 20, CALL)),
+    });
+    // The one that is read at once is not in a call, which says nothing about the other.
+    world.tabs = [slow, meetTab(NONE, { id: 2 })];
+    const { bg } = await started(world);
+    world.settings = TRYING;
+    const ready = bg.setupChanged();
+    expect((await bg.status()).state).toEqual({ ...CANNOT_TELL, health: 'ok' });
+    await settled();
+    expect((await bg.status()).state).toEqual({ ...CANNOT_TELL, health: 'ok' });
+    await ready;
+    expect((await bg.status()).state).toEqual({ ...CALL, health: 'ok' });
+    const shown = world.broadcasts.filter(({ status }) => status.trying);
+    expect(shown.map(({ status }) => status.state.phase)).not.toContain('none');
   });
 
   test('stopping it stops the reading and forgets what was seen', async () => {

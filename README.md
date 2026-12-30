@@ -102,7 +102,8 @@ It looks at the buttons on Meet's own page.
 
 ## Privacy
 
-- It reads nothing from Meet until you connect it, and stops when you disconnect.
+- It reads nothing from Meet until you connect it, unless you try it first, and stops when you disconnect. **Try it here
+  first** shows your calls only in your browser and sends nothing. It ends when you stop it or close the browser.
 - It sends one small message, only to the Home Assistant that you confirmed: the phase, camera, microphone, whether Meet could
   be read, and the time. It goes out on every change and every 30 seconds while Meet is open in a lobby or call.
 - It never stores or sends meeting codes, titles, names of other people, addresses of pages, words from the page, sound or

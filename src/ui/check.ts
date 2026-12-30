@@ -5,6 +5,7 @@ import {
   type DiagStatus,
   type StepResult,
 } from '../shared/contract';
+import { sentences, t, type Plain } from '../shared/words';
 import {
   describeMismatch,
   latestResults,
@@ -15,7 +16,7 @@ import {
   type Stage,
   type StepText,
 } from './check-steps';
-import { ask, element, NOT_ANSWERING } from './page';
+import { ask, element, fillPage, write } from './page';
 import { isoDay } from './wording';
 
 const STAGES: readonly Stage[] = ['intro', 'prepare', 'steps', 'finished'];
@@ -61,19 +62,19 @@ function currentStep(): StepText | null {
 function renderStep(): void {
   const current = currentStep();
   if (!current) return;
-  element('step-count').textContent = `Step ${STEPS.indexOf(current) + 1} of ${STEPS.length}`;
-  element('instruction').textContent = current.instruction;
-  element('done').textContent = unmatched ? 'Check again' : "I've done that";
+  element('step-count').textContent = t('check_step', STEPS.indexOf(current) + 1, STEPS.length);
+  element('instruction').textContent = t(current.instruction);
+  element('done').textContent = t(unmatched ? 'check_again' : 'check_done');
   element('continue').hidden = !unmatched;
   element('step-result').textContent = unmatched
-    ? `That didn't match. ${describeMismatch(unmatched)}`
+    ? sentences(t('check_step_wrong'), describeMismatch(unmatched))
     : previousResult(current);
 }
 
 function previousResult(current: StepText): string {
   const previous = STEPS[STEPS.indexOf(current) - 1];
   const result = previous && latestResults(status.steps).get(previous.step);
-  return result?.matched ? `${previous!.name}: matched.` : '';
+  return result?.matched ? t('check_step_matched', t(previous!.name)) : '';
 }
 
 function renderConclusion(): void {
@@ -81,19 +82,20 @@ function renderConclusion(): void {
   const wrong = [...results.values()].filter((result) => !result.matched).length;
   const skipped = STEPS.length - results.size;
   element('summary').textContent = summary(status.steps);
-  element('conclusion').textContent = [
-    wrong === 0 && skipped === 0 && 'OnAir noticed every step.',
-    wrong > 0 && 'Some steps did not match. The report helps to find out why.',
-    skipped > 0 && 'The check ended before every step was done.',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  element('conclusion').textContent = sentences(
+    wrong === 0 && skipped === 0 && t('check_all_matched'),
+    wrong > 0 && t('check_some_wrong'),
+    skipped > 0 && t('check_some_skipped'),
+  );
 }
 
 /** For the curious, and for what a later version could use. The check is complete without it. */
 async function renderSigns(): Promise<void> {
   const report = await ask({ type: 'diag-report' }).catch(() => null);
-  const nameOf = (id: string) => STEPS.find(({ step }) => step === id)?.name ?? id;
+  const nameOf = (id: string) => {
+    const step = STEPS.find((each) => each.step === id);
+    return step ? t(step.name) : id;
+  };
   element('signs').replaceChildren(
     ...(report ? summarize(report, nameOf) : []).map((line) => {
       const item = document.createElement('li');
@@ -108,12 +110,13 @@ type Mark = 'current' | 'matched' | 'unmatched' | 'open';
 function renderResults(current: StepText | null): void {
   const results = latestResults(status.steps);
   element('results').replaceChildren(
-    ...STEPS.map((text) => {
-      if (text === current) return resultItem(text.name, 'current', 'Now');
-      const result = results.get(text.step);
-      if (!result) return resultItem(text.name, 'open', current ? '' : 'Not checked');
-      if (result.matched) return resultItem(text.name, 'matched', 'Matched');
-      return resultItem(text.name, 'unmatched', "Didn't match", describeMismatch(result));
+    ...STEPS.map((step) => {
+      const name = t(step.name);
+      if (step === current) return resultItem(name, 'current', t('check_result_now'));
+      const result = results.get(step.step);
+      if (!result) return resultItem(name, 'open', current ? '' : t('check_result_open'));
+      if (result.matched) return resultItem(name, 'matched', t('check_result_matched'));
+      return resultItem(name, 'unmatched', t('check_result_wrong'), describeMismatch(result));
     }),
   );
 }
@@ -133,27 +136,35 @@ function resultItem(name: string, mark: Mark, words: string, detail = ''): HTMLE
 
 let busy = false;
 
-const NOT_STARTED =
-  "The check couldn't start. Reload OnAir on your browser's extensions page, then try again.";
+/** Does something, or says what is in the way. */
+type Action = () => Promise<Plain | void>;
 
 /** Runs one action at a time, and says so when it fails. A step can take a few seconds to be sure. */
-async function act(action: () => Promise<void>, button?: HTMLElement): Promise<void> {
+async function act(action: Action, button?: HTMLElement): Promise<void> {
   if (busy) return;
   busy = true;
   button?.setAttribute('aria-busy', 'true');
   try {
-    await action();
+    const obstacle = await action();
     render();
+    if (obstacle) complain(obstacle);
   } catch {
-    element('broken').textContent = action === start ? NOT_STARTED : NOT_ANSWERING;
-    element('broken').hidden = false;
+    complain(action === start ? 'check_not_started' : 'not_answering');
   } finally {
     busy = false;
     button?.removeAttribute('aria-busy');
   }
 }
 
-async function start(): Promise<void> {
+function complain(about: Plain): void {
+  element('broken').textContent = t(about);
+  element('broken').hidden = false;
+}
+
+async function start(): Promise<Plain | void> {
+  // This window can have been open since before the user disconnected, and then nothing may look at Meet.
+  const { configured, trying } = await ask({ type: 'get-status' });
+  if (!configured && !trying) return 'check_not_reading';
   const pretendHeadset = element<HTMLInputElement>('headset').checked;
   status = await ask({ type: 'diag-start', pretendHeadset });
   prepared = false;
@@ -212,7 +223,7 @@ function download(report: DiagReport): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-const actions: Record<string, () => Promise<void>> = {
+const actions: Record<string, Action> = {
   start,
   prepared: prepare,
   done: checkStep,
@@ -224,8 +235,10 @@ const actions: Record<string, () => Promise<void>> = {
 for (const [id, action] of Object.entries(actions)) {
   element(id).addEventListener('click', () => act(action, element(id)));
 }
-for (const name of document.querySelectorAll('.headset-name')) name.textContent = HEADSET_NAME;
 
+fillPage();
+write(element('headset-about'), t('check_headset_about', HEADSET_NAME));
+write(element('headset-reminder'), t('check_open_meet_headset', HEADSET_NAME));
 void act(async () => {
   status = await ask({ type: 'diag-status' });
   await stopWhenComplete();

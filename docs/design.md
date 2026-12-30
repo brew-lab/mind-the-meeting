@@ -9,7 +9,8 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 1. **Honest.** `unknown` is a real answer. Never report "off" because something could not be read.
 2. **Read-only.** It never clicks, mutes, joins or sends anything to Meet.
 3. **Private.** It never stores or sends meeting codes, titles, names from Meet, URLs, words from the page, audio or video. It
-   reads nothing before the user has connected it.
+   reads nothing before the user has connected it, unless they try it first. Trying shows calls only in the browser and sends
+   nothing.
 4. **Fails safe.** When the browser dies or the laptop sleeps, Home Assistant clears the state itself.
 5. **Small.** No runtime dependencies. Plain TypeScript, built with Bun.
 
@@ -18,6 +19,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 | Path                      | What                                                                 |
 | ------------------------- | -------------------------------------------------------------------- |
 | `src/shared/contract.ts`  | Every type, message, storage key and file name shared between parts  |
+| `src/_locales/`           | The extension's texts, one file for each language                    |
 | `src/content/`            | Reads Meet's page (isolated world, DOM only)                         |
 | `src/background/`         | Merges tabs, sends to Home Assistant, heartbeat, badge               |
 | `src/diagnostics/`        | Off by default: page hook, pretend headset, recorder, summary        |
@@ -82,8 +84,11 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
   is lost while Home Assistant restarts. After `removed` there is nobody left to say goodbye to.
 - The extension's pages change settings by writing them to storage, and the background reacts to that. Storage is closed to
   content scripts, because the key is in it.
-- The script that reads Meet is registered when a browser is connected, and unregistered when it is not. Open tabs are told to
-  stop. What tabs say in between is ignored, and read again after connecting.
+- The script that reads Meet is registered when a browser is connected or the user tries it first, and unregistered when
+  neither is so. Open tabs are told to stop. What tabs say in between is ignored, and read again after connecting.
+- Right after connecting or trying, the popup and the button say `unknown` until the open tabs have been read, unless a call
+  was found already: a busy page can take seconds to answer.
+- Trying ends when the browser closes, when the user stops it and when they connect.
 - The user can take away access to Meet in the browser. Open tabs that were being read go on, new ones cannot be read. The
   button and popup say so instead of "not in a call". Home Assistant is told nothing about tabs that cannot be read.
 
@@ -99,7 +104,7 @@ the `#`, so it is not sent when the page is opened and does not end up in logs.
    pretend to be another. Only a page of its own can do this, not a frame inside another website, and there is one window at
    most.
 3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name. That is
-   the consent: nothing is read or sent before.
+   the consent: nothing is sent before, and nothing is read unless the user tries it first.
 4. The browser makes its own key of 256 bits and sends it with the code and the name. Home Assistant stores only its SHA-256.
 
 Why this and not something else:

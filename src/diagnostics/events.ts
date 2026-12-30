@@ -13,6 +13,7 @@ const KIND = ['audio', 'video'] as const;
 const ORIGIN = ['capture', 'screen', 'remote', 'made-by-page'] as const;
 const PATH = ['microphone', 'sent-audio'] as const;
 const STATE = ['new', 'connecting', 'connected', 'disconnected', 'failed', 'closed'] as const;
+export type ConnectionState = (typeof STATE)[number];
 export const ERRORS = [
   'AbortError',
   'InvalidStateError',

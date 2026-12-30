@@ -7,9 +7,12 @@ OnAir gets nothing: there is no server of ours, no account, no analytics and no 
 
 ## What it reads
 
-Nothing until you connect it to a Home Assistant. After that it looks at the page of Google Meet to tell whether you are about
-to join a call, in one or not, and whether Meet's buttons say that your camera and microphone are on. It stops when you
-disconnect.
+Nothing until you connect it to a Home Assistant, unless you try it first. After that it looks at the page of Google Meet to
+tell whether you are about to join a call, in one or not, and whether Meet's buttons say that your camera and microphone are
+on. It stops when you disconnect.
+
+**Try it here first** shows the same in your browser, without a Home Assistant, and sends nothing. It ends when you choose
+**Stop** or close the browser.
 
 It never reads out, stores or sends meeting codes, meeting titles, chat, captions, names of people, addresses of pages, sound or
 pictures.

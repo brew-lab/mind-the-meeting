@@ -1,0 +1,3 @@
+[test]
+# Gives the texts to code that is tested without a browser.
+preload = ["./src/shared/testing.ts"]

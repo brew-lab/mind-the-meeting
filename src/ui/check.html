@@ -1,58 +1,38 @@
 <!doctype html>
-<html lang="en">
+<html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>OnAir guided check</title>
+    <title data-i18n="check_title"></title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="check.js"></script>
   </head>
-  <body class="check">
+  <body class="check" hidden>
     <main>
       <p id="broken" class="note" role="alert" hidden></p>
 
       <section id="intro" hidden>
-        <h1 tabindex="-1">Guided check</h1>
-        <p>
-          You go through eight steps in a Meet call of your own, and OnAir shows whether it noticed
-          each one. Everything stays in this browser unless you save the report and share it
-          yourself.
-        </p>
+        <h1 tabindex="-1" data-i18n="guided_check"></h1>
+        <p data-i18n="check_about"></p>
         <label class="choice">
           <input id="headset" type="checkbox" />
           <span>
-            Also offer Meet a pretend headset
-            <small>
-              An experiment to see whether Meet tells headsets when you mute. It only listens. If
-              Meet offers it in its settings, choose <strong class="headset-name"></strong>.
-            </small>
+            <span data-i18n="check_headset"></span>
+            <small id="headset-about"></small>
           </span>
         </label>
-        <button id="start" class="primary" type="button">Start the check</button>
+        <button id="start" class="primary" type="button" data-i18n="check_start"></button>
       </section>
 
       <section id="prepare" hidden>
-        <h1 tabindex="-1">Open a new meeting, or reload your Meet tab</h1>
-        <p>OnAir can only check pages that load after this point.</p>
-        <p>
-          Stop at the screen before you join. If Meet takes you straight into the call, reload the
-          tab.
-        </p>
-        <p id="headset-reminder">
-          Then open Meet's settings. If they offer a headset called
-          <strong class="headset-name"></strong>, choose it. If your browser opens a list of devices
-          of its own, that headset isn't in it. Close the list, and Meet still gets the headset.
-        </p>
-        <p class="quiet">
-          A click on Meet can hide this window. Alt+Tab or the taskbar brings it back.
-        </p>
-        <p id="not-loaded" class="note" role="alert" hidden>
-          OnAir hasn't seen a Meet page load since the check started. Reload your Meet tab, then
-          press the button again. If you already have, look in the OnAir popup whether it may read
-          Google Meet.
-        </p>
-        <button id="prepared" class="primary" type="button">I've done that</button>
+        <h1 tabindex="-1" data-i18n="check_open_meet"></h1>
+        <p data-i18n="check_open_meet_why"></p>
+        <p data-i18n="check_open_meet_stop"></p>
+        <p id="headset-reminder"></p>
+        <p class="quiet" data-i18n="check_open_meet_window"></p>
+        <p id="not-loaded" class="note" role="alert" data-i18n="check_not_loaded" hidden></p>
+        <button id="prepared" class="primary" type="button" data-i18n="check_done"></button>
       </section>
 
       <section id="steps" hidden>
@@ -60,7 +40,7 @@
         <h1 id="instruction" tabindex="-1"></h1>
         <div class="actions">
           <button id="done" class="primary" type="button"></button>
-          <button id="continue" type="button">Go on anyway</button>
+          <button id="continue" type="button" data-i18n="check_go_on"></button>
         </div>
         <p id="step-result" role="status"></p>
       </section>
@@ -69,23 +49,19 @@
         <h1 id="summary" tabindex="-1"></h1>
         <p id="conclusion"></p>
         <div class="actions">
-          <button id="save" class="primary" type="button">Save report</button>
-          <button id="restart" type="button">Start again</button>
+          <button id="save" class="primary" type="button" data-i18n="check_save"></button>
+          <button id="restart" type="button" data-i18n="check_restart"></button>
         </div>
         <details>
-          <summary>What else changed in Meet</summary>
-          <p>Whether anything besides Meet's buttons shows these changes. It may help later.</p>
+          <summary data-i18n="signs"></summary>
+          <p data-i18n="signs_about"></p>
           <ul id="signs"></ul>
         </details>
-        <p class="quiet">
-          The report has times, what was on or off, which of Meet's known buttons were found, how
-          Meet's connections behaved and your browser's version. It has no meeting codes, names or
-          words from the page. Starting again deletes it.
-        </p>
+        <p class="quiet" data-i18n="check_report_about"></p>
       </section>
 
       <ol id="results" class="results" hidden></ol>
-      <button id="stop" class="link" type="button" hidden>End the check here</button>
+      <button id="stop" class="link" type="button" data-i18n="check_stop" hidden></button>
     </main>
 
     <template id="result">
