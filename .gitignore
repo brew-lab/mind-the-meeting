@@ -6,3 +6,9 @@ playwright-report/
 tmp/
 __pycache__/
 .ruff_cache/
+.pytest_cache/
+.claude/
+.env
+.DS_Store
+*.log
+*:Zone.Identifier

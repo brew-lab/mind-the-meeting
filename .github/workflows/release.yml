@@ -1,0 +1,112 @@
+name: Release
+
+# Runs on every push to main: first all checks, then a release if there is one to make. There is one when CHANGELOG.md has
+# a heading for the version in package.json and that version has no tag yet, so merging the result of `bun run bump` is all
+# it takes. Nothing has to be started by hand, and a run that failed can simply be run again.
+#
+# It works with the token that every run gets. No App and no secrets.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One at a time. A run that waits is replaced by a newer one, which then makes the release instead.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  validate:
+    name: Validate
+    uses: ./.github/workflows/validate.yml
+
+  version:
+    name: Is there a new version?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      is-new: ${{ steps.look.outputs.is-new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Look in CHANGELOG.md and at the tags
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if ! grep -qE "^## ${version//./\\.}( |$)" CHANGELOG.md; then
+            echo "CHANGELOG.md has nothing about $version yet, so there is nothing to release."
+          elif [ -n "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$version" \
+            --jq ".[] | select(.ref == \"refs/tags/v$version\") | .ref")" ]; then
+            echo "$version has been released."
+          else
+            echo "$version is new."
+            echo "is-new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    name: Release on GitHub
+    needs: [checks, validate, version]
+    if: needs.version.outputs.is-new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Bun and install the packages
+        uses: ./.github/actions/bun-setup
+
+      # Refuses while something about the extension is undecided, like its ID.
+      - name: Pack the extension
+        run: bun run package
+
+      # Home Assistant offers the newest full release as an update, and asks for a restart after it. A new version in which
+      # only the extension changed goes out as a pre-release, which it leaves alone. The next full one has everything.
+      # `gh` publishes once the zip is attached, and takes the draft away again when that fails.
+      - name: Tag it and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/notes.md"
+          bun scripts/version.ts --notes "$VERSION" > "$notes"
+          options=()
+          last=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [ -n "$last" ] && [ -z "$(git diff -I '^ *"version": ' "$last" HEAD -- custom_components hacs.json)" ]; then
+            options+=(--prerelease)
+            printf '\n%s\n' 'Only the browser extension changed, so Home Assistant does not offer this as an update.' >> "$notes"
+          fi
+          gh release create "v$VERSION" "release/onair-$VERSION.zip#The browser extension (onair-$VERSION.zip)" \
+            --title "OnAir $VERSION" --notes-file "$notes" --target "$GITHUB_SHA" "${options[@]}"
+
+  # Optional until the store is set up: without the item's ID this is skipped. When it fails, the release on GitHub is out
+  # and the store has fallen behind. Run it again here, or by hand with Actions > Chrome Web Store.
+  store:
+    name: Chrome Web Store
+    needs: [version, release]
+    if: vars.CWS_ITEM_ID != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/chrome-web-store.yml
+    with:
+      version: ${{ needs.version.outputs.version }}

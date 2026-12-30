@@ -1,0 +1,128 @@
+name: CI
+
+# Everything that can be checked on a copy of the files, on every pull request. On main, Release runs this same workflow
+# before it does anything else, so there is no `push` here.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Not `github.workflow`: inside Release that is the name of Release, and the two would wait for each other.
+# Only a pull request's older run is stopped. On main it would be the check of a release.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Actions are pinned to commits, with the version in the comment. Dependabot moves both.
+# The names of the jobs are the required checks in the ruleset of main: when one changes, change it there too.
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun and install the packages
+        uses: ./.github/actions/bun-setup
+
+      # For ruff, which `bun run lint` starts with uvx.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          enable-cache: false
+
+      - name: Style, formatting and versions
+        run: bun run lint
+
+      - name: Types
+        run: bun run typecheck
+
+      - name: Unit tests
+        run: bun run test
+
+  # The tests start Chromium in its new headless mode (channel "chromium" in test/support/browser.ts), which runs
+  # extensions without a screen, so there is no xvfb here.
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun and install the packages
+        uses: ./.github/actions/bun-setup
+
+      # Without --with-deps: the runner has Chrome, and with it the system libraries, and apt's mirror can take minutes.
+      # Playwright names what is missing should that ever change. Not cached, because restoring takes as long.
+      - name: Install Chromium
+        run: bunx playwright install --no-shell chromium
+
+      - name: Build the extension
+        run: bun run build
+
+      # Before the tests, so that a pull request can be tried by hand also when they fail.
+      - name: Keep the built extension
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension
+          path: dist/
+          retention-days: 7
+
+      - name: The guided check's page hook changes nothing for the page
+        run: bun run test:hook
+
+      - name: Browser tests
+        run: bun run test:browser
+
+      # Playwright keeps a folder only for a test that failed.
+      - name: Keep what the failed tests left
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The oldest Home Assistant is the one in hacs.json, the current one is in test/homeassistant/requirements.txt. The next
+  # one, as long as it is a beta, is tried in validate.yml, where it holds nobody up.
+  home-assistant:
+    name: Home Assistant (${{ matrix.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: oldest
+            script: test:ha:oldest
+          - version: current
+            script: test:ha
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Only runs the script, so nothing is installed.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      # Not cached: Home Assistant and its tests are downloaded in about ten seconds, and would fill 700 MB.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          enable-cache: false
+
+      - name: Test the integration
+        run: bun run ${{ matrix.script }}

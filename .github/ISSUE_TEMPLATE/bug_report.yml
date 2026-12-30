@@ -1,0 +1,51 @@
+name: Something else is broken
+description: Setting up, connecting, sensors, the light, or anything else
+labels: [bug]
+body:
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - The browser extension
+        - The Home Assistant integration
+        - Between the two
+        - I don't know
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen too?
+      placeholder: |
+        1. Open the invitation
+        2. Choose Connect this computer
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: OnAir's is on the browser's extensions page. Home Assistant's is under Settings > About.
+      placeholder: |
+        OnAir 0.4.0, Chrome 160 on Windows 11
+        Home Assistant 2026.12.4, OnAir integration 0.4.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Home Assistant's log
+      description: Only the lines about OnAir. Take out names and addresses, and never post an invitation link that still works.
+      render: text

@@ -16,10 +16,17 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import (
-    async_fire_time_changed,
-    async_mock_service,
-)
+
+# Before Home Assistant looks for it, or versions before 2026.11 find only the examples of their test package.
+import custom_components  # noqa: F401
+
+try:
+    from pytest_homeassistant.common import async_fire_time_changed, async_mock_service
+except ImportError:  # Home Assistant before 2026.11, whose test package was made by its community.
+    from pytest_homeassistant_custom_component.common import (
+        async_fire_time_changed,
+        async_mock_service,
+    )
 
 PROJECT = Path(__file__).parents[2]
 DOMAIN = "onair"

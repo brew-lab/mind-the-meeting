@@ -1,0 +1,65 @@
+name: Chrome Web Store
+
+# Submits the zip of a release for review. The store publishes it as soon as it is approved.
+# By hand without a version it only shows how the store sees the extension, which proves that signing in works.
+#
+# The first version cannot come from here: a person has to upload it and fill in the listing and the privacy tab. After
+# that, these four variables of the repository are needed. None of them is a secret.
+#   CWS_ITEM_ID           the extension's ID
+#   CWS_PUBLISHER_ID      from the store's dashboard, under Account
+#   CWS_SERVICE_ACCOUNT   the Google service account that the dashboard names there
+#   GCP_WIF_PROVIDER      the workload identity provider that trusts the main branch of this repository
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The released version to submit
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The released version to submit. Empty only shows the status
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: chrome-web-store
+  cancel-in-progress: false
+
+jobs:
+  store:
+    name: ${{ inputs.version && format('Submit {0}', inputs.version) || 'Show the status' }}
+    # Google trusts this branch only, so anywhere else it could only fail.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Without a key: GitHub's own token is exchanged for one of the service account that lasts an hour at most.
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.CWS_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Talk to the store
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+          GH_TOKEN: ${{ github.token }}
+          ITEM: publishers/${{ vars.CWS_PUBLISHER_ID }}/items/${{ vars.CWS_ITEM_ID }}
+          VERSION: ${{ inputs.version }}
+        run: scripts/store.sh

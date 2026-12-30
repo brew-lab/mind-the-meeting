@@ -1,0 +1,36 @@
+version: 2
+updates:
+  # The `npm` ecosystem cannot update bun.lock.
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    # A new major version gets a pull request of its own, so that one that needs work does not hold up the others.
+    groups:
+      packages:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # Home Assistant, and what tests the integration in it. Each version comes with a version of the test package.
+  - package-ecosystem: pip
+    directory: /test/homeassistant
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: test
+      include: scope
+
+  # `/` is .github/workflows. Our own action is not looked at unless it is named.
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/bun-setup]
+    schedule:
+      interval: weekly
+    # All in one, because hacs/action is pinned to a commit without a version, which has no minor or major.
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+      include: scope

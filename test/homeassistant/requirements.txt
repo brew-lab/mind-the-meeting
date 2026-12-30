@@ -1,0 +1,3 @@
+# The version of Home Assistant that the integration is tested on. Dependabot keeps it current.
+pytest-homeassistant==2026.12.4
+pytest-timeout==2.4.0

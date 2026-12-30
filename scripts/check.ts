@@ -1,7 +1,7 @@
 /** Runs every check side by side, and shows the output of those that fail. */
 export {};
 
-const parts = ['typecheck', 'test', 'test:hook', 'test:ha', 'test:browser'];
+const parts = ['lint', 'typecheck', 'test', 'test:hook', 'test:ha', 'test:browser'];
 
 async function run(name: string): Promise<boolean> {
   const start = performance.now();

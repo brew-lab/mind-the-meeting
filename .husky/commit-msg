@@ -1,0 +1,15 @@
+# Nobody and nothing is credited in a commit message. Git knows the author.
+if grep -qiE '^(co-authored-by|signed-off-by|claude-session):|generated (with|by) .?(claude|codex|copilot|cursor|gemini)' "$1"; then
+  echo 'Take the line that credits somebody or something out of the commit message.'
+  exit 1
+fi
+
+# type(scope): description. See CONTRIBUTING.md.
+types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+scopes='extension|integration|site|docs|ci|deps'
+if ! grep -v '^#' "$1" | head -n 1 | grep -qE "^((fixup|squash|amend)! |Merge |Revert )|^($types)(\(($scopes)\))?!?: [^ ].*[^.]$"; then
+  echo "Write the first line as type(scope): description, without a full stop."
+  echo "  types:  $types"
+  echo "  scopes: $scopes (or none)"
+  exit 1
+fi

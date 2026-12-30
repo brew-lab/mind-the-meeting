@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+
+# Written by Bun.
+bun.lock linguist-generated=true
+
+# Two branches that each add a line keep both.
+CHANGELOG.md merge=union

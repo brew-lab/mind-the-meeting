@@ -1,0 +1,66 @@
+name: Validate
+
+# What Home Assistant and its Marketplace ask of the integration. Their rules change without a change here, so this also
+# runs twice a week. That includes the beta of the next Home Assistant, which is out for about a week each month.
+#
+# GitHub stops the schedule when nothing has happened in the repository for 60 days. Actions > Validate turns it on again.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: '23 5 * * 1,4'
+
+permissions: {}
+
+# Both actions start the newest image of their checks, whatever commit they are pinned to. That is what we want of them,
+# and why they get no more than a token that can read.
+
+jobs:
+  # Looks at the repository on GitHub too: its description, topics, issues and licence. It cannot check a private one.
+  hacs:
+    name: Marketplace
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main
+        with:
+          category: integration
+          comment: false
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
+
+  beta:
+    name: Home Assistant (beta)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          enable-cache: false
+
+      - name: Test the integration
+        run: bun run test:ha:beta

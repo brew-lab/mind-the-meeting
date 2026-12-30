@@ -2,25 +2,40 @@
   "name": "onair",
   "version": "0.3.0",
   "private": true,
+  "license": "MIT",
+  "repository": "github:brew-lab/onair",
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "build": "bun scripts/build.ts",
     "dev": "bun scripts/build.ts --watch",
     "typecheck": "tsc --noEmit",
     "test": "bun test src",
     "test:hook": "bun test/hook-check.ts",
-    "test:ha": "cd test/homeassistant && PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.14 --with pytest-homeassistant-custom-component==0.13.375 --with habluetooth==7.1.2 pytest",
+    "test:ha": "cd test/homeassistant && PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.14 --with-requirements requirements.txt pytest",
+    "test:ha:oldest": "cd test/homeassistant && PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.13 --exclude-newer 2025-12-06 --with pytest-homeassistant-custom-component==0.13.298 pytest",
+    "test:ha:beta": "cd test/homeassistant && PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.14 --prerelease-package homeassistant=allow --prerelease-package pytest-homeassistant=allow --with pytest-homeassistant --with pytest-timeout pytest",
     "test:browser": "playwright test",
     "test:e2e": "bun run build && bun run test:browser",
+    "lint": "oxlint && stylelint '**/*.css' && prettier --check . && uvx ruff@0.17.8 check . && uvx ruff@0.17.8 format --check .",
+    "lint:fix": "oxlint --fix && stylelint '**/*.css' --fix && prettier --write . && uvx ruff@0.17.8 check --fix . && uvx ruff@0.17.8 format .",
     "check": "bun scripts/check.ts",
-    "package": "bun scripts/package.ts"
+    "bump": "bun scripts/version.ts",
+    "package": "bun scripts/package.ts",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/bun": "^1.5.0",
     "@types/chrome": "^0.3.10",
     "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0",
+    "stylelint-use-logical": "^3.0.0",
     "typescript": "^7.1.2"
   }
 }
