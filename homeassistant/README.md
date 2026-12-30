@@ -41,16 +41,16 @@ off. You can change that time. A light that is off promises nothing, so it never
 
 ## The sensors
 
-Somebody who connects as Anna gets the device **Anna Google Meet**:
+A computer that you call Desk gets the device **Desk Google Meet**. The name can be anything you like.
 
 | Entity                                           | What it means                                                              |
 | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| `binary_sensor.anna_google_meet_in_call`         | Anna is in a call                                                          |
-| `binary_sensor.anna_google_meet_camera`          | The camera is on in Meet                                                   |
-| `binary_sensor.anna_google_meet_microphone`      | The microphone is on in Meet                                               |
-| `sensor.anna_google_meet_status`                 | Not in a call, in the lobby or in a call: `none`, `lobby`, `in_call`       |
-| `binary_sensor.anna_google_meet_connection`      | Whether messages still arrive during a call                                |
-| `binary_sensor.anna_google_meet_reading_problem` | The extension can probably no longer read Meet, for example after a change |
+| `binary_sensor.desk_google_meet_in_call`         | You are in a call                                                          |
+| `binary_sensor.desk_google_meet_camera`          | The camera is on in Meet                                                   |
+| `binary_sensor.desk_google_meet_microphone`      | The microphone is on in Meet                                               |
+| `sensor.desk_google_meet_status`                 | Not in a call, in the lobby or in a call: `none`, `lobby`, `in_call`       |
+| `binary_sensor.desk_google_meet_connection`      | Whether messages still arrive during a call                                |
+| `binary_sensor.desk_google_meet_reading_problem` | The extension can probably no longer read Meet, for example after a change |
 
 In the lobby, camera and microphone show what you would join with. For "people can see me", check **In call** as well, or the
 attribute `status` of the camera.
@@ -77,7 +77,7 @@ There is one invitation for everybody. It works for 7 days.
   `http://homeassistant.local:8123`, and not `localhost`.
 
 If a name is taken, choose **Replace it** after a reinstall or on a new computer: the sensors stay, and the old browser is
-disconnected. Choose **Keep both** for a second computer of the same person.
+disconnected. Choose **Keep both** for another computer.
 
 ## Remove someone
 

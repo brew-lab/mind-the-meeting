@@ -50,7 +50,7 @@ Away from home, another device can have the same address. What that learns is de
 
 **When you connect:**
 
-- the name that you typed;
+- the name that you typed, which can be anything you like;
 - the code from the invitation;
 - the open half of a key that the extension made for this browser, so that your Home Assistant recognises it;
 - if the name is already taken, whether to replace that browser or keep both.
@@ -100,17 +100,17 @@ version of your browser.
 
 ## What stays in your browser, and until when
 
-| What                                                                          | Until                                                             |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| The addresses of your Home Assistant, the open half of its key, and your name | You disconnect                                                    |
-| Whether you paused sending, and whether you are trying it                     | You change it. Trying also ends when the browser closes           |
-| The key of this browser, both halves                                          | You remove the extension                                          |
-| What Home Assistant was last told, and whether it arrived                     | The next message, or you disconnect                               |
-| The report of your last guided check, if you did one                          | You start another, choose **Start again** or remove the extension |
-| That the starting page has been shown                                         | You remove the extension                                          |
-| What each open Meet tab last showed, such as "in a call, camera on"           | The tab closes, or the extension stops reading                    |
-| Which address answered last                                                   | You disconnect or close the browser                               |
-| An invitation that you opened, with its address and code                      | You connect with it or close the browser                          |
+| What                                                                                        | Until                                                             |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| The addresses of your Home Assistant, the open half of its key, and the name that you typed | You disconnect                                                    |
+| Whether you paused sending, and whether you are trying it                                   | You change it. Trying also ends when the browser closes           |
+| The key of this browser, both halves                                                        | You remove the extension                                          |
+| What Home Assistant was last told, and whether it arrived                                   | The next message, or you disconnect                               |
+| The report of your last guided check, if you did one                                        | You start another, choose **Start again** or remove the extension |
+| That the starting page has been shown                                                       | You remove the extension                                          |
+| What each open Meet tab last showed, such as "in a call, camera on"                         | The tab closes, or the extension stops reading                    |
+| Which address answered last                                                                 | You disconnect or close the browser                               |
+| An invitation that you opened, with its address and code                                    | You connect with it or close the browser                          |
 
 The extension keeps the key after **Disconnect**, so that your Home Assistant recognises this browser if you connect again.
 Removing the extension deletes everything in this table. Your browser keeps it in the extension's own storage, which web pages
@@ -131,7 +131,7 @@ it](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.
 **Disconnect** in the extension does not delete anything there. When somebody deletes a browser in Home Assistant, the integration
 deletes its name, key and last state. When the integration is removed, it deletes everything that it keeps.
 
-Home Assistant itself remembers the names of removed sensors for some time, and the person's name is part of them. Its log
+Home Assistant itself remembers the names of removed sensors for some time, and the name that you typed is part of them. Its log
 can contain that name too. The history and backups follow Home Assistant's own rules.
 
 What else happens there is up to whoever runs that Home Assistant. If that is not you, ask them.

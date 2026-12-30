@@ -251,7 +251,7 @@
       },
       "name": {
         "content": "$2",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -539,7 +539,7 @@
       },
       "name": {
         "content": "$2",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -639,29 +639,29 @@
       },
       "name": {
         "content": "$2",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
   "connect_name": {
-    "message": "Your name",
-    "description": "The label of a field."
+    "message": "Name for this computer",
+    "description": "The label of a field. People can type whatever they like, so do not make it sound like a question about who they are."
   },
   "connect_name_example": {
-    "message": "Anna",
-    "description": "A first name that is common where your language is spoken. Shown in connect_preview until a name is typed."
+    "message": "Desk",
+    "description": "An example of a name for a computer, shown in connect_preview until something is typed. A short word for a place or a thing, and never the name of a person."
   },
   "connect_name_missing": {
-    "message": "Type a name, so that Home Assistant can tell people apart.",
-    "description": "An error under the field \"Your name\"."
+    "message": "Type a name. It can be anything you like.",
+    "description": "An error under the field \"Name for this computer\"."
   },
   "connect_preview": {
-    "message": "Home Assistant will call it \"⁨$NAME$ Google Meet⁩\".",
-    "description": "Under the field \"Your name\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is. The invisible characters around it, \\u2068 and \\u2069, keep it together in languages from right to left.",
+    "message": "Anything you like. Home Assistant will call it \"⁨$NAME$ Google Meet⁩\".",
+    "description": "Under the field \"Name for this computer\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is. The invisible characters around it, \\u2068 and \\u2069, keep it together in languages from right to left.",
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -678,17 +678,17 @@
     "description": "After pressing \"Connect\", until there is an answer."
   },
   "connect_taken": {
-    "message": "Home Assistant already knows $NAME$",
-    "description": "A heading, when somebody has this name already.",
+    "message": "The name $NAME$ is taken",
+    "description": "A heading, when another computer in this home has the name already.",
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
   "connect_taken_you": {
-    "message": "Is that you?",
+    "message": "Is that one yours?",
     "description": "The three buttons below it are the answers."
   },
   "connect_replace": {
@@ -696,7 +696,7 @@
     "description": "A button. This browser takes the place of the one with the same name."
   },
   "connect_replace_about": {
-    "message": "I reinstalled Mind the Meeting, or have a new computer. Automations go on working.",
+    "message": "I reinstalled Mind the Meeting, or have a new computer. This one takes over, and automations go on working.",
     "description": "In the button \"Replace it\". \"Automations\" must be as Home Assistant shows it in your language."
   },
   "connect_keep_both": {
@@ -709,7 +709,7 @@
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -723,13 +723,13 @@
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
   "connect_done_about": {
     "message": "That's all. Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use the Mind the Meeting button, in the toolbar or in the extensions menu.",
-    "description": "Under \"Connected as Anna\"."
+    "description": "Under \"Connected as Desk\"."
   },
   "connect_close": {
     "message": "Close",

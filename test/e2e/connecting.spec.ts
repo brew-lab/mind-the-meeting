@@ -23,7 +23,7 @@ async function follow(extension: Extension, link: string): Promise<{ page: Page;
 }
 
 async function connectAs(asking: Page, name: string): Promise<void> {
-  await asking.getByLabel('Your name').fill(name);
+  await asking.getByLabel('Name for this computer').fill(name);
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
 }
 
@@ -140,7 +140,7 @@ test('a click, a name and a click, and a call that is going on shows', async ({
   await pause(500);
   expect(home.arrivals).toEqual([]);
 
-  await asking.getByLabel('Your name').fill('Anna');
+  await asking.getByLabel('Name for this computer').fill('Anna');
   await expect(asking.getByText('"Anna Google Meet"')).toBeVisible();
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(asking.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
@@ -160,9 +160,7 @@ test('a taken name can be replaced, kept twice or changed', async ({ extension, 
   home.browsers.set('b'.repeat(64), 'Anna').set('c'.repeat(64), 'Ben');
   const { asking } = await follow(extension, home.invitation);
   await connectAs(asking, 'Anna');
-  await expect(
-    asking.getByRole('heading', { name: 'Home Assistant already knows Anna' }),
-  ).toBeVisible();
+  await expect(asking.getByRole('heading', { name: 'The name Anna is taken' })).toBeVisible();
   expect((await extension.status()).configured).toBe(false);
 
   await asking.getByRole('button', { name: 'Choose another name' }).click();
@@ -236,7 +234,7 @@ test('another home takes the place of this one, after saying so', async ({ exten
   await expect(
     asking.getByText(`Mind the Meeting already tells ${home.url}, as Anna.`),
   ).toBeVisible();
-  await expect(asking.getByLabel('Your name')).toHaveValue('Anna');
+  await expect(asking.getByLabel('Name for this computer')).toHaveValue('Anna');
 });
 
 test.describe("somebody's website", () => {

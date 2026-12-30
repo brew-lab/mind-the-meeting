@@ -109,7 +109,7 @@ the steps that are left. Their buttons open the right page of that Home Assistan
 2. **Connect this computer** hands over the code. The address comes from the browser, not from the page, so a page cannot
    pretend to be another. Only a page of its own can do this, not a frame inside another website, and there is one window at
    most.
-3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name. That is
+3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name for the computer. That is
    the consent: nothing is sent before, and nothing is read unless the user tries it first.
 4. The browser makes its own key. It sends the open half with the code and the name, and learns the open half of Home Assistant's
    key. See below.
@@ -128,7 +128,7 @@ Choices that follow:
   the family out.
 - Removing a browser makes a new code. Otherwise whoever was removed could come straight back.
 - A browser that is in already is recognised by its key, also when the invitation is over.
-- A name that is taken is a question: replace it (the same sensors, for a reinstall), or keep both ("Anna 2").
+- A name that is taken is a question: replace it (the same sensors, for a reinstall), or keep both ("Desk 2").
 - Nothing is kept in the extension until Home Assistant has said yes.
 - Home Assistant opens the link by itself (`async_external_step`), and its window waits until somebody has connected. Before, the
   link was a line of text above a **Submit** button that did nothing, and the first person to try it did not see it.
