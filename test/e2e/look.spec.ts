@@ -102,6 +102,20 @@ test('the popup opens at its full height, and its windows stay where they are', 
   expect(await place()).toEqual(before);
 });
 
+test('the popup under the button appears at every click, and never as a dot', async ({
+  extension,
+}) => {
+  for (let click = 0; click < 15; click++) {
+    if (click % 3 === 0) await extension.stopWorker();
+    const sizes = await extension.peekAtPopup();
+    expect(sizes.length, `click ${click}`).toBeGreaterThan(0);
+    for (const { width, height } of sizes) {
+      expect(width).toBe(320);
+      expect(height).toBeGreaterThan(280);
+    }
+  }
+});
+
 test('with long words the two links stay apart, and beside each other', async ({ extension }) => {
   const popup = await extension.openPage(FILES.popup);
   await expect(popup.locator('#open-check')).toBeVisible();

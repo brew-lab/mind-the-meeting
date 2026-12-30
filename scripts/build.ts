@@ -26,17 +26,29 @@ const entries: Record<string, { from: string; format: 'iife' | 'esm' }> = {
 const copies: Record<string, string> = {
   'src/manifest.json': 'manifest.json',
   'src/_locales': '_locales',
-  'src/ui/popup.html': 'popup.html',
-  'src/ui/options.html': 'options.html',
-  'src/ui/connect.html': 'connect.html',
-  'src/ui/check.html': 'check.html',
   'src/ui/style.css': 'style.css',
   'static/icons': 'icons',
   'static/mark.svg': 'mark.svg',
-  // Each with its licence, which package.ts looks for.
+  // With its licence, which package.ts looks for, as it does for the one of the symbols.
   'static/fonts': 'fonts',
-  'static/symbols': 'symbols',
+  'static/symbols/LICENSE.txt': 'symbols/LICENSE.txt',
 };
+
+const pages = ['popup.html', 'options.html', 'connect.html', 'check.html'];
+
+/**
+ * Puts the symbols into the page itself, under names that no other element has. From a file of their own, Chrome sometimes
+ * never finishes loading them, and it does not show a popup that is still loading.
+ */
+async function withSymbols(page: string): Promise<string> {
+  const symbols = await Bun.file(resolve(root, 'static/symbols/rounded.svg')).text();
+  const inside = symbols
+    .replace('<svg ', '<svg hidden ')
+    .replaceAll('<symbol id="', '<symbol id="symbol-')
+    .replace('LICENSE.txt', 'symbols/LICENSE.txt');
+  const html = await Bun.file(resolve(root, 'src/ui', page)).text();
+  return html.replace('</body>', () => `${inside}</body>`);
+}
 
 export async function build({ pseudo = false } = {}): Promise<void> {
   await rm(dist, { recursive: true, force: true });
@@ -58,6 +70,7 @@ export async function build({ pseudo = false } = {}): Promise<void> {
     if (!existsSync(resolve(root, from))) throw new Error(`missing ${from}`);
     await cp(resolve(root, from), resolve(dist, to), { recursive: true });
   }
+  for (const page of pages) await Bun.write(resolve(dist, page), await withSymbols(page));
   if (pseudo) await addPseudoLanguages(dist);
   console.log(`built ${dist}`);
 }
