@@ -12,8 +12,12 @@ An administrator does this, once.
      is in the Marketplace's own list, you are asked to connect a free GitHub account first.
    - An older one needs [HACS](https://hacs.xyz/). Choose **Download** there and restart Home Assistant. Then go to
      **Settings > Devices & services > Add integration** and choose **Mind the Meeting**.
-2. Open the link that Home Assistant shows at the end, **Connect a computer or invite someone**. There you connect the computer
-   that you are at, and copy an invitation for the people you live with. They need no account in Home Assistant.
+2. Home Assistant opens a page in a new tab. Choose **Connect this computer** there if you use it for Google Meet, and copy an
+   invitation for the people you live with. They need no account in Home Assistant. When a computer has connected, the window in
+   Home Assistant says so.
+
+If no tab opens, or on Home Assistant 2026.3, go to **Settings > Devices & services > Mind the Meeting** and choose **Connect a
+computer**.
 
 ### Copy it by hand
 
@@ -66,8 +70,8 @@ In your own automations:
 
 There is one invitation for everybody. It works for 7 days.
 
-- **To see it again**, go to **Settings > Devices & services > Mind the Meeting** and choose **Connect or invite**. That
-  gives it 7 new days, also in messages that you sent before.
+- **To see it again**, go to **Settings > Devices & services > Mind the Meeting** and choose **Connect a computer**.
+  That gives it 7 new days, also in messages that you sent before.
 - **To end it**, remove a browser, as below. The old invitation stops working at once.
 - The link holds the address at which you opened Home Assistant. Open it at one that the others can use too, such as
   `http://homeassistant.local:8123`, and not `localhost`.

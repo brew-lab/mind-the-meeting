@@ -13,7 +13,12 @@ from shutil import copy, copytree
 from time import monotonic
 
 import pytest
-from homeassistant.config_entries import SOURCE_USER, ConfigEntryDisabler, ConfigEntryState
+from homeassistant.config_entries import (
+    SOURCE_USER,
+    ConfigEntryDisabler,
+    ConfigEntryState,
+    FlowType,
+)
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResultType
@@ -163,17 +168,36 @@ async def extension(hass, hass_client_no_auth):
 
 
 async def add(hass):
-    """Choose Mind the Meeting under "Add integration" and return what the window shows, and the code in it."""
+    """Choose Mind the Meeting under "Add integration" and return the window that waits for a browser, and the code in it."""
     window = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     await hass.async_block_till_done()
+    assert (window["type"], window["title"]) == (FlowResultType.CREATE_ENTRY, "Mind the Meeting")
+    if not hasattr(FlowType, "CONFIG_SUBENTRIES_FLOW"):  # Home Assistant 2026.3 stops here.
+        return await connect_a_computer(hass)
+    kind, flow_id = window["next_flow"]
+    assert kind is FlowType.CONFIG_SUBENTRIES_FLOW
+    return await look_at(hass, flow_id)
+
+
+async def connect_a_computer(hass):
+    """Press the button on the page of the integration."""
+    window = await hass.config_entries.subentries.async_init(
+        (household(hass).entry_id, "browser"), context={"source": SOURCE_USER}
+    )
+    return window, code_in(window)
+
+
+async def look_at(hass, flow_id):
+    """Return what a window shows now, as Home Assistant's page asks for it."""
+    window = await hass.config_entries.subentries.async_configure(flow_id)
     return window, code_in(window)
 
 
 def code_in(window):
-    return re.search(
-        r'^<a href="http[^"]+/api/mind_the_meeting/join#([A-Z2-9]{10})" target="_blank"',
-        window["description_placeholders"]["link_start"],
-    )[1]
+    """The page that Home Assistant opens by itself in a new tab, or None when the window is past that."""
+    if window["type"] is not FlowResultType.EXTERNAL_STEP:
+        return None
+    return re.fullmatch(r"http.+/api/mind_the_meeting/join#([A-Z2-9]{10})", window["url"])[1]
 
 
 def household(hass):
@@ -229,8 +253,7 @@ def pass_time(hass, freezer):
 
 async def test_adding_asks_nothing_and_shows_an_invitation(hass, extension):
     window, code = await add(hass)
-    assert window["type"] is FlowResultType.CREATE_ENTRY
-    assert (window["title"], window["description"]) == ("Mind the Meeting", "invite")
+    assert (window["type"], window["step_id"]) == (FlowResultType.EXTERNAL_STEP, "user")
     assert household(hass).state is ConfigEntryState.LOADED
     assert names(hass) == []
 
@@ -248,65 +271,76 @@ async def test_adding_asks_nothing_and_shows_an_invitation(hass, extension):
     assert shown(hass) == "in_call on on off on off"
 
 
-async def test_the_link_uses_the_address_in_the_browser(hass, hass_client):
+async def test_the_link_uses_the_address_in_the_browser(hass, hass_client, code):
     client = await hass_client()
     response = await client.post(
-        "/api/config/config_entries/flow",
-        json={"handler": DOMAIN},
-        headers={"HA-Frontend-Base": 'https://home.example/"><b>'},
+        "/api/config/config_entries/subentries/flow",
+        json={"handler": [household(hass).entry_id, "browser"]},
+        headers={"HA-Frontend-Base": "https://home.example"},
     )
-    link = (await response.json())["description_placeholders"]["link_start"]
-    assert link.startswith(
-        '<a href="https://home.example/&quot;&gt;&lt;b&gt;/api/mind_the_meeting/join#'
-    )
+    assert (await response.json())[
+        "url"
+    ] == f"https://home.example/api/mind_the_meeting/join#{code}"
 
 
-async def test_adding_it_again_shows_the_same_invitation(hass, extension, code, pass_time):
-    await pass_time(WEEK - 60)
-    window, again = await add(hass)
-    assert (window["type"], window["step_id"]) == (FlowResultType.FORM, "invite")
-    assert again == code
-    done = await hass.config_entries.flow.async_configure(window["flow_id"], {})
-    assert (done["type"], done["reason"]) == (FlowResultType.ABORT, "invited")
+async def test_adding_it_again_is_not_needed(hass, code):
+    """Home Assistant says so by itself, and leads to the page with the button."""
+    window = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert (window["type"], window["reason"]) == (FlowResultType.ABORT, "single_instance_allowed")
     assert household(hass)
-    # It has a new week now.
-    await pass_time(WEEK - 60)
-    assert await extension.join(code, BEN, "Ben") == ACCEPTED
 
 
 async def test_the_button_on_the_page_of_the_integration(hass, extension, code, pass_time):
     await pass_time(WEEK + 1)
     assert await extension.join(code, BEN, "Ben") == NO_INVITATION
-    subentries = hass.config_entries.subentries
-    window = await subentries.async_init(
-        (household(hass).entry_id, "browser"), context={"source": SOURCE_USER}
-    )
-    # Links that were sent before work again.
-    assert code_in(window) == code
+    _, again = await connect_a_computer(hass)
+    # It has a new week now, and links that were sent before work again.
+    assert again == code
+    await pass_time(WEEK - 60)
     assert await extension.join(code, BEN, "Ben") == ACCEPTED
-    done = await subentries.async_configure(window["flow_id"], {})
-    assert (done["type"], done["reason"]) == (FlowResultType.ABORT, "invited")
-    assert names(hass) == ["Anna", "Ben"]
 
 
-async def test_a_window_left_open_in_another_tab_is_not_in_the_way(hass, code):
-    for _ in range(2):
-        window, again = await add(hass)
-        assert (window["type"], again) == (FlowResultType.FORM, code)
+async def test_windows_say_who_has_connected(hass, extension, code):
+    # One of them was left open in another tab.
+    windows = [(await connect_a_computer(hass))[0] for _ in range(2)]
+    assert await extension.join("AAAAAAAAAA", BEN, "Ben") == NO_INVITATION
+    assert await extension.join(code, BEN, "Anna") == TAKEN
+    for window in windows:
+        assert await look_at(hass, window["flow_id"]) == (window, code)
+
+    assert await extension.join(code, BEN, "Ben [here](http://x)") == ACCEPTED
+    # Before the first window asks, and it must not be moved on twice.
+    assert await extension.join(code, CARA, "Cara") == ACCEPTED
+    for window in windows:
+        done, _ = await look_at(hass, window["flow_id"])
+        assert (done["type"], done["reason"]) == (FlowResultType.ABORT, "connected")
+        # A name is a name there, and never a link.
+        shown = done["description_placeholders"]["name"]
+        assert shown == r"Ben \[here\]\(http\:\/\/x\)"
+    left = hass.config_entries.subentries.async_progress()
+    assert not {window["flow_id"] for window in windows} & {flow["flow_id"] for flow in left}
+
+
+async def test_an_invitation_outlives_its_window(hass, extension, code):
+    window, _ = await connect_a_computer(hass)
+    hass.config_entries.subentries.async_abort(window["flow_id"])
+    assert await extension.join(code, BEN, "Ben") == ACCEPTED
 
 
 async def test_every_text_has_its_words(hass, extension, code):
     """Home Assistant shows nothing, or a bare key, where they are missing."""
-    link = f'<a href="{HOME}/api/mind_the_meeting/join#{code}" target="_blank" rel="noreferrer">'
-    start = f"{link}Connect a computer or invite someone</a>\n\nIt opens in a new tab."
-    config, invite = ENGLISH["config"], ENGLISH["config_subentries"]["browser"]
-    window, _ = await add(hass)
-    placeholders = window["description_placeholders"]
-    for text in (config["step"]["invite"], invite["step"]["user"]):
-        assert text["description"].format(**placeholders).startswith(start)
-    assert start in config["create_entry"]["invite"].format(**placeholders)
-    # What the flows can end with, see config_flow.py.
-    assert (*config["abort"], *invite["abort"]) == ("invited", "removed", "invited")
+    config, browser = ENGLISH["config"], ENGLISH["config_subentries"]["browser"]
+    # What the windows show and can end with, see config_flow.py.
+    assert (*config["create_entry"], *browser["step"], *browser["abort"]) == (
+        "default",
+        "user",
+        "connected",
+    )
+    button = browser["initiate_flow"]["user"]
+    # Texts that send people to this button, or to one that Home Assistant itself has.
+    assert f"**{button}**" in config["create_entry"]["default"]
+    assert f"**{button}**" in browser["abort"]["connected"].format(name="Anna")
+    assert "**Open website**" in browser["step"]["user"]["description"]
 
     entities = er.async_get(hass).entities.values()
     assert len(entities) == 6
@@ -640,7 +674,7 @@ async def test_a_removed_browser_cannot_return_with_the_old_link(
     await pass_time(119)
     assert shown(hass) == "in_call on off off on off"
 
-    _, new = await add(hass)
+    _, new = await connect_a_computer(hass)
     assert new != code
     assert await extension.join(new, BEN, "Ben") == ACCEPTED
 
@@ -663,7 +697,7 @@ async def test_nor_when_it_was_removed_while_the_integration_was_off(
     assert await extension.report(ANNA) == ACCEPTED
 
     # Once: the new invitation outlives the next restart.
-    _, new = await add(hass)
+    _, new = await connect_a_computer(hass)
     assert await hass.config_entries.async_reload(entry.entry_id)
     assert await extension.join(new, BEN, "Ben") == ACCEPTED
 
@@ -959,8 +993,7 @@ async def test_a_language_is_a_file_and_a_bad_one_is_left_out(hass, hass_client_
     assert languages.keys() == {file.stem for file in TEXTS.iterdir()} | {"xx"}
     # Only what is translated, so that the rest stays English.
     assert languages["xx"] == {"title": "Žlutý </script><b>&"}
-    window, _ = await add(hass)
-    assert window["type"] is FlowResultType.CREATE_ENTRY
+    assert await add(hass)
 
 
 @pytest.mark.parametrize("more_languages", [{"en.json": b"oops"}], indirect=True)

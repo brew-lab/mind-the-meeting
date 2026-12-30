@@ -91,7 +91,9 @@ for (const language of PSEUDO_LANGUAGES)
   }, info) => {
     const extension = await Extension.start(info.outputPath('browser'), language);
     const exposed = 'http://home.example.com:8123';
-    const names = [home.homeUrl, home.url, exposed, INSTALL, 'Anna'];
+    const usual = 'http://homeassistant.local:8123';
+    const nobody = 'http://127.0.0.1:1';
+    const names = [home.homeUrl, home.url, exposed, usual, nobody, INSTALL, 'Anna'];
     const driver = await extension.openPage(DRIVER_PAGE);
     const keep = (kept: { invitation?: Invitation; delivery?: Delivery }) =>
       driver.evaluate((items) => chrome.storage.session.set(items), kept);
@@ -132,6 +134,16 @@ for (const language of PSEUDO_LANGUAGES)
     const options = await open(FILES.options);
     await options.locator('#me').click();
     await inspect(options, '#for-me');
+    for (const [address, kind, visible] of [
+      [nobody, 'absent', '#home-result'],
+      [home.homeUrl, 'absent', '#not-ready'],
+      [home.homeUrl, 'fine', '#ready'],
+    ] as const) {
+      home.mood = { kind };
+      await options.locator('#home').fill(address);
+      await options.locator('#find').click();
+      await inspect(options, visible);
+    }
     await options.locator('#someone').click();
     await options.locator('#copy').click();
     await options.locator('summary').click();

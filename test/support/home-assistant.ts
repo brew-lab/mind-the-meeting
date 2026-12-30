@@ -114,6 +114,12 @@ export class PretendHomeAssistant {
       return; // The sender went away halfway, so nothing arrived.
     }
     const path = request.url ?? '/';
+    if (path === '/manifest.json') {
+      // Home Assistant lets everybody read this.
+      response.writeHead(200, { 'access-control-allow-origin': '*' });
+      response.end(JSON.stringify({ name: 'Home Assistant' }));
+      return;
+    }
     if (request.method === 'GET') {
       response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(PAGE);
       return;

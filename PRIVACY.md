@@ -93,6 +93,11 @@ to can read it, and nobody who listens can send messages in your name. The secre
 - This is about our messages only. When you open Home Assistant itself at an `http` address, others on the network can read
   its pages and your login. That includes the window that shows the invitation.
 
+**If you type the address of your Home Assistant** on the starting page, the extension asks there whether Home Assistant and Mind the
+Meeting are at that address. It also tries `http`, `https` and port 8123 on the same computer, because people often leave them out. It
+says nothing about you, and does not keep what you typed. As with every website, whatever answers sees your network address and the
+version of your browser.
+
 ## What stays in your browser, and until when
 
 | What                                                                          | Until                                                             |
@@ -172,8 +177,9 @@ If you write to us or send us a report, we use it to answer you and to repair Mi
 visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) for
 security.
 
-Two links on the extension's starting page open `my.home-assistant.io`, which belongs to Home Assistant. The invitation page in your
-Home Assistant links to the Chrome Web Store. They open only when you choose them, and those websites have policies of their own.
+The invitation page in your Home Assistant links to the Chrome Web Store. The message for whoever looks after Home Assistant, which
+you can copy from the extension's starting page, has a link to `my.home-assistant.io`. That belongs to Home Assistant. They open only when
+somebody chooses them, and those websites have policies of their own.
 
 ## What your data is used for
 

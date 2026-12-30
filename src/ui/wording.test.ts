@@ -73,7 +73,7 @@ describe('how sending went', () => {
     expect(describeTest(failed('no-answer'), http)).not.toContain('certificate');
     expect(describeTest(failed('removed'), https)).not.toContain('certificate');
     expect(describeRefusal('no-answer', https)).toContain('certificate');
-    expect(describeRefusal('no-invitation', https)).toContain('Connect or invite');
+    expect(describeRefusal('no-invitation', https)).toContain('Connect a computer');
   });
 
   test('an answer is never called delivered', () => {

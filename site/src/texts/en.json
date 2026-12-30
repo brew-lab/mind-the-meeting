@@ -60,7 +60,7 @@
     },
     "connect": {
       "title": "Connect",
-      "text": "Open the link that Home Assistant shows, and choose **Connect this computer**. Type your name and choose **Connect**. The same page has an invitation for the people you live with."
+      "text": "Home Assistant opens a page in a new tab. Choose **Connect this computer** there, type your name and choose **Connect**. The same page has an invitation for the people you live with."
     },
     "then": {
       "title": "Then give it something to do",
