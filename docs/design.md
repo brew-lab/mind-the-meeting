@@ -1,4 +1,4 @@
-# OnAir for Google Meet: design
+# Mind the Meeting: design
 
 A browser extension (Chrome, Brave, Edge; Manifest V3) that tells Home Assistant whether you are in a Google Meet call,
 whether your camera is on in Meet and whether your microphone is live in Meet. A small Home Assistant integration receives
@@ -16,17 +16,17 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 
 ## Parts
 
-| Path                      | What                                                                 |
-| ------------------------- | -------------------------------------------------------------------- |
-| `src/shared/contract.ts`  | Every type, message, storage key and file name shared between parts  |
-| `src/_locales/`           | The extension's texts, one file for each language                    |
-| `src/content/`            | Reads Meet's page (isolated world, DOM only)                         |
-| `src/background/`         | Merges tabs, sends to Home Assistant, heartbeat, badge               |
-| `src/diagnostics/`        | Off by default: page hook, pretend headset, recorder, summary        |
-| `src/ui/`                 | Popup, starting and settings page, connect window, guided check      |
-| `custom_components/onair` | The Home Assistant integration                                       |
-| `homeassistant/`          | What to do in Home Assistant, and a blueprint for a light            |
-| `test/`                   | Pretend Meet page, pretend Home Assistant, browser tests, hook check |
+| Path                                 | What                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| `src/shared/contract.ts`             | Every type, message, storage key and file name shared between parts  |
+| `src/_locales/`                      | The extension's texts, one file for each language                    |
+| `src/content/`                       | Reads Meet's page (isolated world, DOM only)                         |
+| `src/background/`                    | Merges tabs, sends to Home Assistant, heartbeat, badge               |
+| `src/diagnostics/`                   | Off by default: page hook, pretend headset, recorder, summary        |
+| `src/ui/`                            | Popup, starting and settings page, connect window, guided check      |
+| `custom_components/mind_the_meeting` | The Home Assistant integration                                       |
+| `homeassistant/`                     | What to do in Home Assistant, and a blueprint for a light            |
+| `test/`                              | Pretend Meet page, pretend Home Assistant, browser tests, hook check |
 
 ## Reading the page
 
@@ -67,7 +67,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
   about yet and that does not answer is `unknown` at once. Nobody waits longer than 3 s for a tab, neither for an answer nor
   for the script to get in. A tab that the browser has put to sleep counts as one without a page: nothing runs in it, and
   browsers do not do that to a tab with a call.
-- POST to `<address>/api/onair/report` on every change; heartbeat every 30 s by `chrome.alarms` while phase is not `none`. On
+- POST to `<address>/api/mind_the_meeting/report` on every change; heartbeat every 30 s by `chrome.alarms` while phase is not `none`. On
   each heartbeat ask every known Meet tab to read again, and drop tabs that are gone.
 - There can be two addresses: the one in the invitation, and Home Assistant's `https` address for outside. The one that worked
   last goes first. The other is tried even after a refusal, because away from home somebody else's Home Assistant can have the
@@ -80,7 +80,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
   start. When the disk is full only that is lost, and everything is sent as usual.
 - After an install, update or browser start nothing is sent until the Meet tabs already open have been read. Otherwise an
   update during a call would say that the call is over.
-- Only `accepted` from OnAir itself counts as delivered. Anything else is a failure, shown as such and tried again, so nothing
+- Only `accepted` from Mind the Meeting itself counts as delivered. Anything else is a failure, shown as such and tried again, so nothing
   is lost while Home Assistant restarts. After `removed` there is nobody left to say goodbye to.
 - The extension's pages change settings by writing them to storage, and the background reacts to that. Storage is closed to
   content scripts, because the key is in it.
@@ -95,7 +95,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 ## Connecting
 
 The administrator adds the integration, and it shows one link for the whole household:
-`<address>/api/onair/join#<code>`. The page behind it is the same for everyone and holds nothing secret. The code comes after
+`<address>/api/mind_the_meeting/join#<code>`. The page behind it is the same for everyone and holds nothing secret. The code comes after
 the `#`, so it is not sent when the page is opened and does not end up in logs.
 
 1. The page asks the extension whether it is there (`externally_connectable`, only for this path). If not, it links to the
@@ -129,21 +129,21 @@ Choices that follow:
 
 ## What goes over the line
 
-| Request                  | Body                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `POST /api/onair/join`   | `version`, `code`, `key`, `name`, `choice` (null, `replace` or `keep-both`)                    |
-| `POST /api/onair/report` | `version`, `key`, `reason`, `phase`, `in_call`, `lobby`, `camera`, `mic`, `healthy`, `sent_at` |
+| Request                             | Body                                                                                           |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `POST /api/mind_the_meeting/join`   | `version`, `code`, `key`, `name`, `choice` (null, `replace` or `keep-both`)                    |
+| `POST /api/mind_the_meeting/report` | `version`, `key`, `reason`, `phase`, `in_call`, `lobby`, `camera`, `mic`, `healthy`, `sent_at` |
 
-Every answer is `{"app":"onair","result":…}`:
+Every answer is `{"app":"mind_the_meeting","result":…}`:
 
-| Result           | Status | Meaning                                                            |
-| ---------------- | ------ | ------------------------------------------------------------------ |
-| `accepted`       | 200    | Done. After joining also `name`, and `outside` if there is one     |
-| `not-understood` | 400    | Not a message of this version, so one of the two halves is too old |
-| `no-invitation`  | 403    | The code is wrong or over                                          |
-| `taken`          | 409    | Somebody has this name                                             |
-| `removed`        | 410    | This key is not known                                              |
-| `starting`       | 503    | Home Assistant is starting, or OnAir is switched off in it         |
+| Result           | Status | Meaning                                                               |
+| ---------------- | ------ | --------------------------------------------------------------------- |
+| `accepted`       | 200    | Done. After joining also `name`, and `outside` if there is one        |
+| `not-understood` | 400    | Not a message of this version, so one of the two halves is too old    |
+| `no-invitation`  | 403    | The code is wrong or over                                             |
+| `taken`          | 409    | Somebody has this name                                                |
+| `removed`        | 410    | This key is not known                                                 |
+| `starting`       | 503    | Home Assistant is starting, or Mind the Meeting is switched off in it |
 
 A body may be 4 KB at most. The extension sends it as plain text, which spares a question beforehand (preflight).
 

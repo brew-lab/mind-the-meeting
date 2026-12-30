@@ -7,7 +7,7 @@ import type {
   Invitation,
   JoinAnswer,
   NameChoice,
-  OnAirState,
+  MeetingState,
   Problem,
   SendReason,
   Settings,
@@ -57,7 +57,7 @@ export function sameTarget(a: Target | null, b: Target | null): boolean {
   return a?.key === b?.key && a?.origins.join() === b?.origins.join();
 }
 
-export function toPayload(state: OnAirState, reason: SendReason, now: number): HaPayload {
+export function toPayload(state: MeetingState, reason: SendReason, now: number): HaPayload {
   const { phase } = state;
   return {
     version: 1,
@@ -89,7 +89,11 @@ export async function post(
 ): Promise<{ delivery: Delivery; route: string | null }> {
   let problem: Problem = 'no-answer';
   for (const origin of origins.toSorted((a, b) => +(b === lastRoute) - +(a === lastRoute))) {
-    const reply = await request(`${origin}/api/onair/report`, { ...payload, key }, fetch);
+    const reply = await request(
+      `${origin}/api/mind_the_meeting/report`,
+      { ...payload, key },
+      fetch,
+    );
     if (reply?.result === 'accepted')
       return { delivery: { status: 'delivered', at: now() }, route: origin };
     // Even "removed" is not the last word: away from home, somebody else's Home Assistant can have the same address.
@@ -104,7 +108,11 @@ export async function join(
   as: { key: string; name: string; choice: NameChoice | null },
   fetch: Fetch,
 ): Promise<{ answer: JoinAnswer; outside: string }> {
-  const reply = await request(`${origin}/api/onair/join`, { version: 1, code, ...as }, fetch);
+  const reply = await request(
+    `${origin}/api/mind_the_meeting/join`,
+    { version: 1, code, ...as },
+    fetch,
+  );
   const refused = (result: Exclude<JoinAnswer['result'], 'accepted'>) => ({
     answer: { result },
     outside: '',
@@ -131,7 +139,7 @@ function toProblem({ result }: HaReply): Problem {
   return result === 'removed' || result === 'starting' ? result : 'version';
 }
 
-/** Null when it is not OnAir that answered. */
+/** Null when it is not Mind the Meeting that answered. */
 async function request(url: string, body: object, fetch: Fetch): Promise<HaReply | null> {
   try {
     const response = await fetch(url, {
@@ -146,7 +154,9 @@ async function request(url: string, body: object, fetch: Fetch): Promise<HaReply
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const reply = JSON.parse(await response.text()) as Partial<HaReply> | null;
-    return reply?.app === 'onair' && typeof reply.result === 'string' ? (reply as HaReply) : null;
+    return reply?.app === 'mind_the_meeting' && typeof reply.result === 'string'
+      ? (reply as HaReply)
+      : null;
   } catch {
     return null;
   }

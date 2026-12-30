@@ -1,5 +1,5 @@
 /** Remembers what each Meet tab last showed and merges the tabs into one state. No chrome.*, no clock. */
-import type { Device, OnAirState, Phase, Reading } from '../shared/contract';
+import type { Device, MeetingState, Phase, Reading } from '../shared/contract';
 
 /** What is remembered about one Meet tab. Nothing in it says which meeting it is. */
 export interface TabRecord {
@@ -134,7 +134,7 @@ function mergeAll(readings: Reading[]): Reading {
 }
 
 /** The state of the whole browser. `unread` when there can be tabs that nobody has read yet, and any of them can be a call. */
-export function merge(tabs: Tabs, now: number, { unread = false } = {}): OnAirState {
+export function merge(tabs: Tabs, now: number, { unread = false } = {}): MeetingState {
   const records = Object.values(tabs);
   const believed = records.map((tab) => (isUnreadable(tab, now) ? doubted(tab) : tab.reading));
   const degraded = records.some((tab) => isUnreadable(tab, now));

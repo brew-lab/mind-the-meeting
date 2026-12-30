@@ -37,11 +37,11 @@ except ImportError:  # Home Assistant before 2026.11, whose test package was mad
     )
 
 PROJECT = Path(__file__).parents[2]
-INTEGRATION = PROJECT / "custom_components" / "onair"
+INTEGRATION = PROJECT / "custom_components" / "mind_the_meeting"
 PAGE = (INTEGRATION / "join.html").read_text("utf-8")
 TEXTS = INTEGRATION / "invitation_texts"
 ENGLISH = json.loads((INTEGRATION / "translations" / "en.json").read_text("utf-8"))
-DOMAIN = "onair"
+DOMAIN = "mind_the_meeting"
 HOME = "http://homeassistant.local:8123"
 EXTENSION = {"Origin": "chrome-extension://mkmmjpfkkhkefjddniepaihhmjmddidc"}
 ACCEPTED = (HTTPStatus.OK, "accepted")
@@ -81,7 +81,7 @@ def hass_config_dir(tmp_path):
 @pytest.fixture
 def more_languages(request, tmp_path, monkeypatch):
     """Files beside those of the invitation's page, for a test that names them."""
-    views = import_module("custom_components.onair.views")
+    views = import_module("custom_components.mind_the_meeting.views")
     folder = copytree(views.TEXTS, tmp_path / "invitation_texts")
     for name, text in getattr(request, "param", {}).items():
         (folder / name).write_bytes(text)
@@ -92,7 +92,7 @@ def more_languages(request, tmp_path, monkeypatch):
 async def home(hass, enable_custom_integrations, more_languages):
     """A Home Assistant that knows its own address and can load custom integrations."""
     hass.config.internal_url = HOME
-    # OnAir too, because the test client allows no new addresses once it has started. Home Assistant itself does.
+    # Mind the Meeting too, because the test client allows no new addresses once it has started. Home Assistant itself does.
     for part in ("http", "config", DOMAIN):
         assert await async_setup_component(hass, part, {})
 
@@ -107,13 +107,13 @@ class Extension:
 
     async def post(self, path, headers=None, **body):
         response = await self._client.post(
-            f"/api/onair/{path}", headers={**EXTENSION, **(headers or {})}, **body
+            f"/api/mind_the_meeting/{path}", headers={**EXTENSION, **(headers or {})}, **body
         )
         await self._hass.async_block_till_done()
         # Without this the browser keeps the answer from the extension.
         assert response.headers["Access-Control-Allow-Origin"] == EXTENSION["Origin"]
         self.answer = await response.json()
-        assert self.answer["app"] == "onair"
+        assert self.answer["app"] == "mind_the_meeting"
         return response.status, self.answer["result"]
 
     async def join(self, code, key, name, choice=None, **more):
@@ -130,7 +130,7 @@ async def extension(hass, hass_client_no_auth):
 
 
 async def add(hass):
-    """Choose OnAir under "Add integration" and return what the window shows, and the code in it."""
+    """Choose Mind the Meeting under "Add integration" and return what the window shows, and the code in it."""
     window = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     await hass.async_block_till_done()
     return window, code_in(window)
@@ -138,7 +138,7 @@ async def add(hass):
 
 def code_in(window):
     return re.search(
-        r'^<a href="http[^"]+/api/onair/join#([A-Z2-9]{10})" target="_blank"',
+        r'^<a href="http[^"]+/api/mind_the_meeting/join#([A-Z2-9]{10})" target="_blank"',
         window["description_placeholders"]["link_start"],
     )[1]
 
@@ -197,13 +197,13 @@ def pass_time(hass, freezer):
 async def test_adding_asks_nothing_and_shows_an_invitation(hass, extension):
     window, code = await add(hass)
     assert window["type"] is FlowResultType.CREATE_ENTRY
-    assert (window["title"], window["description"]) == ("OnAir for Google Meet", "invite")
+    assert (window["title"], window["description"]) == ("Mind the Meeting", "invite")
     assert household(hass).state is ConfigEntryState.LOADED
     assert names(hass) == []
 
     assert await extension.join(code, ANNA, "Anna") == ACCEPTED
     assert extension.answer == {
-        "app": "onair",
+        "app": "mind_the_meeting",
         "result": "accepted",
         "name": "Anna",
         "outside": None,
@@ -223,7 +223,9 @@ async def test_the_link_uses_the_address_in_the_browser(hass, hass_client):
         headers={"HA-Frontend-Base": 'https://home.example/"><b>'},
     )
     link = (await response.json())["description_placeholders"]["link_start"]
-    assert link.startswith('<a href="https://home.example/&quot;&gt;&lt;b&gt;/api/onair/join#')
+    assert link.startswith(
+        '<a href="https://home.example/&quot;&gt;&lt;b&gt;/api/mind_the_meeting/join#'
+    )
 
 
 async def test_adding_it_again_shows_the_same_invitation(hass, extension, code, pass_time):
@@ -262,7 +264,7 @@ async def test_a_window_left_open_in_another_tab_is_not_in_the_way(hass, code):
 
 async def test_every_text_has_its_words(hass, extension, code):
     """Home Assistant shows nothing, or a bare key, where they are missing."""
-    link = f'<a href="{HOME}/api/onair/join#{code}" target="_blank" rel="noreferrer">'
+    link = f'<a href="{HOME}/api/mind_the_meeting/join#{code}" target="_blank" rel="noreferrer">'
     start = f"{link}Connect a computer or invite someone</a>\n\nIt opens in a new tab."
     config, invite = ENGLISH["config"], ENGLISH["config_subentries"]["browser"]
     window, _ = await add(hass)
@@ -611,7 +613,7 @@ async def test_a_removed_browser_cannot_return_with_the_old_link(
     assert await extension.join(new, BEN, "Ben") == ACCEPTED
 
 
-async def test_nor_when_it_was_removed_while_onair_was_off(
+async def test_nor_when_it_was_removed_while_the_integration_was_off(
     hass, extension, code, hass_storage, pass_time
 ):
     await extension.join(code, BEN, "Ben")
@@ -680,7 +682,7 @@ async def test_the_guide_keeps_every_call_out_of_the_history(hass, extension, co
 
 async def test_the_page_allows_only_itself(hass, hass_client_no_auth, code):
     client = await hass_client_no_auth()
-    response = await client.get("/api/onair/join?x=<b>")
+    response = await client.get("/api/mind_the_meeting/join?x=<b>")
     page = await response.text()
     assert response.status == HTTPStatus.OK
     # Nothing that came with the request, and nothing about this household.
@@ -728,7 +730,7 @@ async def test_the_english_in_the_page_is_the_english_in_its_file():
 
 
 async def languages_of(client):
-    response = await client.get("/api/onair/join")
+    response = await client.get("/api/mind_the_meeting/join")
     page = await response.text()
     script = re.search(r"<script>(.*?)</script>", page, re.DOTALL)[1]
     seal = b64encode(sha256(script.encode()).digest()).decode()
@@ -781,18 +783,18 @@ async def test_the_page_works_without_any_file(hass_client_no_auth):
 
 async def test_the_light_follows_the_camera(hass, extension, code, freezer, tmp_path):
     hass.config.config_dir = str(tmp_path)
-    folder = tmp_path / "blueprints" / "automation" / "onair"
+    folder = tmp_path / "blueprints" / "automation" / "mind_the_meeting"
     folder.mkdir(parents=True)
-    copy(PROJECT / "homeassistant" / "onair-light.yaml", folder)
+    copy(PROJECT / "homeassistant" / "meeting-light.yaml", folder)
     await extension.join(code, BEN, "Ben")
     for key in (ANNA, BEN):
         await extension.report(key)
     anna, ben = (household(hass).runtime_data.find(key) for key in (ANNA, BEN))
     # Known only once Home Assistant has loaded it from its own folder.
-    parse = import_module("custom_components.onair.message").Message.parse
+    parse = import_module("custom_components.mind_the_meeting.message").Message.parse
     asked = [async_mock_service(hass, "light", action) for action in ("turn_on", "turn_off")]
     light = {
-        "path": "onair/onair-light.yaml",
+        "path": "mind_the_meeting/meeting-light.yaml",
         "input": {
             "light": "light.door",
             "cameras": [

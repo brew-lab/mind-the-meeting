@@ -1,5 +1,12 @@
 /** Which words the pages show. Kept apart from the pages so they can be tested. */
-import type { Delivery, Device, JoinAnswer, OnAirState, Problem, Status } from '../shared/contract';
+import type {
+  Delivery,
+  Device,
+  JoinAnswer,
+  MeetingState,
+  Problem,
+  Status,
+} from '../shared/contract';
 import { language, sentences, t, type Plain } from '../shared/words';
 
 export interface DeviceView {
@@ -26,7 +33,7 @@ export function describeStatus({ state, meetAllowed }: Status): StateView {
   return describeState(state);
 }
 
-export function describeState(state: OnAirState): StateView {
+export function describeState(state: MeetingState): StateView {
   return {
     title: t(`state_${state.phase}`),
     detail: detail(state),
@@ -35,20 +42,20 @@ export function describeState(state: OnAirState): StateView {
   };
 }
 
-function detail({ phase, health }: OnAirState): string {
+function detail({ phase, health }: MeetingState): string {
   if (health === 'degraded') return t('detail_unreadable');
   if (phase === 'lobby') return t('detail_lobby');
   if (phase === 'unknown') return t('detail_unknown');
   return '';
 }
 
-function describeDevice(name: 'camera' | 'mic', state: OnAirState): DeviceView {
+function describeDevice(name: 'camera' | 'mic', state: MeetingState): DeviceView {
   const { phase, [name]: device } = state;
   return { device, live: phase === 'in_call' && device === 'on', text: deviceText(name, state) };
 }
 
 /** Other languages have another word for "on" with a camera than with a microphone, so each has its own texts. */
-function deviceText(name: 'camera' | 'mic', { phase, [name]: device }: OnAirState): string {
+function deviceText(name: 'camera' | 'mic', { phase, [name]: device }: MeetingState): string {
   if (device === 'unknown') return t(`device_${name}_unknown`);
   // In the lobby the toggle is only the setting you would join with.
   return phase === 'lobby' ? t(`device_${name}_will_be_${device}`) : t(`device_${name}_${device}`);

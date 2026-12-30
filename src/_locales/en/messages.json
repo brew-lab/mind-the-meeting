@@ -9,7 +9,7 @@
     "placeholders": {
       "sentence": {
         "content": "$1",
-        "example": "OnAir couldn't reach Home Assistant."
+        "example": "Mind the Meeting couldn't reach Home Assistant."
       },
       "next": {
         "content": "$2",
@@ -18,15 +18,15 @@
     }
   },
   "extension_name": {
-    "message": "OnAir for Google Meet",
-    "description": "The name in the Chrome Web Store and in the list of extensions. \"OnAir\" and \"Google Meet\" are names and stay as they are. At most 75 characters."
+    "message": "Mind the Meeting for Google Meet™",
+    "description": "The name in the Chrome Web Store and in the list of extensions. \"Mind the Meeting\" and \"Google Meet™\" are names and stay as they are, but translate \"for\". At most 75 characters."
   },
   "extension_description": {
     "message": "Tells your own Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on.",
     "description": "The short text in the Chrome Web Store and in the list of extensions. At most 132 characters."
   },
   "app_name": {
-    "message": "OnAir",
+    "message": "Mind the Meeting",
     "description": "The title of the starting page and the popup, and what the button in the toolbar says before anything is known. A name, so it stays as it is."
   },
   "note": {
@@ -34,19 +34,19 @@
     "description": "Only for screen readers: said before a warning, where others see an exclamation mark."
   },
   "not_answering": {
-    "message": "OnAir has stopped responding. Turn it off and on again on your browser's extensions page.",
+    "message": "Mind the Meeting has stopped responding. Turn it off and on again on your browser's extensions page.",
     "description": "An error. The extensions page is the one at chrome://extensions."
   },
   "button_not_connected": {
-    "message": "OnAir: not connected to Home Assistant yet",
+    "message": "Mind the Meeting: not connected to Home Assistant yet",
     "description": "Shown when the mouse is on the button in the toolbar."
   },
   "button_none": {
-    "message": "OnAir: not in a call",
+    "message": "Mind the Meeting: not in a call",
     "description": "Shown when the mouse is on the button in the toolbar."
   },
   "button_lobby": {
-    "message": "OnAir: about to join, $CAMERA$, $MICROPHONE$",
+    "message": "Mind the Meeting: about to join, $CAMERA$, $MICROPHONE$",
     "description": "Shown when the mouse is on the button in the toolbar. The camera and microphone are described by the texts that start with \"button_camera\" and \"button_mic\".",
     "placeholders": {
       "camera": {
@@ -60,7 +60,7 @@
     }
   },
   "button_in_call": {
-    "message": "OnAir: in a call, $CAMERA$, $MICROPHONE$",
+    "message": "Mind the Meeting: in a call, $CAMERA$, $MICROPHONE$",
     "description": "Shown when the mouse is on the button in the toolbar. The camera and microphone are described by the texts that start with \"button_camera\" and \"button_mic\".",
     "placeholders": {
       "camera": {
@@ -74,7 +74,7 @@
     }
   },
   "button_unknown": {
-    "message": "OnAir: can't tell if you are in a call",
+    "message": "Mind the Meeting: can't tell if you are in a call",
     "description": "Shown when the mouse is on the button in the toolbar."
   },
   "button_camera_on": {
@@ -87,7 +87,7 @@
   },
   "button_camera_unknown": {
     "message": "camera unknown",
-    "description": "Part of button_lobby and button_in_call. OnAir cannot tell whether the camera is on."
+    "description": "Part of button_lobby and button_in_call. Mind the Meeting cannot tell whether the camera is on."
   },
   "button_mic_on": {
     "message": "microphone on",
@@ -99,11 +99,11 @@
   },
   "button_mic_unknown": {
     "message": "microphone unknown",
-    "description": "Part of button_lobby and button_in_call. OnAir cannot tell whether the microphone is on."
+    "description": "Part of button_lobby and button_in_call. Mind the Meeting cannot tell whether the microphone is on."
   },
   "button_no_access": {
     "message": "Your browser does not let it read Google Meet",
-    "description": "A line of its own under the state, on the button in the toolbar. \"It\" is OnAir."
+    "description": "A line of its own under the state, on the button in the toolbar. \"It\" is Mind the Meeting."
   },
   "button_unreadable": {
     "message": "Meet's page can no longer be read properly",
@@ -135,22 +135,22 @@
   },
   "state_unknown": {
     "message": "Can't tell",
-    "description": "The large title of the popup. OnAir does not know whether you are in a call."
+    "description": "The large title of the popup. Mind the Meeting does not know whether you are in a call."
   },
   "detail_lobby": {
     "message": "You haven't joined yet.",
     "description": "Under the title \"In the lobby\"."
   },
   "detail_unknown": {
-    "message": "OnAir can't see whether you're in a call.",
+    "message": "Mind the Meeting can't see whether you're in a call.",
     "description": "Under the title \"Can't tell\"."
   },
   "detail_unreadable": {
-    "message": "Meet's page has changed, so OnAir can't read it reliably.",
+    "message": "Meet's page has changed, so Mind the Meeting can't read it reliably.",
     "description": "Under the title \"Can't tell\"."
   },
   "detail_no_access": {
-    "message": "Your browser doesn't let OnAir read Google Meet.",
+    "message": "Your browser doesn't let Mind the Meeting read Google Meet.",
     "description": "Under the title \"Can't tell\"."
   },
   "camera": {
@@ -203,14 +203,14 @@
   },
   "popup_allow": {
     "message": "Allow Google Meet",
-    "description": "A button. It makes the browser ask whether OnAir may read Google Meet."
+    "description": "A button. It makes the browser ask whether Mind the Meeting may read Google Meet."
   },
   "popup_not_connected": {
     "message": "Not connected yet",
-    "description": "The title of the popup before OnAir is connected."
+    "description": "The title of the popup before Mind the Meeting is connected."
   },
   "popup_reads_nothing": {
-    "message": "OnAir has no Home Assistant to tell, so it reads nothing from Meet.",
+    "message": "Mind the Meeting has no Home Assistant to tell, so it reads nothing from Meet.",
     "description": "Under the title \"Not connected yet\"."
   },
   "set_up": {
@@ -219,7 +219,7 @@
   },
   "try_start": {
     "message": "Try it here first",
-    "description": "A button. OnAir then shows what it sees in Google Meet, only in this browser, without Home Assistant."
+    "description": "A button. Mind the Meeting then shows what it sees in Google Meet, only in this browser, without Home Assistant."
   },
   "try_stop": {
     "message": "Stop",
@@ -231,7 +231,7 @@
   },
   "try_now": {
     "message": "Only shown here. Nothing is sent.",
-    "description": "In the popup, below what OnAir sees, after \"Try it here first\"."
+    "description": "In the popup, below what Mind the Meeting sees, after \"Try it here first\"."
   },
   "popup_send": {
     "message": "Send to Home Assistant",
@@ -276,15 +276,15 @@
     "description": "How sending goes."
   },
   "delivery_not_set_up": {
-    "message": "OnAir isn't connected to Home Assistant yet, so connect it in Settings.",
+    "message": "Mind the Meeting isn't connected to Home Assistant yet, so connect it in Settings.",
     "description": "How sending goes. \"Settings\" is the text called settings."
   },
   "problem_no_answer": {
-    "message": "Home Assistant doesn't answer for OnAir, so check that it's running, that this computer can open it, and that OnAir is still added there.",
+    "message": "Home Assistant doesn't answer for Mind the Meeting, so check that it's running, that this computer can open it, and that Mind the Meeting is still added there.",
     "description": "An error: what is wrong, and what to do about it."
   },
   "problem_starting": {
-    "message": "Home Assistant is still starting, or OnAir is switched off in it, so wait a minute or look there.",
+    "message": "Home Assistant is still starting, or Mind the Meeting is switched off in it, so wait a minute or look there.",
     "description": "An error: what is wrong, and what to do about it."
   },
   "problem_removed": {
@@ -292,15 +292,15 @@
     "description": "An error: what is wrong, and what to do about it."
   },
   "problem_version": {
-    "message": "Home Assistant's OnAir integration and this extension don't understand each other, so update both.",
+    "message": "Home Assistant's Mind the Meeting integration and this extension don't understand each other, so update both.",
     "description": "An error: what is wrong, and what to do about it. \"Integration\" must be as Home Assistant shows it in your language."
   },
   "problem_certificate": {
-    "message": "If your browser warns about this address's certificate, OnAir can't use it, even after you accepted the warning. Use an address with a valid certificate, or your http address at home.",
+    "message": "If your browser warns about this address's certificate, Mind the Meeting can't use it, even after you accepted the warning. Use an address with a valid certificate, or your http address at home.",
     "description": "Follows problem_no_answer when the address starts with https."
   },
   "problem_invitation": {
-    "message": "This invitation no longer works. Ask whoever looks after Home Assistant for a new one: they find it there under Devices & services, OnAir, \"Connect or invite\".",
+    "message": "This invitation no longer works. Ask whoever looks after Home Assistant for a new one: they find it there under Devices & services, Mind the Meeting, \"Connect or invite\".",
     "description": "An error. \"Devices & services\" and \"Connect or invite\" must be as Home Assistant shows them in your language."
   },
   "test_works": {
@@ -384,19 +384,19 @@
     }
   },
   "start_title": {
-    "message": "OnAir for Google Meet",
-    "description": "The title of the starting page. \"OnAir\" and \"Google Meet\" are names and stay as they are."
+    "message": "Mind the Meeting",
+    "description": "The title of the starting page. \"Mind the Meeting\" and \"Google Meet\" are names and stay as they are."
   },
   "start_about": {
-    "message": "OnAir tells your Home Assistant whether you're in a Google Meet call, and whether your camera and microphone are on. It never sends meeting codes, other people's names, sound or pictures.",
+    "message": "Mind the Meeting tells your Home Assistant whether you're in a Google Meet call, and whether your camera and microphone are on. It never sends meeting codes, other people's names, sound or pictures.",
     "description": "Under the title of the starting page. The second sentence is a promise, so keep it exact."
   },
   "start_connect": {
     "message": "Connect it to your home",
-    "description": "A heading on the starting page. \"It\" is OnAir."
+    "description": "A heading on the starting page. \"It\" is Mind the Meeting."
   },
   "start_who": {
-    "message": "OnAir works with Home Assistant, the system that controls lights and devices in some homes. Who looks after it in yours?",
+    "message": "Mind the Meeting works with Home Assistant, the system that controls lights and devices in some homes. Who looks after it in yours?",
     "description": "The two buttons below it are the answers: \"I do\" and \"Someone else, or I'm not sure\"."
   },
   "start_me": {
@@ -408,16 +408,16 @@
     "description": "A button: the answer to \"Who looks after it in yours?\""
   },
   "start_install": {
-    "message": "Install OnAir in Home Assistant.",
+    "message": "Install Mind the Meeting in Home Assistant.",
     "description": "The first of two steps."
   },
   "start_install_link": {
-    "message": "Add OnAir to Home Assistant",
+    "message": "Add Mind the Meeting to Home Assistant",
     "description": "A button that opens Home Assistant."
   },
   "start_install_needs": {
     "message": "Needs Home Assistant 2026.11 or newer. With an older one, update it first, or use HACS if you have it. Home Assistant can ask you to connect a free GitHub account. Come back and press this button again after that.",
-    "description": "Under the button \"Add OnAir to Home Assistant\". HACS and GitHub are names."
+    "description": "Under the button \"Add Mind the Meeting to Home Assistant\". HACS and GitHub are names."
   },
   "start_open_link": {
     "message": "At the end, Home Assistant shows **Connect a computer or invite someone**. Open that in this browser.",
@@ -432,7 +432,7 @@
     "description": "The first of two steps, and the label of the message below it."
   },
   "start_message": {
-    "message": "Could you add OnAir to our Home Assistant? It shows at home when I'm in a Google Meet call, and whether my camera and microphone are on, so that a light by the door can warn people before they open it.\n\n1. Open this link and install OnAir:\n$LINK$\n\n2. At the end, Home Assistant shows an invitation. Please send it to me.",
+    "message": "Could you add Mind the Meeting to our Home Assistant? It shows at home when I'm in a Google Meet call, and whether my camera and microphone are on, so that a light by the door can warn people before they open it.\n\n1. Open this link and install Mind the Meeting:\n$LINK$\n\n2. At the end, Home Assistant shows an invitation. Please send it to me.",
     "description": "A message that people send to somebody they live with, under their own name. Write it the way people write to each other.",
     "placeholders": {
       "link": {
@@ -458,7 +458,7 @@
     "description": "The second of two steps."
   },
   "start_have_link": {
-    "message": "I have a link, but it doesn't open OnAir",
+    "message": "I have a link, but it doesn't open Mind the Meeting",
     "description": "Opens a field to paste the link into."
   },
   "start_link": {
@@ -478,7 +478,7 @@
     "description": "A small heading on the starting page, above the button \"Try it here first\"."
   },
   "start_try_how": {
-    "message": "Open Google Meet in this browser and start a call. Then choose the OnAir button in the toolbar: it shows whether you're in a call, and whether your camera and microphone are on. Nothing is sent, and it stops when you close the browser.",
+    "message": "Open Google Meet in this browser and start a call. Then choose the Mind the Meeting button in the toolbar: it shows whether you're in a call, and whether your camera and microphone are on. Nothing is sent, and it stops when you close the browser.",
     "description": "After pressing \"Try it here first\"."
   },
   "start_connected": {
@@ -486,7 +486,7 @@
     "description": "A heading in the settings."
   },
   "start_sends_to": {
-    "message": "OnAir sends to $ADDRESS$ as $NAME$.",
+    "message": "Mind the Meeting sends to $ADDRESS$ as $NAME$.",
     "description": "In the settings, under \"Connected to Home Assistant\".",
     "placeholders": {
       "address": {
@@ -500,7 +500,7 @@
     }
   },
   "start_paused": {
-    "message": "Sending is paused. Turn it back on from the OnAir button in your browser's toolbar.",
+    "message": "Sending is paused. Turn it back on from the Mind the Meeting button in your browser's toolbar.",
     "description": "In the settings, under \"Connected to Home Assistant\"."
   },
   "start_test": {
@@ -516,15 +516,15 @@
     "description": "A button in the settings."
   },
   "start_disconnected": {
-    "message": "Disconnected. To remove your sensors too, delete this browser in Home Assistant, under Devices & services, OnAir.",
+    "message": "Disconnected. To remove your sensors too, delete this browser in Home Assistant, under Devices & services, Mind the Meeting.",
     "description": "After pressing \"Disconnect\". \"Devices & services\" must be as Home Assistant shows it in your language."
   },
   "start_check": {
-    "message": "Is OnAir reading Meet correctly?",
+    "message": "Is Mind the Meeting reading Meet correctly?",
     "description": "A heading, above the button \"Open the guided check\"."
   },
   "start_check_about": {
-    "message": "The guided check takes you through a call of your own, one step at a time, and shows whether OnAir noticed each one.",
+    "message": "The guided check takes you through a call of your own, one step at a time, and shows whether Mind the Meeting noticed each one.",
     "description": "Above the button \"Open the guided check\"."
   },
   "start_check_open": {
@@ -532,7 +532,7 @@
     "description": "A button."
   },
   "connect_title": {
-    "message": "Connect OnAir",
+    "message": "Connect Mind the Meeting",
     "description": "The title of the window that asks whether to connect."
   },
   "connect_nothing": {
@@ -564,7 +564,7 @@
     "description": "In the list under \"What it will know\". \"There\" is in Google Meet."
   },
   "connect_privacy": {
-    "message": "Everyone who can sign in to this Home Assistant can see this, and it keeps a history. It never gets meeting codes, other people's names, sound or pictures. OnAir reads nothing from Meet before you connect, unless you try it first.",
+    "message": "Everyone who can sign in to this Home Assistant can see this, and it keeps a history. It never gets meeting codes, other people's names, sound or pictures. Mind the Meeting reads nothing from Meet before you connect, unless you try it first.",
     "description": "What people agree to when they connect, so keep it exact. \"Try it first\" is what the button \"Try it here first\" does."
   },
   "connect_plain": {
@@ -572,11 +572,11 @@
     "description": "A remark about an address that starts with http, in the home network."
   },
   "connect_exposed": {
-    "message": "This address isn't encrypted and doesn't look like one on your own network. Others could read what OnAir sends, or fake it. If you have an https address, use an invitation from there.",
+    "message": "This address isn't encrypted and doesn't look like one on your own network. Others could read what Mind the Meeting sends, or fake it. If you have an https address, use an invitation from there.",
     "description": "A warning about an address that starts with http, on the internet."
   },
   "connect_already": {
-    "message": "OnAir already tells $ADDRESS$, as $NAME$. Connecting here replaces that.",
+    "message": "Mind the Meeting already tells $ADDRESS$, as $NAME$. Connecting here replaces that.",
     "description": "When this browser is connected to a Home Assistant already.",
     "placeholders": {
       "address": {
@@ -642,7 +642,7 @@
     "description": "A button. This browser takes the place of the one with the same name."
   },
   "connect_replace_about": {
-    "message": "I reinstalled OnAir, or have a new computer. Automations go on working.",
+    "message": "I reinstalled Mind the Meeting, or have a new computer. Automations go on working.",
     "description": "In the button \"Replace it\". \"Automations\" must be as Home Assistant shows it in your language."
   },
   "connect_keep_both": {
@@ -674,7 +674,7 @@
     }
   },
   "connect_done_about": {
-    "message": "That's all. Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use the OnAir button in your browser's toolbar.",
+    "message": "That's all. Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use the Mind the Meeting button in your browser's toolbar.",
     "description": "Under \"Connected as Anna\"."
   },
   "connect_close": {
@@ -682,11 +682,11 @@
     "description": "A button that closes the window."
   },
   "check_title": {
-    "message": "OnAir guided check",
+    "message": "Mind the Meeting guided check",
     "description": "The title of the window of the guided check."
   },
   "check_about": {
-    "message": "You go through eight steps in a Meet call of your own, and OnAir shows whether it noticed each one. Everything stays in this browser unless you save the report and share it yourself.",
+    "message": "You go through eight steps in a Meet call of your own, and Mind the Meeting shows whether it noticed each one. Everything stays in this browser unless you save the report and share it yourself.",
     "description": "The start of the guided check."
   },
   "check_headset": {
@@ -699,7 +699,7 @@
     "placeholders": {
       "headset": {
         "content": "$1",
-        "example": "OnAir status listener"
+        "example": "Mind the Meeting status listener"
       }
     }
   },
@@ -708,19 +708,19 @@
     "description": "A button."
   },
   "check_not_started": {
-    "message": "The check couldn't start. Reload OnAir on your browser's extensions page, then try again.",
+    "message": "The check couldn't start. Reload Mind the Meeting on your browser's extensions page, then try again.",
     "description": "An error. The extensions page is the one at chrome://extensions."
   },
   "check_not_reading": {
-    "message": "OnAir isn't reading Meet now. In the OnAir popup, choose \"Set up\" or \"Try it here first\". Then start the check.",
-    "description": "An error, when OnAir is no longer connected. The popup is what opens when you click the OnAir button in the toolbar, and its buttons are the texts set_up and try_start."
+    "message": "Mind the Meeting isn't reading Meet now. In the Mind the Meeting popup, choose \"Set up\" or \"Try it here first\". Then start the check.",
+    "description": "An error, when Mind the Meeting is no longer connected. The popup is what opens when you click the Mind the Meeting button in the toolbar, and its buttons are the texts set_up and try_start."
   },
   "check_open_meet": {
     "message": "Open a new meeting, or reload your Meet tab",
     "description": "A heading: what to do first."
   },
   "check_open_meet_why": {
-    "message": "OnAir can only check pages that load after this point.",
+    "message": "Mind the Meeting can only check pages that load after this point.",
     "description": "Under \"Open a new meeting, or reload your Meet tab\"."
   },
   "check_open_meet_stop": {
@@ -733,7 +733,7 @@
     "placeholders": {
       "headset": {
         "content": "$1",
-        "example": "OnAir status listener"
+        "example": "Mind the Meeting status listener"
       }
     }
   },
@@ -742,8 +742,8 @@
     "description": "Under \"Open a new meeting, or reload your Meet tab\"."
   },
   "check_not_loaded": {
-    "message": "OnAir hasn't seen a Meet page load since the check started. Reload your Meet tab, then press the button again. If you already have, look in the OnAir popup whether it may read Google Meet.",
-    "description": "A warning. The popup is what opens when you click the OnAir button in the toolbar."
+    "message": "Mind the Meeting hasn't seen a Meet page load since the check started. Reload your Meet tab, then press the button again. If you already have, look in the Mind the Meeting popup whether it may read Google Meet.",
+    "description": "A warning. The popup is what opens when you click the Mind the Meeting button in the toolbar."
   },
   "check_done": {
     "message": "I've done that",
@@ -851,7 +851,7 @@
   },
   "check_expected": {
     "message": "Expected $WHAT$.",
-    "description": "What OnAir should have seen: one or more of the texts that start with \"saw\", such as \"a call and camera on\".",
+    "description": "What Mind the Meeting should have seen: one or more of the texts that start with \"saw\", such as \"a call and camera on\".",
     "placeholders": {
       "what": {
         "content": "$1",
@@ -860,8 +860,8 @@
     }
   },
   "check_saw": {
-    "message": "OnAir saw $WHAT$.",
-    "description": "What OnAir saw instead: one or more of the texts that start with \"saw\", such as \"a call and camera off\".",
+    "message": "Mind the Meeting saw $WHAT$.",
+    "description": "What Mind the Meeting saw instead: one or more of the texts that start with \"saw\", such as \"a call and camera off\".",
     "placeholders": {
       "what": {
         "content": "$1",
@@ -870,7 +870,7 @@
     }
   },
   "check_saw_else": {
-    "message": "OnAir saw something else.",
+    "message": "Mind the Meeting saw something else.",
     "description": "In place of check_expected and check_saw, when it cannot say more."
   },
   "saw_none": {
@@ -887,7 +887,7 @@
   },
   "saw_unknown": {
     "message": "a page it could not read",
-    "description": "Part of check_saw. \"It\" is OnAir."
+    "description": "Part of check_saw. \"It\" is Mind the Meeting."
   },
   "saw_camera_on": {
     "message": "camera on",
@@ -923,11 +923,11 @@
   },
   "check_result_matched": {
     "message": "Matched",
-    "description": "In the list, beside a step that OnAir noticed."
+    "description": "In the list, beside a step that Mind the Meeting noticed."
   },
   "check_result_wrong": {
     "message": "Didn't match",
-    "description": "In the list, beside a step that OnAir did not notice."
+    "description": "In the list, beside a step that Mind the Meeting did not notice."
   },
   "check_matched_one": {
     "message": "$MATCHED$ of $STEPS$ matched",
@@ -958,7 +958,7 @@
     }
   },
   "check_all_matched": {
-    "message": "OnAir noticed every step. As meetings go, it was a short one.",
+    "message": "Mind the Meeting noticed every step. As meetings go, it was a short one.",
     "description": "The end of the guided check. The second sentence is a dry remark. Leave it out if it does not work in your language."
   },
   "check_some_wrong": {

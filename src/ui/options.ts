@@ -44,7 +44,7 @@ async function copyRequest(): Promise<void> {
   say('copied', t(copied ? 'start_copied' : 'start_copy_yourself'));
 }
 
-/** For when the page behind the link cannot reach OnAir. */
+/** For when the page behind the link cannot reach Mind the Meeting. */
 async function followLink(): Promise<void> {
   const invitation = readLink(link.value);
   if (!invitation) {

@@ -14,7 +14,7 @@ from homeassistant.helpers.network import get_url
 
 from .const import CONF_CODE, CONF_UNTIL
 
-JOIN_PATH = "/api/onair/join"
+JOIN_PATH = "/api/mind_the_meeting/join"
 
 # Without I, O, 0 and 1. Ten of these 32 are too many to try in a week, so wrong codes need no limit. A limit would let
 # any stranger switch the invitation off for the family.

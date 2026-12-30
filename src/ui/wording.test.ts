@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Delivery, OnAirState, Status } from '../shared/contract';
+import type { Delivery, MeetingState, Status } from '../shared/contract';
 import { t } from '../shared/words';
 import {
   describeDelivery,
@@ -11,7 +11,7 @@ import {
   sayWhen,
 } from './wording';
 
-const state = (change: Partial<OnAirState>): OnAirState => ({
+const state = (change: Partial<MeetingState>): MeetingState => ({
   phase: 'none',
   mic: 'off',
   camera: 'off',
@@ -21,7 +21,7 @@ const state = (change: Partial<OnAirState>): OnAirState => ({
 
 describe('describeState', () => {
   test('a device is live only in a call', () => {
-    const live = (change: Partial<OnAirState>) => {
+    const live = (change: Partial<MeetingState>) => {
       const { camera, mic } = describeState(state(change));
       return [camera.live, mic.live];
     };
@@ -49,7 +49,7 @@ describe('describeState', () => {
 });
 
 test('without access to Meet, nothing found is not the same as no call', () => {
-  const kept = (change: Partial<OnAirState>) =>
+  const kept = (change: Partial<MeetingState>) =>
     describeStatus({ state: state(change), meetAllowed: false } as Status);
   expect(kept({})).toMatchObject({ title: "Can't tell", detail: t('detail_no_access') });
   expect(kept({}).camera.text).toBe("Can't tell");

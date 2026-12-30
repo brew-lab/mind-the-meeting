@@ -50,7 +50,7 @@ test('a mismatch names only what differed', () => {
       matched: false,
       signs: [],
     }),
-  ).toBe('Expected microphone off. OnAir saw microphone on.');
+  ).toBe('Expected microphone off. Mind the Meeting saw microphone on.');
   expect(
     describeMismatch({
       step: 'joined',
@@ -60,6 +60,6 @@ test('a mismatch names only what differed', () => {
       signs: [],
     }),
   ).toBe(
-    'Expected a call and camera on. OnAir saw a page it could not read and camera not readable.',
+    'Expected a call and camera on. Mind the Meeting saw a page it could not read and camera not readable.',
   );
 });

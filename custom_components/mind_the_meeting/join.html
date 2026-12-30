@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="robots" content="noindex" />
-    <title>OnAir for Google Meet</title>
+    <title>Mind the Meeting</title>
     <style>
       /* The same colours as in the extension, see src/ui/style.css. Its font is not here: this page may load nothing. */
       :root {
@@ -227,11 +227,11 @@
 
     <!-- The words here are those of invitation_texts/en.json, and what everybody reads whose language has no file. -->
     <main>
-      <h1 data-text="title">Connect OnAir to this Home Assistant</h1>
+      <h1 data-text="title">Connect Mind the Meeting to this Home Assistant</h1>
       <p data-text="what_it_does">
-        OnAir is a browser extension. It tells Home Assistant when you're in a Google Meet call, and
-        whether your camera and microphone are on, so that a light by your door can warn people
-        before they open it.
+        Mind the Meeting is a browser extension. It tells Home Assistant when you're in a Google
+        Meet call, and whether your camera and microphone are on, so that a light by your door can
+        warn people before they open it.
       </p>
 
       <noscript>
@@ -275,7 +275,11 @@
         <div class="with-icon">
           <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
           <div>
-            <p><strong data-text="other_browser">OnAir doesn't work in this browser.</strong></p>
+            <p>
+              <strong data-text="other_browser"
+                >Mind the Meeting doesn't work in this browser.</strong
+              >
+            </p>
             <p data-text="other_browser_help">
               Open this link in Chrome, Edge or Brave, whichever you use for Google Meet:
             </p>
@@ -301,7 +305,7 @@
         </p>
         <a id="store" class="button primary" target="_blank" rel="noreferrer">
           <svg class="icon" aria-hidden="true"><use href="#open_in_new" /></svg>
-          <span data-text="add_extension">Add the OnAir extension</span>
+          <span data-text="add_extension">Add the Mind the Meeting extension</span>
         </a>
       </section>
 
@@ -344,7 +348,7 @@
 
     <!-- What the script says later. -->
     <template>
-      <p data-text="go_on">Go on in the OnAir window that opened.</p>
+      <p data-text="go_on">Go on in the Mind the Meeting window that opened.</p>
       <p class="with-icon">
         <svg class="icon" aria-hidden="true"><use href="#check_circle" /></svg>
         <span data-text="copied">Copied. Paste it into a message.</span>
@@ -364,8 +368,8 @@
         Edge or Brave on the computer you use for Meet, while you're at home:
       </p>
       <p data-text="message_about">
-        It adds OnAir, a browser extension that tells our Home Assistant whether you're in a call
-        and whether your camera and microphone are on. The link works for 7 days.
+        It adds Mind the Meeting, a browser extension that tells our Home Assistant whether you're
+        in a call and whether your camera and microphone are on. The link works for 7 days.
       </p>
     </template>
 
@@ -396,7 +400,7 @@
 
       // Some mail and chat programs add something of their own to the end of a link.
       const code = /^#([A-Z2-9]{10})(?![A-Z0-9])/.exec(location.hash)?.[1];
-      const link = `${location.origin}/api/onair/join#${code}`;
+      const link = `${location.origin}/api/mind_the_meeting/join#${code}`;
 
       /** The first of the person's languages that there is, also without its country: pt-BR, else pt, else the next. */
       function bestLanguage() {

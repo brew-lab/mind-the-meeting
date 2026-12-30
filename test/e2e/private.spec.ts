@@ -27,10 +27,10 @@ function expectNoSecrets(where: string, text: string): void {
   ).toEqual([]);
 }
 
-test('nothing private is sent, kept, logged or reported', async ({ onAir, home }) => {
+test('nothing private is sent, kept, logged or reported', async ({ extension, home }) => {
   // With the guided check on, because that is when the extension looks at the most.
-  await onAir.ask({ type: 'diag-start', pretendHeadset: true });
-  const meet = await onAir.openMeet({
+  await extension.ask({ type: 'diag-start', pretendHeadset: true });
+  const meet = await extension.openMeet({
     look: {
       you: 'Wilhelmina Featherstone',
       title: 'Quarterly turnip planning',
@@ -44,7 +44,7 @@ test('nothing private is sent, kept, logged or reported', async ({ onAir, home }
   });
   // The page really has these on it, or finding none of them elsewhere would prove nothing.
   await hears(home, lobby(true, true));
-  await onAir.ask({ type: 'diag-step', step: 'pre-join' });
+  await extension.ask({ type: 'diag-step', step: 'pre-join' });
   await meet.click('join');
   expect(await meet.connectHeadset(true)).toBe(true);
   await hears(home, inCall(true, true));
@@ -56,28 +56,28 @@ test('nothing private is sent, kept, logged or reported', async ({ onAir, home }
   await hears(home, inCall(false, true));
   await meet.click('camera');
   await hears(home, inCall(false, false));
-  await onAir.ask({ type: 'send-test' });
-  await onAir.tick();
-  await onAir.ask({ type: 'diag-step', step: 'joined' });
-  const during = await onAir.everythingKept();
+  await extension.ask({ type: 'send-test' });
+  await extension.tick();
+  await extension.ask({ type: 'diag-step', step: 'joined' });
+  const during = await extension.everythingKept();
   // Trouble makes software talkative.
   home.mood = { kind: 'refuse' };
-  await onAir.tick();
+  await extension.tick();
   await meet.page.waitForTimeout(500);
   home.mood = { kind: 'fine' };
   await meet.click('leave');
   await hears(home, NOTHING);
-  await onAir.ask({ type: 'diag-step', step: 'left' });
-  await onAir.ask({ type: 'diag-stop' });
+  await extension.ask({ type: 'diag-step', step: 'left' });
+  await extension.ask({ type: 'diag-stop' });
 
   for (const { method, path, headers, text } of home.arrivals)
     expectNoSecrets('A request', [method, path, JSON.stringify(headers), text].join('\n'));
   expectNoSecrets('What is kept during a call', during);
-  expectNoSecrets('What is kept after a call', await onAir.everythingKept());
-  expectNoSecrets("The extension's console", onAir.console.join('\n'));
-  expectNoSecrets('The status', JSON.stringify(await onAir.status()));
+  expectNoSecrets('What is kept after a call', await extension.everythingKept());
+  expectNoSecrets("The extension's console", extension.console.join('\n'));
+  expectNoSecrets('The status', JSON.stringify(await extension.status()));
 
-  const report = await onAir.ask({ type: 'diag-report' });
+  const report = await extension.ask({ type: 'diag-report' });
   expect(report?.events.length).toBeGreaterThan(5);
   expect(report?.steps.length).toBe(3);
   // The part of the report that comes closest to the words on the page.

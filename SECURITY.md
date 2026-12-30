@@ -2,7 +2,7 @@
 
 Please do not open a public issue for a security problem. Report it in private:
 
-- on GitHub, with [Report a vulnerability](https://github.com/brew-lab/onair/security/advisories/new), or
+- on GitHub, with [Report a vulnerability](https://github.com/brew-lab/mind-the-meeting/security/advisories/new), or
 - by email to `security@thisisbrew.com`.
 
 Tell us what somebody could do with it and how, and which versions you tried.

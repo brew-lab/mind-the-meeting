@@ -29,7 +29,7 @@ const large = `
   <path d="M48.4 48.4a22 22 0 0 0 0 31.2M79.6 48.4a22 22 0 0 1 0 31.2M37.1 37.1a38 38 0 0 0 0 53.8M90.9 37.1a38 38 0 0 1 0 53.8"
     stroke="${HOUSING}" stroke-width="7" stroke-linecap="round"/>`;
 
-const BRAND = 'custom_components/onair/brand';
+const BRAND = 'custom_components/mind_the_meeting/brand';
 
 const icons = [
   { file: 'static/icons/16.png', size: 16, viewBox: '0 0 16 16', drawing: tiny },

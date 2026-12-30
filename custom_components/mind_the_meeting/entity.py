@@ -8,7 +8,7 @@ from .browser import Browser
 from .const import DOMAIN
 
 
-class OnAirEntity(Entity):
+class MeetingEntity(Entity):
     """Shows one part of what a browser says."""
 
     _attr_has_entity_name = True

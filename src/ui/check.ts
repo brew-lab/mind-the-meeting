@@ -218,7 +218,7 @@ function download(report: DiagReport): void {
   );
   const link = document.createElement('a');
   link.href = url;
-  link.download = `onair-check-${isoDay(new Date(report.startedAt))}.json`;
+  link.download = `meeting-check-${isoDay(new Date(report.startedAt))}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

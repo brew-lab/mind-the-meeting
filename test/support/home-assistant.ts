@@ -23,9 +23,9 @@ export interface Arrival {
 
 export type Mood =
   | { kind: 'fine' }
-  /** Runs, but without OnAir. */
+  /** Runs, but without Mind the Meeting. */
   | { kind: 'absent' }
-  /** OnAir is there, and says this. */
+  /** Mind the Meeting is there, and says this. */
   | { kind: 'says'; result: HaReply['result']; status: number }
   /** Answers 200, but only after this long. `Infinity` never answers. */
   | { kind: 'slow'; ms: number }
@@ -37,7 +37,7 @@ export type Mood =
 
 /** The real page behind the invitation. */
 const PAGE = readFileSync(
-  new URL('../../custom_components/onair/join.html', import.meta.url),
+  new URL('../../custom_components/mind_the_meeting/join.html', import.meta.url),
   'utf8',
 );
 
@@ -66,7 +66,7 @@ export class PretendHomeAssistant {
   }
 
   get invitation(): string {
-    return `${this.homeUrl}/api/onair/join#${this.code}`;
+    return `${this.homeUrl}/api/mind_the_meeting/join#${this.code}`;
   }
 
   /** What was reported, oldest first. */
@@ -119,13 +119,16 @@ export class PretendHomeAssistant {
       path,
       headers: request.headers,
       text,
-      payload: path === '/api/onair/report' && key ? (payload as unknown as HaPayload) : null,
+      payload:
+        path === '/api/mind_the_meeting/report' && key ? (payload as unknown as HaPayload) : null,
       answered: false,
     };
     this.arrivals.push(arrival);
     response.on('finish', () => (arrival.answered = true));
     this.answer(request, response, () =>
-      path === '/api/onair/join' ? this.letIn(parse(text) ?? {}) : { result: 'accepted' },
+      path === '/api/mind_the_meeting/join'
+        ? this.letIn(parse(text) ?? {})
+        : { result: 'accepted' },
     );
   }
 
@@ -150,7 +153,7 @@ export class PretendHomeAssistant {
       // Home Assistant names the origin that asked, so that its browser lets it read the answer.
       const cors = { 'access-control-allow-origin': request.headers.origin ?? '' };
       response.writeHead(status, { 'content-type': 'application/json', ...cors });
-      response.end(JSON.stringify({ app: 'onair', ...reply }));
+      response.end(JSON.stringify({ app: 'mind_the_meeting', ...reply }));
     };
     const { mood } = this;
     switch (mood.kind) {

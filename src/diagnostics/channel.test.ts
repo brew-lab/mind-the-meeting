@@ -39,7 +39,7 @@ test.each(['hook', 'relay'])('gives a page that asks later nothing (%s first)', 
   if (first === 'hook') relay();
 
   const offers: Event[] = [];
-  window.addEventListener('onair-diagnostics-offer', (event) => offers.push(event));
-  window.dispatchEvent(new Event('onair-diagnostics-ask'));
+  window.addEventListener('meeting-diagnostics-offer', (event) => offers.push(event));
+  window.dispatchEvent(new Event('meeting-diagnostics-ask'));
   expect(offers).toEqual([]);
 });

@@ -1,7 +1,6 @@
 /** Where the integration is. */
 
-/** The public repository of the integration. TO DECIDE: `bun run package` refuses to go on without it. */
-const REPOSITORY = { owner: 'to-be-decided', name: 'onair' };
+const REPOSITORY = { owner: 'brew-lab', name: 'mind-the-meeting' };
 
 const MY = 'https://my.home-assistant.io/redirect';
 
@@ -16,4 +15,4 @@ export const INSTALL = `${MY}/hacs_repository/?${new URLSearchParams({
 })}`;
 
 /** Starts the setup of the integration, or shows its invitation again. */
-export const CONNECT = `${MY}/config_flow_start/?domain=onair`;
+export const CONNECT = `${MY}/config_flow_start/?domain=mind_the_meeting`;

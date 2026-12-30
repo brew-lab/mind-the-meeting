@@ -11,7 +11,7 @@ import type {
   Invitation,
   JoinAnswer,
   NameChoice,
-  OnAirState,
+  MeetingState,
   Reading,
   StepResult,
   Status,
@@ -118,7 +118,7 @@ export function createBackground(
     return ((await ports.session.get(KEYS.tabs)) as Tabs | undefined) ?? {};
   }
 
-  async function loadState(): Promise<OnAirState> {
+  async function loadState(): Promise<MeetingState> {
     return merge(await loadTabs(), ports.now());
   }
 

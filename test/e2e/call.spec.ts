@@ -14,8 +14,8 @@ import {
 } from '../support/expected';
 import { expect, test } from '../support/test';
 
-test('follows a call from before joining until after leaving', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet();
+test('follows a call from before joining until after leaving', async ({ extension, home }) => {
+  const meet = await extension.openMeet();
   const expected: Told[] = [];
   const then = async (told: Told) => {
     await hears(home, told);
@@ -41,10 +41,10 @@ test('follows a call from before joining until after leaving', async ({ onAir, h
 });
 
 test('is quick to say that something went on, and waits a moment before saying it is over', async ({
-  onAir,
+  extension,
   home,
 }) => {
-  const meet = await onAir.openMeet({ look: { mic: { on: false, trouble: 'none' } } });
+  const meet = await extension.openMeet({ look: { mic: { on: false, trouble: 'none' } } });
   await hears(home, lobby(false, true));
   await meet.click('join');
   await hears(home, inCall(false, true));
@@ -64,10 +64,10 @@ test('is quick to say that something went on, and waits a moment before saying i
 });
 
 test('waiting to be let in is not a call, though it has a leave button and a tile of your own', async ({
-  onAir,
+  extension,
   home,
 }) => {
-  const meet = await onAir.openMeet();
+  const meet = await extension.openMeet();
   await meet.click('ask');
   await hears(home, lobby(true, true));
   await hearsNothingNew(home, 3000);
@@ -76,8 +76,8 @@ test('waiting to be let in is not a call, though it has a leave button and a til
   expect(story(home)).toEqual([lobby(true, true), inCall(true, true)]);
 });
 
-test('a call alone and a call with others are both calls', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: { screen: 'in-call' } });
+test('a call alone and a call with others are both calls', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ look: { screen: 'in-call' } });
   await hears(home, inCall(true, true));
   await meet.change({ others: ['Ada', 'Grace'] });
   await meet.click('mic');
@@ -86,18 +86,18 @@ test('a call alone and a call with others are both calls', async ({ onAir, home 
   await hearsNothingNew(home, 2500);
 });
 
-test('a meeting at the newer kind of address is followed too', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ url: NEW_MEETING_URL });
+test('a meeting at the newer kind of address is followed too', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ url: NEW_MEETING_URL });
   await hears(home, lobby(true, true));
   await meet.click('join');
   await hears(home, inCall(true, true));
 });
 
 test('a call that loses its connection is not over, though it looks like the waiting room', async ({
-  onAir,
+  extension,
   home,
 }) => {
-  const meet = await onAir.openMeet({ look: { screen: 'in-call', others: ['Ada'] } });
+  const meet = await extension.openMeet({ look: { screen: 'in-call', others: ['Ada'] } });
   await hears(home, inCall(true, true));
   await meet.change({ screen: 'reconnecting' });
   await hears(home, unsure(true, true));
@@ -112,8 +112,8 @@ test('a call that loses its connection is not over, though it looks like the wai
   expect(story(home).map(({ phase }) => phase)).not.toContain('lobby');
 });
 
-test('a call at an address without a meeting code is a call', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ url: DIRECT_CALL_URL, look: { screen: 'in-call' } });
+test('a call at an address without a meeting code is a call', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ url: DIRECT_CALL_URL, look: { screen: 'in-call' } });
   await hears(home, inCall(true, true));
   await meet.click('mic');
   await hears(home, inCall(false, true));
@@ -121,8 +121,8 @@ test('a call at an address without a meeting code is a call', async ({ onAir, ho
   await hears(home, NOTHING);
 });
 
-test('being removed ends the call, and rejoining starts one', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: { screen: 'in-call' } });
+test('being removed ends the call, and rejoining starts one', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ look: { screen: 'in-call' } });
   await hears(home, inCall(true, true));
   await meet.change({ screen: 'removed' });
   await hears(home, NOTHING);
@@ -132,11 +132,11 @@ test('being removed ends the call, and rejoining starts one', async ({ onAir, ho
   await hears(home, inCall(true, true));
 });
 
-test("the home page and a meeting you can't join are nothing", async ({ onAir, home }) => {
-  await onAir.openMeet({ url: LANDING_URL });
-  await onAir.openMeet({ look: { screen: 'cant-join' } });
+test("the home page and a meeting you can't join are nothing", async ({ extension, home }) => {
+  await extension.openMeet({ url: LANDING_URL });
+  await extension.openMeet({ look: { screen: 'cant-join' } });
   await pause(3000);
-  expect((await onAir.status()).state).toEqual({
+  expect((await extension.status()).state).toEqual({
     phase: 'none',
     mic: 'off',
     camera: 'off',

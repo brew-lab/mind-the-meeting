@@ -10,7 +10,7 @@ test.beforeEach(async () => {
 test.afterEach(() => home.goAway());
 
 const post = (body: object, options: RequestInit = {}) =>
-  fetch(`${home.url}/api/onair/report`, {
+  fetch(`${home.url}/api/mind_the_meeting/report`, {
     method: 'POST',
     body: JSON.stringify({ key: 'any', ...body }),
     ...options,
@@ -22,7 +22,11 @@ test('answers 200 to any report and writes down what arrived and when', async ()
   expect((await post({ phase: 'none' })).status).toBe(200);
   expect(home.payloads.map(({ phase }) => phase)).toEqual(['lobby', 'none']);
   const [first, second] = home.arrivals;
-  expect(first).toMatchObject({ method: 'POST', path: '/api/onair/report', answered: true });
+  expect(first).toMatchObject({
+    method: 'POST',
+    path: '/api/mind_the_meeting/report',
+    answered: true,
+  });
   expect(first?.at).toBeGreaterThanOrEqual(before);
   expect(second?.at).toBeGreaterThanOrEqual(first?.at ?? Infinity);
 });

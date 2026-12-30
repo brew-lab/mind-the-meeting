@@ -5,7 +5,6 @@
 import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { INSTALL } from '../src/ui/install';
 import { build } from './build';
 
 /** Made up for development, before the store gave the extension an ID. */
@@ -15,12 +14,12 @@ const root = resolve(import.meta.dir, '..');
 const isDraft = process.argv.includes('--draft');
 
 const undecided: string[] = [];
-if (INSTALL.includes('to-be-decided'))
-  undecided.push('The owner of the public repository, in src/ui/install.ts.');
-const joinPage = await Bun.file(resolve(root, 'custom_components/onair/join.html')).text();
+const joinPage = await Bun.file(
+  resolve(root, 'custom_components/mind_the_meeting/join.html'),
+).text();
 if (joinPage.includes(STAND_IN_ID))
   undecided.push(
-    "The store's ID and public key, in custom_components/onair/join.html, src/manifest.json and test/support/browser.ts.",
+    "The store's ID and public key, in custom_components/mind_the_meeting/join.html, src/manifest.json and test/support/browser.ts.",
   );
 if (undecided.length && !isDraft) {
   console.error(`Not ready for the store. Still to decide:\n- ${undecided.join('\n- ')}`);
@@ -36,8 +35,8 @@ const { key: _, ...manifest } = (await Bun.file(resolve(root, 'src/manifest.json
   version: string;
 };
 const release = resolve(root, 'release');
-const zip = join(release, `onair-${manifest.version}${isDraft ? '-draft' : ''}.zip`);
-const folder = await mkdtemp(join(tmpdir(), 'onair-'));
+const zip = join(release, `mind-the-meeting-${manifest.version}${isDraft ? '-draft' : ''}.zip`);
+const folder = await mkdtemp(join(tmpdir(), 'mind-the-meeting-'));
 try {
   await cp(resolve(root, 'dist'), folder, { recursive: true });
   // The store has a key of its own, and does not take one from the manifest.

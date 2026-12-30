@@ -39,7 +39,7 @@ function toInfo(tab: chrome.tabs.Tab): TabInfo[] {
 }
 
 function complain(what: string): void {
-  console.warn(`OnAir: ${what}`);
+  console.warn(`Mind the Meeting: ${what}`);
 }
 
 let wakeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -196,7 +196,7 @@ let opening: Promise<unknown> = Promise.resolve();
 chrome.runtime.onMessageExternal.addListener((message: unknown, sender, answer) => {
   const said = fromPage(message, sender);
   if (!said) return false;
-  answer({ app: 'onair' });
+  answer({ app: 'mind_the_meeting' });
   if (said !== 'hello') {
     opening = opening.then(() => openInvitation(said));
     run(opening);

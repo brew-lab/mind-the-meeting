@@ -14,8 +14,8 @@ import { cleanEvent, LONGEST_MS, READING_EVENTS, type NewEvent } from './events'
 
 export const MOST_EVENTS = 1000;
 
-const HOOK_ID = 'onair-diagnostics-hook';
-const RELAY_ID = 'onair-diagnostics-relay';
+const HOOK_ID = 'meeting-diagnostics-hook';
+const RELAY_ID = 'meeting-diagnostics-relay';
 
 interface Check {
   running: boolean;

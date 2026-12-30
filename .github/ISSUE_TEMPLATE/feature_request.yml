@@ -1,11 +1,11 @@
 name: An idea
-description: Something that OnAir could do
+description: Something that Mind the Meeting could do
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        OnAir is about Google Meet in the browser and tells Home Assistant four things: in a call, in the lobby, camera, microphone. It stays small on purpose, so the problem helps us more than the solution.
+        Mind the Meeting is about Google Meet in the browser and tells Home Assistant four things: in a call, in the lobby, camera, microphone. It stays small on purpose, so the problem helps us more than the solution.
 
   - type: textarea
     id: problem

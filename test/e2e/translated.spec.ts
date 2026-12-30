@@ -4,7 +4,7 @@ import { FILES, HEADSET_NAME, type Delivery, type Invitation } from '../../src/s
 import { INSTALL } from '../../src/ui/install';
 import { PSEUDO_LANGUAGES } from '../../scripts/pseudo';
 import { DRIVER_PAGE } from '../support/browser';
-import { OnAir } from '../support/on-air';
+import { Extension } from '../support/extension';
 import { expect, test } from '../support/test';
 
 /** As wide as each really is, or can be made: the settings are in a tab, and no window is narrower than 500. */
@@ -50,14 +50,14 @@ for (const language of PSEUDO_LANGUAGES)
   test(`nothing is left in English, and everything fits, in "${language}"`, async ({
     home,
   }, info) => {
-    const onAir = await OnAir.start(info.outputPath('browser'), language);
+    const extension = await Extension.start(info.outputPath('browser'), language);
     const exposed = 'http://home.example.com:8123';
     const names = [home.homeUrl, home.url, exposed, INSTALL, HEADSET_NAME, 'Anna'];
-    const driver = await onAir.openPage(DRIVER_PAGE);
+    const driver = await extension.openPage(DRIVER_PAGE);
     const keep = (kept: { invitation?: Invitation; delivery?: Delivery }) =>
       driver.evaluate((items) => chrome.storage.session.set(items), kept);
     const open = async (file: keyof typeof WIDTHS) => {
-      const page = await onAir.openPage(file);
+      const page = await extension.openPage(file);
       await page.setViewportSize({ width: WIDTHS[file], height: 640 });
       return page;
     };
@@ -96,7 +96,7 @@ for (const language of PSEUDO_LANGUAGES)
     await inspect(options, '#try-how');
 
     // Trying it.
-    let meet = await onAir.openMeet();
+    let meet = await extension.openMeet();
     await inspect(popup, '#detail');
     await inspectButton();
     await meet.click('join');
@@ -112,10 +112,10 @@ for (const language of PSEUDO_LANGUAGES)
     await check.locator('#prepared').click();
     await inspect(check, '#not-loaded');
     await meet.page.close();
-    meet = await onAir.openMeet({ plumbing: { media: true } });
+    meet = await extension.openMeet({ plumbing: { media: true } });
     await meet.click('join');
     await meet.settled();
-    const recorded = async () => (await onAir.ask({ type: 'diag-report' }))?.events ?? [];
+    const recorded = async () => (await extension.ask({ type: 'diag-report' }))?.events ?? [];
     await expect
       .poll(async () => (await recorded()).map(({ detail }) => detail?.state))
       .toContain('connected');
@@ -137,11 +137,11 @@ for (const language of PSEUDO_LANGUAGES)
     home.browsers.set('b'.repeat(64), 'Anna');
     const connect = await open(FILES.connect);
     await inspect(connect, '#nothing');
-    await onAir.configure({ haUrl: home.url, name: 'Anna' });
+    await extension.configure({ haUrl: home.url, name: 'Anna' });
     await keep({ invitation: { origin: exposed, code: home.code } });
     await connect.reload();
     await inspect(connect, '#exposed');
-    await onAir.configure({ haUrl: '', name: '', trying: false });
+    await extension.configure({ haUrl: '', name: '', trying: false });
     await keep({ invitation: { origin: home.homeUrl, code: 'ZZZZZZZZZZ' } });
     await connect.reload();
     await inspect(connect, '#plain');
@@ -170,12 +170,12 @@ for (const language of PSEUDO_LANGUAGES)
       await popup.reload();
       await inspect(popup, '#delivery');
     }
-    await onAir.configure({ enabled: false });
+    await extension.configure({ enabled: false });
     await popup.reload();
     await inspect(popup, '#delivery');
     await inspect(options, '#paused');
     await inspectButton();
-    await onAir.letIntoMeet(false);
+    await extension.letIntoMeet(false);
     await meet.page.close();
     await popup.reload();
     await inspect(popup, '#access');
@@ -183,14 +183,14 @@ for (const language of PSEUDO_LANGUAGES)
     await options.locator('#disconnect').click();
     await inspect(options, '#disconnected');
     await inspectButton();
-    await onAir.close();
+    await extension.close();
   });
 
 test('without a translation it is in English, also from left to right', async ({}, info) => {
-  const onAir = await OnAir.start(info.outputPath('browser'), 'ar');
-  const popup = await onAir.openPage(FILES.popup);
+  const extension = await Extension.start(info.outputPath('browser'), 'ar');
+  const popup = await extension.openPage(FILES.popup);
   await expect(popup.getByRole('heading', { name: 'Not connected yet' })).toBeVisible();
   await expect(popup.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(popup.locator('html')).toHaveAttribute('lang', 'en');
-  await onAir.close();
+  await extension.close();
 });

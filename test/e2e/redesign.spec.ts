@@ -17,16 +17,16 @@ import { expect, test } from '../support/test';
 const SUSPICION = { within: 40_000 };
 
 test('a call that cannot be read is reported as degraded and unknown, never as off', async ({
-  onAir,
+  extension,
   home,
 }) => {
   test.setTimeout(90_000);
-  const meet = await onAir.openMeet({
+  const meet = await extension.openMeet({
     look: { screen: 'in-call', redesigned: true, others: ['Ada'] },
   });
   await meet.sound(true);
   await hears(home, CANNOT_TELL, SUSPICION);
-  expect((await onAir.status()).state).toEqual({
+  expect((await extension.status()).state).toEqual({
     phase: 'unknown',
     mic: 'unknown',
     camera: 'unknown',
@@ -39,7 +39,7 @@ test('a call that cannot be read is reported as degraded and unknown, never as o
   // It stays that way for as long as it lasts.
   for (let beat = 0; beat < 2; beat++) {
     const { length } = home.payloads;
-    expect(await onAir.tick()).toBe(1);
+    expect(await extension.tick()).toBe(1);
     await expect.poll(() => home.payloads.length).toBeGreaterThan(length);
   }
   const said = story(home);
@@ -51,9 +51,9 @@ test('a call that cannot be read is reported as degraded and unknown, never as o
   await hears(home, inCall(true, true));
 });
 
-test('also when the page before joining could still be read', async ({ onAir, home }) => {
+test('also when the page before joining could still be read', async ({ extension, home }) => {
   test.setTimeout(90_000);
-  const meet = await onAir.openMeet();
+  const meet = await extension.openMeet();
   await hears(home, lobby(true, true));
   await meet.change({ screen: 'in-call', redesigned: true });
   await meet.sound(true);
@@ -62,9 +62,9 @@ test('also when the page before joining could still be read', async ({ onAir, ho
 
 const OFF = { on: false, trouble: 'none' } as const;
 
-test('also when people pause, as they do', async ({ onAir, home }) => {
+test('also when people pause, as they do', async ({ extension, home }) => {
   test.setTimeout(90_000);
-  const meet = await onAir.openMeet({
+  const meet = await extension.openMeet({
     look: { screen: 'in-call', redesigned: true, others: ['Ada'] },
   });
   // Never 20 seconds of sound in one go, and pauses that are long enough for the browser to call the tab silent.
@@ -77,11 +77,11 @@ test('also when people pause, as they do', async ({ onAir, home }) => {
   await hears(home, CANNOT_TELL);
 });
 
-test('also when the next meeting is waiting in another tab', async ({ onAir, home }) => {
+test('also when the next meeting is waiting in another tab', async ({ extension, home }) => {
   test.setTimeout(90_000);
-  await onAir.openMeet({ look: { mic: OFF, camera: OFF } });
+  await extension.openMeet({ look: { mic: OFF, camera: OFF } });
   await hears(home, lobby(false, false));
-  const meet = await onAir.openMeet({
+  const meet = await extension.openMeet({
     look: { screen: 'in-call', redesigned: true, others: ['Ada'] },
   });
   await meet.sound(true);
@@ -90,21 +90,21 @@ test('also when the next meeting is waiting in another tab', async ({ onAir, hom
 });
 
 test('a call without its leave button is not hidden by a lobby in another tab', async ({
-  onAir,
+  extension,
   home,
 }) => {
-  await onAir.openMeet({ look: { mic: OFF, camera: OFF } });
-  const meet = await onAir.openMeet({ look: { screen: 'in-call', others: ['Ada'] } });
+  await extension.openMeet({ look: { mic: OFF, camera: OFF } });
+  const meet = await extension.openMeet({ look: { screen: 'in-call', others: ['Ada'] } });
   await hears(home, inCall(true, true));
   await meet.page.addStyleTag({ content: '[data-pretend="leave"] { display: none }' });
   await hears(home, unsure(true, true));
 });
 
-test('sound that means nothing is not taken for a call', async ({ onAir, home }) => {
+test('sound that means nothing is not taken for a call', async ({ extension, home }) => {
   test.setTimeout(90_000);
-  const landing = await onAir.openMeet({ url: LANDING_URL });
+  const landing = await extension.openMeet({ url: LANDING_URL });
   await landing.sound(true);
-  const left = await onAir.openMeet({ look: { screen: 'in-call' } });
+  const left = await extension.openMeet({ look: { screen: 'in-call' } });
   await left.sound(true);
   await hears(home, inCall(true, true));
   await left.click('leave');
@@ -114,5 +114,5 @@ test('sound that means nothing is not taken for a call', async ({ onAir, home })
   await left.sound(false);
   await left.page.waitForTimeout(5_000);
   expect(story(home)).toEqual([inCall(true, true), NOTHING]);
-  expect((await onAir.status()).state.health).toBe('ok');
+  expect((await extension.status()).state.health).toBe('ok');
 });

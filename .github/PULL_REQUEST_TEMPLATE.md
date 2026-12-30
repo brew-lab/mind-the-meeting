@@ -1,6 +1,6 @@
 ## What changes
 
-<!-- For somebody who uses OnAir, if they notice it. -->
+<!-- For somebody who uses Mind the Meeting, if they notice it. -->
 
 ## Why
 

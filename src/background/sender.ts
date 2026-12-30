@@ -2,7 +2,7 @@
  * Decides what Home Assistant must be told and when. One request at a time, always with the newest state, and with
  * enough written down to carry on after the service worker or the whole browser dies between any two lines.
  */
-import type { Delivery, HaPayload, OnAirState, SendReason } from '../shared/contract';
+import type { Delivery, HaPayload, MeetingState, SendReason } from '../shared/contract';
 import { IDLE } from '../shared/contract';
 import { sameTarget, toPayload, type Target } from './home-assistant';
 
@@ -18,7 +18,7 @@ export interface Outbox {
 
 /** What Home Assistant should be told now. */
 export interface Wanted {
-  state: OnAirState;
+  state: MeetingState;
   target: Target | null;
 }
 
@@ -47,7 +47,7 @@ export interface Sender {
   test(): Promise<Delivery>;
 }
 
-const IDLE_STATE: OnAirState = { ...IDLE, health: 'ok' };
+const IDLE_STATE: MeetingState = { ...IDLE, health: 'ok' };
 const IDLE_KEY = keyOf(IDLE_STATE);
 
 /** Before anything is sent, there is nothing Home Assistant needs to be told is over. */
@@ -55,7 +55,7 @@ export const EMPTY_OUTBOX: Outbox = { target: null, told: IDLE_KEY, failure: nul
 
 const RETRY_SLOWLY_AFTER_MS = 5 * 60_000;
 
-function keyOf(state: OnAirState): string {
+function keyOf(state: MeetingState): string {
   return [state.phase, state.mic, state.camera, state.health].join('/');
 }
 
@@ -132,7 +132,7 @@ export function createSender(ports: SenderPorts): Sender {
     await ports.saveOutbox({ ...EMPTY_OUTBOX, target });
   }
 
-  async function send(target: Target, state: OnAirState, reason: SendReason): Promise<Delivery> {
+  async function send(target: Target, state: MeetingState, reason: SendReason): Promise<Delivery> {
     const before = await ports.loadOutbox();
     const key = keyOf(state);
     // Once the request is out, Home Assistant may know this state even if we never learn that it does.

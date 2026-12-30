@@ -12,8 +12,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .browser import Browser
-from .entity import OnAirEntity
-from .household import OnAirConfigEntry
+from .entity import MeetingEntity
+from .household import MeetingConfigEntry
 
 # Nothing is polled and nothing is written to a device.
 PARALLEL_UPDATES = 0
@@ -40,7 +40,7 @@ SENSORS = [
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: OnAirConfigEntry,
+    entry: MeetingConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the sensors of every browser."""
@@ -48,14 +48,14 @@ async def async_setup_entry(
     @callback
     def add(browser: Browser) -> None:
         async_add_entities(
-            [OnAirBinarySensor(browser, sensor) for sensor in SENSORS],
+            [MeetingBinarySensor(browser, sensor) for sensor in SENSORS],
             config_subentry_id=browser.id,
         )
 
     entry.runtime_data.follow(add)
 
 
-class OnAirBinarySensor(OnAirEntity, BinarySensorEntity):
+class MeetingBinarySensor(MeetingEntity, BinarySensorEntity):
     """One yes or no."""
 
     @property

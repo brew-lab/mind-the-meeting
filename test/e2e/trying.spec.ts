@@ -5,11 +5,14 @@ import { expect, test } from '../support/test';
 
 const IN_CALL = { screen: 'in-call' } as const;
 
-test.beforeEach(({ onAir }) => onAir.configure({ haUrl: '', name: '', key: '' }));
+test.beforeEach(({ extension }) => extension.configure({ haUrl: '', name: '', key: '' }));
 
-test('the popup shows a call, nobody is told, and it can be stopped', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: IN_CALL });
-  const popup = await onAir.openPage(FILES.popup);
+test('the popup shows a call, nobody is told, and it can be stopped', async ({
+  extension,
+  home,
+}) => {
+  const meet = await extension.openMeet({ look: IN_CALL });
+  const popup = await extension.openPage(FILES.popup);
   await expect(popup.getByRole('heading', { name: 'Not connected yet' })).toBeVisible();
   await expect(popup.getByText('Shows your next call here. Nothing is sent.')).toBeVisible();
   await expect(popup.getByRole('button', { name: 'Guided check' })).toBeHidden();
@@ -24,20 +27,20 @@ test('the popup shows a call, nobody is told, and it can be stopped', async ({ o
   await meet.click('mic');
   await expect(popup.locator('#mic')).toContainText('Off');
   await expect(popup.locator('#camera')).toContainText('On');
-  await onAir.tick();
+  await extension.tick();
 
   await popup.getByRole('button', { name: 'Stop' }).click();
   await expect(popup.getByRole('heading', { name: 'Not connected yet' })).toBeFocused();
   await meet.click('mic');
   await pause(1000);
-  expect(await onAir.status()).toMatchObject({ trying: false, state: { phase: 'none' } });
-  expect(await onAir.everythingKept()).not.toContain('in_call');
+  expect(await extension.status()).toMatchObject({ trying: false, state: { phase: 'none' } });
+  expect(await extension.everythingKept()).not.toContain('in_call');
   expect(home.arrivals).toEqual([]);
 });
 
-test('until Meet has answered, it says that it cannot tell', async ({ onAir }) => {
-  const meet = await onAir.openMeet({ look: IN_CALL });
-  const popup = await onAir.openPage(FILES.popup);
+test('until Meet has answered, it says that it cannot tell', async ({ extension }) => {
+  const meet = await extension.openMeet({ look: IN_CALL });
+  const popup = await extension.openPage(FILES.popup);
   // Every title that somebody could have seen, however short.
   await popup.evaluate(() => {
     const title = document.querySelector('#title')!;
@@ -66,10 +69,10 @@ test('until Meet has answered, it says that it cannot tell', async ({ onAir }) =
 });
 
 test('it starts and stops on the starting page, and ends with the browser', async ({
-  onAir,
+  extension,
   home,
 }) => {
-  const start = await onAir.openPage(FILES.options);
+  const start = await extension.openPage(FILES.options);
   const how = start.getByText('Open Google Meet in this browser and start a call.');
   await expect(how).toBeHidden();
   await start.getByRole('button', { name: 'Try it here first' }).click();
@@ -77,27 +80,27 @@ test('it starts and stops on the starting page, and ends with the browser', asyn
   await expect(start.getByRole('button', { name: 'Open the guided check' })).toBeVisible();
   await start.getByRole('button', { name: 'Stop' }).click();
   await expect(how).toBeHidden();
-  expect((await onAir.status()).trying).toBe(false);
+  expect((await extension.status()).trying).toBe(false);
 
   await start.getByRole('button', { name: 'Try it here first' }).click();
-  await onAir.openMeet({ look: IN_CALL });
-  await expect.poll(async () => (await onAir.status()).state.phase).toBe('in_call');
-  await onAir.restart();
-  await onAir.openMeet({ look: IN_CALL });
+  await extension.openMeet({ look: IN_CALL });
+  await expect.poll(async () => (await extension.status()).state.phase).toBe('in_call');
+  await extension.restart();
+  await extension.openMeet({ look: IN_CALL });
   await pause(1000);
-  expect(await onAir.status()).toMatchObject({ trying: false, state: { phase: 'none' } });
-  const popup = await onAir.openPage(FILES.popup);
+  expect(await extension.status()).toMatchObject({ trying: false, state: { phase: 'none' } });
+  const popup = await extension.openPage(FILES.popup);
   await expect(popup.getByRole('heading', { name: 'Not connected yet' })).toBeVisible();
   expect(home.arrivals).toEqual([]);
 });
 
-test('the guided check works too, and not once it has stopped', async ({ onAir, home }) => {
-  await onAir.configure({ trying: true });
-  const check = await onAir.openPage(FILES.check);
+test('the guided check works too, and not once it has stopped', async ({ extension, home }) => {
+  await extension.configure({ trying: true });
+  const check = await extension.openPage(FILES.check);
   const start = check.getByRole('button', { name: 'Start the check' });
   await start.click();
-  const meet = await onAir.openMeet();
-  await expect.poll(async () => (await onAir.ask({ type: 'diag-status' })).hooked).toBe(true);
+  const meet = await extension.openMeet();
+  await expect.poll(async () => (await extension.ask({ type: 'diag-status' })).hooked).toBe(true);
   const done = check.getByRole('button', { name: "I've done that" });
   await done.click();
   await expect(check.getByText('Step 1 of 8')).toBeVisible();
@@ -106,10 +109,10 @@ test('the guided check works too, and not once it has stopped', async ({ onAir, 
   await check.getByRole('button', { name: 'End the check here' }).click();
   await check.getByRole('button', { name: 'Start again' }).click();
 
-  await onAir.configure({ trying: false });
+  await extension.configure({ trying: false });
   await start.click();
-  await expect(check.getByText("OnAir isn't reading Meet now.")).toBeVisible();
-  expect(await onAir.registeredScripts()).toEqual([]);
+  await expect(check.getByText("Mind the Meeting isn't reading Meet now.")).toBeVisible();
+  expect(await extension.registeredScripts()).toEqual([]);
   expect(meet.console).toEqual([]);
   expect(home.arrivals).toEqual([]);
 });

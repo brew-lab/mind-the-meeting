@@ -1,9 +1,9 @@
 # Contributing
 
-Thank you for looking. OnAir is small and wants to stay small, so for anything bigger than a repair, open an issue first.
+Thank you for looking. Mind the Meeting is small and wants to stay small, so for anything bigger than a repair, open an issue first.
 
-If OnAir reads a call wrongly, you do not have to know any code to help: send us
-[the report of the guided check](https://github.com/brew-lab/onair/issues/new?template=wrong_status.yml).
+If Mind the Meeting reads a call wrongly, you do not have to know any code to help: send us
+[the report of the guided check](https://github.com/brew-lab/mind-the-meeting/issues/new?template=wrong_status.yml).
 
 ## Set up
 
@@ -43,8 +43,8 @@ When you add a text to a page: the HTML has only its name, in `data-i18n`, and c
 whole sentences, with a placeholder where something is filled in. `bun run build --pseudo` adds a made-up translation with longer
 words, for a browser in Russian or Hebrew, and a browser test looks at every page with it.
 
-The integration's texts are in `custom_components/onair/translations`, and those of the invitation's page in
-`custom_components/onair/invitation_texts`. A new language needs one file in each, with Home Assistant's code for it, such as
+The integration's texts are in `custom_components/mind_the_meeting/translations`, and those of the invitation's page in
+`custom_components/mind_the_meeting/invitation_texts`. A new language needs one file in each, with Home Assistant's code for it, such as
 `de.json` or `zh-Hans.json`.
 
 ## Commits and pull requests
@@ -57,7 +57,7 @@ The first line of a commit is `type(scope): description`.
 No lines that credit a person or a tool, like `Co-authored-by`. A hook checks both, and runs the style checks. Your commits land
 on `main` as they are, so let each one make sense by itself.
 
-If people who use OnAir will notice the change, add a line under **Unreleased** in [`CHANGELOG.md`](CHANGELOG.md), in words
+If people who use Mind the Meeting will notice the change, add a line under **Unreleased** in [`CHANGELOG.md`](CHANGELOG.md), in words
 that they would use.
 
 The two halves are updated at different times: the browser updates the extension by itself, and Home Assistant waits for

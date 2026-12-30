@@ -1,6 +1,6 @@
 # Changelog
 
-What is new for the people who use OnAir. The extension and the Home Assistant integration share one version.
+What is new for the people who use Mind the Meeting. The extension and the Home Assistant integration share one version.
 
 <!-- One line for each change, however long: these lines become the notes of the release on GitHub, and what Home Assistant shows with an update. -->
 

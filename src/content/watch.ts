@@ -7,7 +7,7 @@ const EVALUATE_EVERY_MS = 150;
 const POLL_EVERY_MS = 2000;
 
 /** Tells an earlier copy of this script in the same page to stop. Copies may live in separate worlds: only the DOM is shared. */
-const TAKE_OVER = 'onair-take-over';
+const TAKE_OVER = 'mind-the-meeting-take-over';
 
 const UNREADABLE: Reading = { phase: 'unknown', mic: 'unknown', camera: 'unknown' };
 

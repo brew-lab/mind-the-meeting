@@ -32,11 +32,11 @@ async function call(page: Page) {
   };
 }
 
-test('a call is the same with and without the extension', async ({ onAir }, info) => {
+test('a call is the same with and without the extension', async ({ extension }, info) => {
   const plain: BrowserContext = await launch(info.outputPath('without'), null);
   const without = await call(await plain.newPage());
   await plain.close();
-  const withIt = await call(await onAir.newPage());
+  const withIt = await call(await extension.newPage());
 
   expect(withIt).toEqual(without);
   expect(withIt.console).toEqual([]);

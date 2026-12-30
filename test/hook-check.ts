@@ -24,9 +24,9 @@ const ADDRESS = 'https://meet.google.com/aaa-bbbb-ccc';
 // The first script of the page looks for traces of the hook, as hostile or merely curious page code could.
 const PAGE = `<!doctype html><title>Stand-in</title><script>
   window.seen = [];
-  for (const type of ['message', 'onair-diagnostics-offer', 'onair-diagnostics-ask'])
+  for (const type of ['message', 'meeting-diagnostics-offer', 'meeting-diagnostics-ask'])
     addEventListener(type, () => seen.push(type), true);
-  dispatchEvent(new Event('onair-diagnostics-ask'));
+  dispatchEvent(new Event('meeting-diagnostics-ask'));
   window.unhandled = [];
   addEventListener('unhandledrejection', (event) => {
     event.preventDefault();
@@ -34,7 +34,7 @@ const PAGE = `<!doctype html><title>Stand-in</title><script>
   });
 </script>`;
 
-const folder = await mkdtemp(join(process.env.TMPDIR ?? tmpdir(), 'onair-diagnostics-'));
+const folder = await mkdtemp(join(process.env.TMPDIR ?? tmpdir(), 'meeting-diagnostics-'));
 
 async function buildExtension(): Promise<void> {
   const background = join(folder, 'background.ts');
@@ -479,7 +479,7 @@ try {
   }
   check('headset: a page can use it like a real one', headset.headset, {
     device: [0, true, true],
-    identity: ['OnAir status listener', 0, 0, '[object HIDDevice]'],
+    identity: ['Mind the Meeting status listener', 0, 0, '[object HIDDevice]'],
     errors: ['InvalidStateError', 'InvalidStateError'],
     chosen: 'open', // the browser's own chooser is up, and nobody can close it in a headless browser
     inputs: 0,

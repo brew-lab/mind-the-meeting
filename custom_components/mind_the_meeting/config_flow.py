@@ -15,7 +15,7 @@ from .const import CONF_CODE, DOMAIN, NAME, SUBENTRY_BROWSER
 from .invitation import extend_invitation, link_placeholders, new_invitation
 
 
-class OnAirConfigFlow(ConfigFlow, domain=DOMAIN):
+class MeetingConfigFlow(ConfigFlow, domain=DOMAIN):
     """Adds the household."""
 
     # Version 1 had an entry for each browser and was never released.

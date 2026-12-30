@@ -9,8 +9,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .browser import Browser
-from .entity import OnAirEntity
-from .household import OnAirConfigEntry
+from .entity import MeetingEntity
+from .household import MeetingConfigEntry
 from .message import KNOWN_PHASES
 
 # Nothing is polled and nothing is written to a device.
@@ -26,19 +26,19 @@ STATUS = SensorEntityDescription(
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: OnAirConfigEntry,
+    entry: MeetingConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the sensor of every browser."""
 
     @callback
     def add(browser: Browser) -> None:
-        async_add_entities([OnAirStatus(browser, STATUS)], config_subentry_id=browser.id)
+        async_add_entities([MeetingStatus(browser, STATUS)], config_subentry_id=browser.id)
 
     entry.runtime_data.follow(add)
 
 
-class OnAirStatus(OnAirEntity, SensorEntity):
+class MeetingStatus(MeetingEntity, SensorEntity):
     """Not in a call, in the lobby, or in a call."""
 
     @property

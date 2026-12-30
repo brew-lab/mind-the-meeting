@@ -64,7 +64,7 @@ fi
   fail "$SUBMITTED is still in review. Cancel it in the dashboard, or wait, and run this again."
 
 # What people can download, so that the store gets exactly what was released.
-ZIP="onair-$VERSION.zip"
+ZIP="mind-the-meeting-$VERSION.zip"
 gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$ZIP" --dir "$WORK"
 INSIDE=$(unzip -p "$WORK/$ZIP" manifest.json | jq -r .version)
 [ "$INSIDE" = "$VERSION" ] || fail "The manifest in $ZIP says $INSIDE."

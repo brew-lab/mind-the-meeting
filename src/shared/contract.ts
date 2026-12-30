@@ -17,7 +17,7 @@ export interface Reading {
 export const IDLE: Reading = { phase: 'none', mic: 'off', camera: 'off' };
 
 /** The browser's merged state. `degraded` means Meet's page can probably no longer be read. */
-export interface OnAirState extends Reading {
+export interface MeetingState extends Reading {
   health: 'ok' | 'degraded';
 }
 
@@ -53,7 +53,7 @@ export type SendReason = 'change' | 'heartbeat' | 'test';
 
 /**
  * What Home Assistant receives as JSON, together with the key. `null` means unknown. An integration that does not know the `version` refuses it,
- * so after raising it people have to update both. See custom_components/onair/message.py.
+ * so after raising it people have to update both. See custom_components/mind_the_meeting/message.py.
  */
 export interface HaPayload {
   version: 1;
@@ -68,12 +68,12 @@ export interface HaPayload {
   sent_at: string;
 }
 
-/** What the integration answers. Only this proves that OnAir answered, and not something else at the same address. */
+/** What the integration answers. Only this proves that Mind the Meeting answered, and not something else at the same address. */
 export interface HaReply {
-  app: 'onair';
+  app: 'mind_the_meeting';
   result:
     | 'accepted'
-    /** Not now, because Home Assistant is starting or OnAir is switched off in it. */
+    /** Not now, because Home Assistant is starting or Mind the Meeting is switched off in it. */
     | 'starting'
     /** One of the two is older than the other. */
     | 'not-understood'
@@ -97,7 +97,7 @@ export interface Delivery {
 
 /**
  * Only `removed` is final. The browser keeps the reason for `no-answer` to itself: nobody was there, it took too long, the
- * certificate is not trusted, or something else than OnAir answered.
+ * certificate is not trusted, or something else than Mind the Meeting answered.
  */
 export type Problem = 'no-answer' | 'starting' | 'removed' | 'version';
 
@@ -107,7 +107,7 @@ export type JoinAnswer =
   | { result: 'taken' | 'no-invitation' | Exclude<Problem, 'removed'> };
 
 export interface Status {
-  state: OnAirState;
+  state: MeetingState;
   delivery: Delivery;
   enabled: boolean;
   /** Whether it is connected to a Home Assistant. */
@@ -295,4 +295,4 @@ export const FILES = {
 export const MEET_MATCH = 'https://meet.google.com/*';
 
 /** What the pretend headset is called in Meet's settings. */
-export const HEADSET_NAME = 'OnAir status listener';
+export const HEADSET_NAME = 'Mind the Meeting status listener';

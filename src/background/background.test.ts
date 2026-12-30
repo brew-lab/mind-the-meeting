@@ -242,7 +242,10 @@ describe('following an invitation', () => {
     expect(world.reads).toBe(false);
     expect(world.tabs[0]!.page).toBe('no script');
     expect(await bg.status()).toMatchObject({ configured: false, state: NONE });
-    expect(world.badge).toEqual({ text: '', title: 'OnAir: not connected to Home Assistant yet' });
+    expect(world.badge).toEqual({
+      text: '',
+      title: 'Mind the Meeting: not connected to Home Assistant yet',
+    });
     expect([world.received, world.joins, world.recorded]).toEqual([[], [], []]);
 
     world.reply = answers({ result: 'accepted', name: 'Anna 2', outside: 'https://home.example' });
@@ -252,7 +255,7 @@ describe('following an invitation', () => {
     expect(key).toMatch(/^[0-9a-f]{64}$/);
     expect(world.joins).toEqual([
       {
-        url: 'http://homeassistant.local:8123/api/onair/join',
+        url: 'http://homeassistant.local:8123/api/mind_the_meeting/join',
         version: 1,
         code: 'ABCDEFGHJK',
         name: 'Anna',

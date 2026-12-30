@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extension_name__",
+  "short_name": "__MSG_app_name__",
   "version": "0.3.0",
   "description": "__MSG_extension_description__",
   "default_locale": "en",
@@ -19,7 +20,7 @@
     "type": "module"
   },
   "externally_connectable": {
-    "matches": ["http://*/api/onair/join*", "https://*/api/onair/join*"]
+    "matches": ["http://*/api/mind_the_meeting/join*", "https://*/api/mind_the_meeting/join*"]
   },
   "action": {
     "default_popup": "popup.html",

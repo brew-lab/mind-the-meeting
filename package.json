@@ -1,9 +1,9 @@
 {
-  "name": "onair",
+  "name": "mind-the-meeting",
   "version": "0.3.0",
   "private": true,
   "license": "MIT",
-  "repository": "github:brew-lab/onair",
+  "repository": "github:brew-lab/mind-the-meeting",
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": {

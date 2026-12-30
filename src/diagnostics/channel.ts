@@ -5,8 +5,8 @@
  * code of the page, and events are delivered at once, so the port has changed hands before the page can listen. After that
  * everything goes through the port, which page code has no reference to. Either script may run first.
  */
-const OFFER = 'onair-diagnostics-offer';
-const ASK = 'onair-diagnostics-ask';
+const OFFER = 'meeting-diagnostics-offer';
+const ASK = 'meeting-diagnostics-ask';
 
 /** The hook's end. Returns the function to send with. */
 export function openHookEnd(): (message: unknown) => void {

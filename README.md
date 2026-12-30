@@ -1,4 +1,4 @@
-# OnAir for Google Meet
+# Mind the Meeting
 
 A browser extension that tells Home Assistant whether you are in a Google Meet call, whether your camera is on and whether
 your microphone is live. Use it to light a lamp outside your door, pause the vacuum, or whatever else should know.
@@ -15,7 +15,7 @@ of their own.
 
 ## Set it up
 
-Did you try an earlier version? Remove that extension from the browser and delete every OnAir entry in Home Assistant first.
+Did you try an earlier version? Remove that extension from the browser and delete every Mind the Meeting entry in Home Assistant first.
 This version does not take over their settings.
 
 ### 1. Load the extension
@@ -31,13 +31,13 @@ Built in WSL, with the browser on Windows? Copy the result to a Windows folder a
 read the folder when it starts drops the extension without a word.
 
 ```sh
-mkdir -p /mnt/c/Users/<you>/on-air && cp -r dist/. /mnt/c/Users/<you>/on-air/
+mkdir -p /mnt/c/Users/<you>/mind-the-meeting && cp -r dist/. /mnt/c/Users/<you>/mind-the-meeting/
 ```
 
 1. Open `brave://extensions` or `chrome://extensions`.
-2. Turn on **Developer mode**, and leave it on: without it the browser switches OnAir off.
-3. Choose **Load unpacked** and pick the `dist` folder, or your copy of it. OnAir's starting page opens.
-4. Open the puzzle piece in the toolbar and pin OnAir, so that you can see its button and its warnings.
+2. Turn on **Developer mode**, and leave it on: without it the browser switches Mind the Meeting off.
+3. Choose **Load unpacked** and pick the `dist` folder, or your copy of it. Mind the Meeting's starting page opens.
+4. Open the puzzle piece in the toolbar and pin Mind the Meeting, so that you can see its button and its warnings.
 
 The browser runs the extension from that folder, so leave it where it is. After a new build, copy it again if you use a copy,
 and press the reload button on the extension's card.
@@ -48,17 +48,17 @@ It needs Chrome 142 or newer, or a Brave or Edge of that age. The tests have bee
 
 Only one person does this, once. It needs Home Assistant 2026.3 or newer.
 
-1. Copy the folder [`custom_components/onair`](custom_components/onair) into the `custom_components` folder next to your
+1. Copy the folder [`custom_components/mind_the_meeting`](custom_components/mind_the_meeting) into the `custom_components` folder next to your
    `configuration.yaml`, and restart Home Assistant. Make that folder if it isn't there.
-2. Go to **Settings > Devices & services > Add integration** and choose **OnAir for Google Meet**. The button **Add OnAir to
-   Home Assistant** on the starting page only works once OnAir is released, but **Already installed? Connect a computer** goes
+2. Go to **Settings > Devices & services > Add integration** and choose **Mind the Meeting**. The button **Add Mind the Meeting to
+   Home Assistant** on the starting page only works once Mind the Meeting is released, but **Already installed? Connect a computer** goes
    to the right place.
 
 ### 3. Connect, and invite the others
 
 At the end, Home Assistant shows **Connect a computer or invite someone**. That link opens a page with two buttons:
 
-- **Connect this computer** opens OnAir's window. It shows which Home Assistant it is and what that will know. Type your
+- **Connect this computer** opens Mind the Meeting's window. It shows which Home Assistant it is and what that will know. Type your
   name, choose **Connect**, and your sensors are there.
 - **Copy an invitation for someone else** copies a message for the people you live with. They open the link in it, add the
   extension if they don't have it yet, and connect in the same way. They need no account in your Home Assistant.
@@ -68,9 +68,9 @@ away from home, removing someone and keeping call times out of the history.
 
 ### 4. Do the guided check
 
-Click the OnAir button in the toolbar and choose **Guided check**. It takes you through a call of your own in eight steps:
+Click the Mind the Meeting button in the toolbar and choose **Guided check**. It takes you through a call of your own in eight steps:
 before joining, joined, muted, unmuted, camera off, camera on, Meet in the background, left. After each one it shows whether
-OnAir noticed.
+Mind the Meeting noticed.
 
 Choose **Save report** at the end, also when every step matches. The report says what was seen and which of Meet's known
 buttons were found, without meeting codes, names or words from the page. It is what the reader can be repaired from, and what
@@ -89,12 +89,12 @@ It looks at the buttons on Meet's own page.
 - **Only Meet, only in this browser.** Not Teams or Zoom, not Meet on your phone, not other browsers or profiles. The call
   needs its own Meet tab: one in the side panel of Docs, Sheets or Slides is not seen.
 - **Not the hardware.** A mute switch on your headset, or muting in your system's settings, is invisible to it.
-- **Google can change Meet at any time.** If a call can no longer be recognised, OnAir says "unknown" and shows a `!` on its
+- **Google can change Meet at any time.** If a call can no longer be recognised, Mind the Meeting says "unknown" and shows a `!` on its
   button. It notices this by sound: 20 seconds of it in all from a meeting tab without a call being found, with no quiet
   minute in between. A silent call that it cannot recognise can go unnoticed.
 - **It can only read what Meet has drawn.** While the Meet tab is hidden and its floating window is closed, a change of
   microphone or camera made elsewhere may show only when you return to the tab.
-- **When the connection is lost for about ten seconds**, Meet takes the call off its page until it is back. OnAir says
+- **When the connection is lost for about ten seconds**, Meet takes the call off its page until it is back. Mind the Meeting says
   "unknown" meanwhile. This comes from Meet's code and has not been seen on a real call.
 - **If the browser closes or the laptop sleeps**, Home Assistant clears the sensors by itself after two minutes.
 - **Leaving a call** is reported after about two seconds, because Meet's page sometimes redraws itself. The rest is usually
@@ -111,7 +111,7 @@ It looks at the buttons on Meet's own page.
 - It only looks at Meet. It never clicks, mutes or types there.
 - Everyone who can sign in to that Home Assistant can see your sensors, and it keeps a history that shows when you were in
   calls. You can [turn that off](homeassistant/README.md#keep-call-times-out-of-the-history).
-- Over plain `http`, others on the same network can read the messages and fake them. OnAir says so before you connect.
+- Over plain `http`, others on the same network can read the messages and fake them. Mind the Meeting says so before you connect.
 - There is no account, no analytics and no other server. The links on the starting page go through `my.home-assistant.io`,
   Home Assistant's own page that sends you on to your Home Assistant, and only when you choose them.
 

@@ -95,8 +95,8 @@ jobs:
             options+=(--prerelease)
             printf '\n%s\n' 'Only the browser extension changed, so Home Assistant does not offer this as an update.' >> "$notes"
           fi
-          gh release create "v$VERSION" "release/onair-$VERSION.zip#The browser extension (onair-$VERSION.zip)" \
-            --title "OnAir $VERSION" --notes-file "$notes" --target "$GITHUB_SHA" "${options[@]}"
+          gh release create "v$VERSION" "release/mind-the-meeting-$VERSION.zip#The browser extension (mind-the-meeting-$VERSION.zip)" \
+            --title "Mind the Meeting $VERSION" --notes-file "$notes" --target "$GITHUB_SHA" "${options[@]}"
 
   # Optional until the store is set up: without the item's ID this is skipped. When it fails, the release on GitHub is out
   # and the store has fallen behind. Run it again here, or by hand with Actions > Chrome Web Store.

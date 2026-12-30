@@ -7,7 +7,11 @@
  */
 import { resolve } from 'node:path';
 
-const FILES = ['package.json', 'src/manifest.json', 'custom_components/onair/manifest.json'];
+const FILES = [
+  'package.json',
+  'src/manifest.json',
+  'custom_components/mind_the_meeting/manifest.json',
+];
 const CHANGELOG = 'CHANGELOG.md';
 const UNRELEASED = '## Unreleased';
 
@@ -68,7 +72,7 @@ async function bump(step: string): Promise<void> {
     fail(`${CHANGELOG} already has ${version}, and a version is released once.`);
   if (!section(changelog, (line) => line === UNRELEASED))
     fail(
-      `${CHANGELOG} has nothing under "${UNRELEASED}". Say there what is new for the people who use OnAir.`,
+      `${CHANGELOG} has nothing under "${UNRELEASED}". Say there what is new for the people who use Mind the Meeting.`,
     );
 
   const today = new Date().toLocaleDateString('sv'); // Like 2027-01-31.

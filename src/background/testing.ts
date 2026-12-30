@@ -27,7 +27,7 @@ export const SETTINGS: Settings = {
 
 /** What the integration answers. */
 export const answers = (reply: Omit<HaReply, 'app'>) => async (): Promise<Response> =>
-  Response.json({ app: 'onair', ...reply });
+  Response.json({ app: 'mind_the_meeting', ...reply });
 export const accepted = answers({ result: 'accepted' });
 
 /** `no script` is a page our content script is not in yet, `frozen` one that never answers. */

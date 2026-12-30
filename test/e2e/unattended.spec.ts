@@ -9,7 +9,7 @@ import { FILES, type DiagReport } from '../../src/shared/contract';
 import { firstToldAt, hears, inCall, NOTHING, pause, story } from '../support/expected';
 import { DRIVER_PAGE } from '../support/browser';
 import { Meet } from '../support/meet';
-import { changeSettings } from '../support/on-air';
+import { changeSettings } from '../support/extension';
 import { UnattendedBrowser } from '../support/unattended';
 import { expect, test } from '../support/test';
 

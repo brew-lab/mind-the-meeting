@@ -45,7 +45,7 @@ export async function changeSettings(page: Page, settings: Partial<Settings>): P
   );
 }
 
-export class OnAir {
+export class Extension {
   /** What the extension wrote to consoles of its own: the service worker's and its pages'. */
   readonly console: string[] = [];
   private context!: BrowserContext;
@@ -54,17 +54,17 @@ export class OnAir {
 
   private constructor(
     private readonly folder: string,
-    private readonly extension: ExtensionCopy,
+    private readonly files: ExtensionCopy,
     private readonly language?: string,
   ) {}
 
   /** With a `language`, the extension gets the made-up translations, and the browser speaks that one. */
-  static async start(folder: string, language?: string): Promise<OnAir> {
-    const extension = await copyExtension(folder);
-    if (language) await addPseudoLanguages(extension.path);
-    const onAir = new OnAir(folder, extension, language);
-    await onAir.launch({ installed: true });
-    return onAir;
+  static async start(folder: string, language?: string): Promise<Extension> {
+    const files = await copyExtension(folder);
+    if (language) await addPseudoLanguages(files.path);
+    const extension = new Extension(folder, files, language);
+    await extension.launch({ installed: true });
+    return extension;
   }
 
   /** How often the starting page opened by itself. */
@@ -72,12 +72,12 @@ export class OnAir {
 
   /** The open tabs and windows with one of the extension's own pages. */
   pagesOf(file: string): Page[] {
-    const url = `chrome-extension://${this.extension.id}/${file}`;
+    const url = `chrome-extension://${this.files.id}/${file}`;
     return this.context.pages().filter((page) => page.url() === url);
   }
 
   private async launch({ installed = false } = {}): Promise<void> {
-    this.context = await launch(this.folder, this.extension, this.language);
+    this.context = await launch(this.folder, this.files, this.language);
     this.context.on('console', (message) => {
       const from = message.location().url;
       if (from.startsWith('chrome-extension:')) this.console.push(message.text());
@@ -120,7 +120,7 @@ export class OnAir {
     await gone;
     this.driver = settings;
     await expect(async () => {
-      await settings.goto(`chrome-extension://${this.extension.id}/${DRIVER_PAGE}`);
+      await settings.goto(`chrome-extension://${this.files.id}/${DRIVER_PAGE}`);
     }).toPass({ timeout: 10_000 });
   }
 
@@ -130,7 +130,7 @@ export class OnAir {
     await settings.evaluate(
       (change) => chrome.developerPrivate.updateExtensionConfiguration(change),
       {
-        extensionId: this.extension.id,
+        extensionId: this.files.id,
         hostAccess: allowed ? 'ON_ALL_SITES' : 'ON_CLICK',
       } as const,
     );
@@ -154,7 +154,7 @@ export class OnAir {
   /** Opens one of the extension's own pages in a tab. */
   async openPage(file: string): Promise<Page> {
     const page = await this.context.newPage();
-    await page.goto(`chrome-extension://${this.extension.id}/${file}`);
+    await page.goto(`chrome-extension://${this.files.id}/${file}`);
     return page;
   }
 

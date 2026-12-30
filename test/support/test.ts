@@ -1,11 +1,11 @@
 /** The `test` of every spec: a pretend Home Assistant, and a browser with the extension that is set up to tell it. */
 import { test as base } from '@playwright/test';
 import { PretendHomeAssistant } from './home-assistant';
-import { OnAir } from './on-air';
+import { Extension } from './extension';
 
 interface Fixtures {
   home: PretendHomeAssistant;
-  onAir: OnAir;
+  extension: Extension;
 }
 
 export const test = base.extend<Fixtures>({
@@ -16,11 +16,11 @@ export const test = base.extend<Fixtures>({
     await home.goAway();
   },
 
-  onAir: async ({ home }, use, info) => {
-    const onAir = await OnAir.start(info.outputPath('browser'));
-    await onAir.configure({ haUrl: home.url });
-    await use(onAir);
-    await onAir.close();
+  extension: async ({ home }, use, info) => {
+    const extension = await Extension.start(info.outputPath('browser'));
+    await extension.configure({ haUrl: home.url });
+    await use(extension);
+    await extension.close();
   },
 });
 

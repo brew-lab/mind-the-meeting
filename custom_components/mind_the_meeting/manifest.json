@@ -1,15 +1,15 @@
 {
-  "domain": "onair",
-  "name": "OnAir for Google Meet",
+  "domain": "mind_the_meeting",
+  "name": "Mind the Meeting",
   "categories": ["messaging_notifications.email_sms_calls"],
   "codeowners": ["@skezo"],
   "config_flow": true,
   "connectivity": ["network"],
   "dependencies": ["http"],
-  "documentation": "https://github.com/brew-lab/onair/blob/main/homeassistant/README.md",
+  "documentation": "https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md",
   "integration_type": "service",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/brew-lab/onair/issues",
+  "issue_tracker": "https://github.com/brew-lab/mind-the-meeting/issues",
   "requirements": [],
   "version": "0.3.0"
 }

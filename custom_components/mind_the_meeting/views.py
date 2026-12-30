@@ -16,7 +16,7 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util.json import load_json_object
 
 from .const import DOMAIN
-from .household import OnAirConfigEntry
+from .household import MeetingConfigEntry
 from .invitation import JOIN_PATH, lets_in
 from .message import Join, Message, is_key, read_body
 
@@ -53,12 +53,12 @@ def read_page() -> str:
     return PLACE_FOR_TEXTS.sub(lambda _: block, PAGE.read_text("utf-8"))
 
 
-class OnAirView(HomeAssistantView):
+class MeetingView(HomeAssistantView):
     """Answers the extension.
 
     `cors_allowed` lets the extension read the answer without access to this address, so nobody has to grant it.
 
-    `app` tells the extension that OnAir answered, and not something else at the same address. Refusals are plain answers:
+    `app` tells the extension that Mind the Meeting answered, and not something else at the same address. Refusals are plain answers:
     raising HTTPUnauthorized would count as a failed login and can ban the household's own address.
     """
 
@@ -72,11 +72,11 @@ class OnAirView(HomeAssistantView):
         return self.json({"app": DOMAIN, "result": result, **more}, status)
 
 
-class JoinView(OnAirView):
+class JoinView(MeetingView):
     """The page behind the invitation, and the request to be let in."""
 
     url = JOIN_PATH
-    name = "api:onair:join"
+    name = "api:mind_the_meeting:join"
 
     def __init__(self, page: str) -> None:
         """Keep the page. It is the same for everyone, and nothing from a request is written into it."""
@@ -105,11 +105,11 @@ class JoinView(OnAirView):
         return self.answer("accepted", name=name, outside=outside_address(hass))
 
 
-class ReportView(OnAirView):
+class ReportView(MeetingView):
     """What a browser says."""
 
-    url = "/api/onair/report"
-    name = "api:onair:report"
+    url = "/api/mind_the_meeting/report"
+    name = "api:mind_the_meeting:report"
 
     async def post(self, request: Request) -> Response:
         """Show it."""
@@ -129,7 +129,7 @@ class ReportView(OnAirView):
 
 
 @callback
-def household_entry(hass: HomeAssistant) -> OnAirConfigEntry | None:
+def household_entry(hass: HomeAssistant) -> MeetingConfigEntry | None:
     """Return the one entry there is."""
     return hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, DOMAIN)
 

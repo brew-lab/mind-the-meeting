@@ -1,18 +1,18 @@
 name: The status is wrong
-description: OnAir says something else than Meet, or shows a "!" on its button
+description: Mind the Meeting says something else than Meet, or shows a "!" on its button
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Google changes Meet now and then, and OnAir reads its buttons. The guided check shows what it could not read, and its report is what we repair it from.
+        Google changes Meet now and then, and Mind the Meeting reads its buttons. The guided check shows what it could not read, and its report is what we repair it from.
 
-        Click the OnAir button, choose **Guided check**, follow the steps, and choose **Save report** at the end. The report has no meeting codes, names or words from the page. It is a text file, so you can look before you send it.
+        Click the Mind the Meeting button, choose **Guided check**, follow the steps, and choose **Save report** at the end. The report has no meeting codes, names or words from the page. It is a text file, so you can look before you send it.
 
   - type: textarea
     id: what
     attributes:
-      label: What did OnAir say, and what was true?
+      label: What did Mind the Meeting say, and what was true?
       placeholder: The lamp stayed on after I muted myself.
     validations:
       required: true

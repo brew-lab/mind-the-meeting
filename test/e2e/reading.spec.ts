@@ -9,8 +9,8 @@ const IN_CALL: Partial<Look> = { screen: 'in-call', others: ['Ada', 'Grace'] };
 
 test.describe('the same in every language', () => {
   for (const language of ['de', 'ja'] as const)
-    test(language, async ({ onAir, home }) => {
-      const meet = await onAir.openMeet({ look: { language, others: ['Ada'] } });
+    test(language, async ({ extension, home }) => {
+      const meet = await extension.openMeet({ look: { language, others: ['Ada'] } });
       await hears(home, lobby(true, true));
       await meet.click('join');
       await hears(home, inCall(true, true));
@@ -36,9 +36,9 @@ test.describe('still reads the toggles without', () => {
     ['data-promo-anchor-id', 'data-is-muted', 'data-mute-button'],
   ];
   for (const without of missing)
-    test(without.join(', '), async ({ onAir, home }) => {
+    test(without.join(', '), async ({ extension, home }) => {
       // Not in English, so that no reading of the labels can hide a failure.
-      const meet = await onAir.openMeet({ look: { ...IN_CALL, language: 'de', without } });
+      const meet = await extension.openMeet({ look: { ...IN_CALL, language: 'de', without } });
       await hears(home, inCall(true, true));
       await meet.click('mic');
       await hears(home, inCall(false, true));
@@ -48,8 +48,8 @@ test.describe('still reads the toggles without', () => {
     });
 });
 
-test('toggles that cannot be told are unknown, not off', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: { ...IN_CALL, language: 'ja' } });
+test('toggles that cannot be told are unknown, not off', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ look: { ...IN_CALL, language: 'ja' } });
   await hears(home, inCall(true, true));
   await meet.change({
     without: [
@@ -69,8 +69,8 @@ test('toggles that cannot be told are unknown, not off', async ({ onAir, home })
 
 test.describe('a device with a problem is unknown', () => {
   for (const language of ['en', 'de', 'ja'] as const)
-    test(language, async ({ onAir, home }) => {
-      const meet = await onAir.openMeet({
+    test(language, async ({ extension, home }) => {
+      const meet = await extension.openMeet({
         look: { ...IN_CALL, language, camera: { on: true, trouble: 'broken' } },
       });
       await hears(home, inCall(true, null));
@@ -83,8 +83,8 @@ test.describe('a device with a problem is unknown', () => {
       await hears(home, inCall(true, true));
     });
 
-  test('unless Meet says that it works', async ({ onAir, home }) => {
-    const meet = await onAir.openMeet({
+  test('unless Meet says that it works', async ({ extension, home }) => {
+    const meet = await extension.openMeet({
       look: { ...IN_CALL, camera: { on: true, trouble: 'warning' } },
     });
     await hears(home, inCall(true, true));
@@ -93,27 +93,27 @@ test.describe('a device with a problem is unknown', () => {
     await hears(home, inCall(true, null));
   });
 
-  test('and off when the host has switched it off', async ({ onAir, home }) => {
-    await onAir.openMeet({ look: { ...IN_CALL, mic: { on: false, trouble: 'locked' } } });
+  test('and off when the host has switched it off', async ({ extension, home }) => {
+    await extension.openMeet({ look: { ...IN_CALL, mic: { on: false, trouble: 'locked' } } });
     await hears(home, inCall(false, true));
   });
 });
 
-test('hidden toggles that say the opposite do not count', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: { ...IN_CALL, duplicates: 'hidden' } });
+test('hidden toggles that say the opposite do not count', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ look: { ...IN_CALL, duplicates: 'hidden' } });
   await hears(home, inCall(true, true));
   await meet.click('camera');
   await hears(home, inCall(true, false));
   expect(story(home)).toEqual([inCall(true, true), inCall(true, false)]);
 });
 
-test('two visible toggles that contradict each other are unknown', async ({ onAir, home }) => {
-  await onAir.openMeet({ look: { ...IN_CALL, duplicates: 'visible' } });
+test('two visible toggles that contradict each other are unknown', async ({ extension, home }) => {
+  await extension.openMeet({ look: { ...IN_CALL, duplicates: 'visible' } });
   await hears(home, inCall(null, null));
 });
 
-test("other people's microphones are not yours", async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: IN_CALL });
+test("other people's microphones are not yours", async ({ extension, home }) => {
+  const meet = await extension.openMeet({ look: IN_CALL });
   await hears(home, inCall(true, true));
   await meet.change({ peoplePanel: true, captions: true, chat: ['Turn off microphone'] });
   await hearsNothingNew(home, 2500);
@@ -121,8 +121,8 @@ test("other people's microphones are not yours", async ({ onAir, home }) => {
   await hears(home, inCall(false, true));
 });
 
-test('a redraw is not news', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: IN_CALL });
+test('a redraw is not news', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ look: IN_CALL });
   await hears(home, inCall(true, true));
   for (const gone of [0, 200, 900]) {
     for (const what of ['toggles', 'everything'] as const) {
@@ -137,8 +137,8 @@ test('a redraw is not news', async ({ onAir, home }) => {
   await hears(home, inCall(false, true));
 });
 
-test('toggles that stay away become unknown, not off', async ({ onAir, home }) => {
-  const meet = await onAir.openMeet({ look: IN_CALL });
+test('toggles that stay away become unknown, not off', async ({ extension, home }) => {
+  const meet = await extension.openMeet({ look: IN_CALL });
   await hears(home, inCall(true, true));
   const back = meet.redraw(5000, 'toggles');
   await hears(home, inCall(null, null), { within: 5000 });
@@ -148,7 +148,7 @@ test('toggles that stay away become unknown, not off', async ({ onAir, home }) =
 });
 
 test('keeps up with a page that never sits still, and costs it little', async ({
-  onAir,
+  extension,
   home,
 }, info) => {
   // Processor seconds that the page's main thread uses in a while, whoever makes it work.
@@ -170,7 +170,7 @@ test('keeps up with a page that never sits still, and costs it little', async ({
   const without = await cost(alone);
   await plain.close();
 
-  const meet = await onAir.openMeet({ look: IN_CALL });
+  const meet = await extension.openMeet({ look: IN_CALL });
   await meet.busy(true);
   await hears(home, inCall(true, true));
   const extra = (await cost(meet)) - without;

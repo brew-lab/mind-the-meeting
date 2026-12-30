@@ -13,13 +13,13 @@ from .browser import Browser, async_forget_file
 from .const import CONF_FINGERPRINT, CONF_LET_IN, SUBENTRY_BROWSER
 from .invitation import new_invitation
 
-type OnAirConfigEntry = ConfigEntry[Household]
+type MeetingConfigEntry = ConfigEntry[Household]
 
 
 class Household:
     """The browsers of one Home Assistant."""
 
-    def __init__(self, hass: HomeAssistant, entry: OnAirConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: MeetingConfigEntry) -> None:
         """Start with nobody."""
         self._hass = hass
         self._entry = entry
@@ -99,7 +99,7 @@ class Household:
         gone = {*self._entry.data.get(CONF_LET_IN, ()), *self._browsers} - left
         if not gone:
             return
-        # Not in here if it was removed while OnAir was switched off.
+        # Not in here if it was removed while Mind the Meeting was switched off.
         browsers = {browser_id: self._browsers.pop(browser_id, None) for browser_id in gone}
         self._hass.config_entries.async_update_entry(
             self._entry, data={**new_invitation(), CONF_LET_IN: list(left)}

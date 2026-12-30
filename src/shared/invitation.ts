@@ -13,6 +13,7 @@ export function readLink(pasted: string): Invitation | null {
   if (!URL.canParse(text)) return null;
   const { protocol, origin, pathname, hash } = new URL(text);
   const code = new RegExp(`^#(${CODE})(?![A-Z0-9])`).exec(hash)?.[1];
-  if (!/^https?:$/.test(protocol) || !pathname.startsWith('/api/onair/join') || !code) return null;
+  if (!/^https?:$/.test(protocol) || !pathname.startsWith('/api/mind_the_meeting/join') || !code)
+    return null;
   return { origin, code };
 }

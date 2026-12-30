@@ -7,10 +7,16 @@ const CODE = 'ABCDEFGH23';
 const file = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 test.each([
-  [`http://homeassistant.local:8123/api/onair/join#${CODE}`, 'http://homeassistant.local:8123'],
-  [`  https://home.example/api/onair/join#${CODE}\n`, 'https://home.example'],
-  [`http://[fd00::5]:8123/api/onair/join/#${CODE}`, 'http://[fd00::5]:8123'],
-  [`https://me:secret@home.example/api/onair/join?fbclid=x#${CODE}?y=1`, 'https://home.example'],
+  [
+    `http://homeassistant.local:8123/api/mind_the_meeting/join#${CODE}`,
+    'http://homeassistant.local:8123',
+  ],
+  [`  https://home.example/api/mind_the_meeting/join#${CODE}\n`, 'https://home.example'],
+  [`http://[fd00::5]:8123/api/mind_the_meeting/join/#${CODE}`, 'http://[fd00::5]:8123'],
+  [
+    `https://me:secret@home.example/api/mind_the_meeting/join?fbclid=x#${CODE}?y=1`,
+    'https://home.example',
+  ],
 ])('%s is a link', (pasted, origin) => {
   expect(readLink(pasted)).toEqual({ origin, code: CODE });
 });
@@ -18,11 +24,11 @@ test.each([
 test.each([
   '',
   'http://homeassistant.local:8123',
-  `homeassistant.local:8123/api/onair/join#${CODE}`,
-  `ftp://homeassistant.local/api/onair/join#${CODE}`,
-  'http://homeassistant.local:8123/api/onair/join',
-  `http://homeassistant.local:8123/api/onair/join#${CODE.slice(1)}`,
-  `http://homeassistant.local:8123/api/onair/join#${CODE}A`,
+  `homeassistant.local:8123/api/mind_the_meeting/join#${CODE}`,
+  `ftp://homeassistant.local/api/mind_the_meeting/join#${CODE}`,
+  'http://homeassistant.local:8123/api/mind_the_meeting/join',
+  `http://homeassistant.local:8123/api/mind_the_meeting/join#${CODE.slice(1)}`,
+  `http://homeassistant.local:8123/api/mind_the_meeting/join#${CODE}A`,
   `http://homeassistant.local:8123/lovelace#${CODE}`,
   CODE,
 ])('%p is not', (pasted) => {
@@ -40,11 +46,17 @@ test('the page behind the invitation looks for this extension', () => {
   const { key } = JSON.parse(file('src/manifest.json')) as { key: string };
   const hash = createHash('sha256').update(Buffer.from(key, 'base64')).digest('hex').slice(0, 32);
   const id = hash.replace(/./g, (digit) => String.fromCharCode(97 + parseInt(digit, 16)));
-  expect(file('custom_components/onair/join.html')).toContain(`const EXTENSION = '${id}';`);
+  expect(file('custom_components/mind_the_meeting/join.html')).toContain(
+    `const EXTENSION = '${id}';`,
+  );
 });
 
 test('the extension and the integration have the same version', () => {
-  const versions = ['package.json', 'src/manifest.json', 'custom_components/onair/manifest.json'];
+  const versions = [
+    'package.json',
+    'src/manifest.json',
+    'custom_components/mind_the_meeting/manifest.json',
+  ];
   const found = versions.map((path) => (JSON.parse(file(path)) as { version: string }).version);
   expect(new Set(found).size).toBe(1);
 });

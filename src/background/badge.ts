@@ -1,5 +1,5 @@
 /** What the toolbar button shows. */
-import type { OnAirState, Status } from '../shared/contract';
+import type { MeetingState, Status } from '../shared/contract';
 import { t } from '../shared/words';
 
 export interface Badge {
@@ -37,7 +37,7 @@ export function toBadge(status: Status, failingSince: number | null, now: number
   };
 }
 
-function describe({ phase, mic, camera }: OnAirState): string {
+function describe({ phase, mic, camera }: MeetingState): string {
   if (phase === 'none' || phase === 'unknown') return t(`button_${phase}`);
   return t(`button_${phase}`, t(`button_camera_${camera}`), t(`button_mic_${mic}`));
 }

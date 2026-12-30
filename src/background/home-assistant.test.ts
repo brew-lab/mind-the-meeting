@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Delivery, HaPayload, OnAirState } from '../shared/contract';
+import type { Delivery, HaPayload, MeetingState } from '../shared/contract';
 import { toSettings } from '../shared/settings';
 import { isKey, newKey, post, toPayload, toTarget, type Fetch } from './home-assistant';
 
@@ -47,7 +47,7 @@ describe('what is sent', () => {
   const at = Date.UTC(2026, 0, 2, 3, 4, 5);
 
   test('a call', () => {
-    const state: OnAirState = { phase: 'in_call', mic: 'on', camera: 'off', health: 'ok' };
+    const state: MeetingState = { phase: 'in_call', mic: 'on', camera: 'off', health: 'ok' };
     expect(toPayload(state, 'change', at)).toEqual({
       version: 1,
       reason: 'change',
@@ -62,7 +62,7 @@ describe('what is sent', () => {
   });
 
   test('unknown is null and never false', () => {
-    const state: OnAirState = {
+    const state: MeetingState = {
       phase: 'unknown',
       mic: 'unknown',
       camera: 'unknown',
@@ -90,22 +90,22 @@ describe('how it went', () => {
     let asked: { url: string; init: RequestInit } | undefined;
     const delivery = await attempt(async (url, init) => {
       asked = { url, init };
-      return Response.json({ app: 'onair', result: 'accepted' });
+      return Response.json({ app: 'mind_the_meeting', result: 'accepted' });
     });
     expect(delivery).toEqual({ status: 'delivered', at: 5 });
-    expect(asked?.url).toBe('http://ha.local:8123/api/onair/report');
+    expect(asked?.url).toBe('http://ha.local:8123/api/mind_the_meeting/report');
     expect(asked?.init).toMatchObject({ method: 'POST', credentials: 'omit', redirect: 'error' });
     expect(JSON.parse(String(asked?.init.body))).toEqual({ key: KEY });
   });
 
-  test('only OnAir itself can say that it arrived, whatever the status', async () => {
+  test('only Mind the Meeting itself can say that it arrived, whatever the status', async () => {
     for (const text of ['', 'OK', 'null', '[]', '{"result":"accepted"}', '<!doctype html>'])
       expect(await attempt(async () => new Response(text))).toEqual(failed('no-answer'));
   });
 
-  test('what OnAir answers is passed on', async () => {
+  test('what Mind the Meeting answers is passed on', async () => {
     const answer = (result: string, status: number) => () =>
-      attempt(async () => Response.json({ app: 'onair', result }, { status }));
+      attempt(async () => Response.json({ app: 'mind_the_meeting', result }, { status }));
     expect(await answer('removed', 410)()).toEqual(failed('removed'));
     expect(await answer('starting', 503)()).toEqual(failed('starting'));
     expect(await answer('not-understood', 400)()).toEqual(failed('version'));

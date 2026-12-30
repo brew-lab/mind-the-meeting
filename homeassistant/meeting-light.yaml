@@ -1,5 +1,5 @@
 blueprint:
-  name: OnAir light
+  name: Mind the Meeting light
   description: >-
     Turns a light on, in red if it can, while a camera is on in a Google Meet call, and off
     afterwards. When a browser stops answering, or the extension cannot tell, the light stays as it
@@ -17,7 +17,7 @@ blueprint:
         entity:
           multiple: true
           filter:
-            - integration: onair
+            - integration: mind_the_meeting
               domain: binary_sensor
     light:
       name: Light
