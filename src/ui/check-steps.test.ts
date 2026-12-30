@@ -35,9 +35,9 @@ describe('carrying on after the window was closed', () => {
 
 test('a repeated step counts once, with its newest result', () => {
   const all = STEPS.map(({ step }) => result(step, step !== 'muted'));
-  expect(summary(all)).toBe('7 of 8 matched');
-  expect(summary([...all, result('muted')])).toBe('8 of 8 matched');
-  expect(summary([result('pre-join')])).toBe('1 of 8 matched');
+  expect(summary(all)).toBe('7 of 8 noticed');
+  expect(summary([...all, result('muted')])).toBe('8 of 8 noticed');
+  expect(summary([result('pre-join')])).toBe('1 of 8 noticed');
 });
 
 test('a mismatch names only what differed', () => {
@@ -49,7 +49,7 @@ test('a mismatch names only what differed', () => {
       matched: false,
       signs: [],
     }),
-  ).toBe('Expected microphone off. Mind the Meeting saw microphone on.');
+  ).toBe('It should have seen microphone off. It saw microphone on.');
   expect(
     describeMismatch({
       step: 'joined',
@@ -59,6 +59,6 @@ test('a mismatch names only what differed', () => {
       signs: [],
     }),
   ).toBe(
-    'Expected a call and camera on. Mind the Meeting saw a page it could not read and camera not readable.',
+    "It should have seen a call and camera on. It saw a page it couldn't read and camera unknown.",
   );
 });

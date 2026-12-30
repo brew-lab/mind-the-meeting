@@ -44,7 +44,6 @@ export function describeState(state: MeetingState): StateView {
 
 function detail({ phase, health }: MeetingState): string {
   if (health === 'degraded') return t('detail_unreadable');
-  if (phase === 'lobby') return t('detail_lobby');
   if (phase === 'unknown') return t('detail_unknown');
   return '';
 }
@@ -61,7 +60,7 @@ function deviceText(name: 'camera' | 'mic', { phase, [name]: device }: MeetingSt
   return phase === 'lobby' ? t(`device_${name}_will_be_${device}`) : t(`device_${name}_${device}`);
 }
 
-/** Each says in one sentence what is wrong and what to do. */
+/** Each says what is wrong and what to do. */
 const PROBLEMS: Record<Problem, Plain> = {
   'no-answer': 'problem_no_answer',
   starting: 'problem_starting',
@@ -69,10 +68,10 @@ const PROBLEMS: Record<Problem, Plain> = {
   version: 'problem_version',
 };
 
-/** One plain sentence on how the last attempt went and, when it failed, what to do. */
+/** What to do when the last attempt failed. Nothing to say when it arrived. */
 export function describeDelivery({ status, problem }: Delivery): string {
   if (status === 'never') return t('delivery_never');
-  if (status === 'delivered') return t('delivery_up_to_date');
+  if (status === 'delivered') return '';
   if (problem === 'not-set-up' || !problem) return t('delivery_not_set_up');
   return t(PROBLEMS[problem]);
 }
@@ -97,7 +96,7 @@ function suspicion(problem: string | undefined, address: string): string {
   return problem === 'no-answer' && address.startsWith('https:') ? t('problem_certificate') : '';
 }
 
-/** When Home Assistant was `updated`, or was last `tried`, as a sentence. Both times are epoch milliseconds. */
+/** When something was last sent (`updated`), or last `tried`, as a sentence. Both times are epoch milliseconds. */
 export function sayWhen(what: 'updated' | 'tried', at: number, now: number): string {
   const seconds = Math.max(0, Math.floor((now - at) / 1000));
   if (seconds < 10) return t(`last_${what}_now`);

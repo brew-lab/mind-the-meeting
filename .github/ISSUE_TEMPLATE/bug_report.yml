@@ -1,5 +1,5 @@
-name: Something else is broken
-description: Setting up, connecting, sensors, the light, or anything else
+name: Something doesn't work
+description: Setting up, connecting, the sensors, the light, or anything else
 labels: [bug]
 body:
   - type: markdown
@@ -52,5 +52,5 @@ body:
     id: log
     attributes:
       label: Home Assistant's log
-      description: Only the lines about Mind the Meeting. Take out names and addresses, and never post an invitation link that still works.
+      description: Only the lines about Mind the Meeting, without names, addresses and invitation links.
       render: text

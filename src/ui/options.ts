@@ -18,7 +18,7 @@ function render({ haUrl, outsideUrl, name, enabled, trying }: Settings): void {
   for (const id of ['about', 'start', 'have-link']) element(id).hidden = connected;
   element('connected').hidden = !connected;
   element('check').hidden = !connected && !trying;
-  write(element('origin'), t('start_sends_to', apart(haUrl), apart(name)));
+  write(element('origin'), t('popup_sends_to', apart(haUrl), apart(name)));
   const second = outsideUrl !== haUrl && outsideUrl;
   element('second').hidden = !second;
   if (second) write(element('second'), t('start_sends_outside', apart(second)));

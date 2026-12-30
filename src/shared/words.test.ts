@@ -19,7 +19,7 @@ const placed = ({ placeholders = {} }: Message) =>
 
 test('a text gets its values, and a mistake is a type error', () => {
   expect(t('popup_sends_to', 'http://ha.local', 'Anna')).toBe('Sends to http://ha.local as Anna.');
-  expect(count('check_matched', 1, 1, 8)).toBe('1 of 8 matched');
+  expect(count('check_matched', 1, 1, 8)).toBe('1 of 8 noticed');
   // @ts-expect-error There is no such text.
   t('no_such_text');
   // @ts-expect-error It needs a name too.

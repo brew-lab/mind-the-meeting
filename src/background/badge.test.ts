@@ -26,15 +26,13 @@ test('a page that cannot be read is worth a badge at once', () => {
   const lost = { phase: 'unknown', mic: 'unknown', camera: 'unknown', health: 'degraded' } as const;
   const badge = toBadge(status(lost), null, 0);
   expect(badge.text).toBe('!');
-  expect(badge.title).toStartWith("Mind the Meeting: can't tell if you are in a call\n");
+  expect(badge.title).toStartWith("Mind the Meeting: can't tell if you're in a call\n");
 });
 
 test('being kept out of Meet is worth a badge, and is not the same as not being in a call', () => {
   const badge = toBadge(status(NONE, { meetAllowed: false }), null, 0);
   expect(badge.text).toBe('!');
-  expect(badge.title).toStartWith(
-    "Mind the Meeting: can't tell if you are in a call\nYour browser",
-  );
+  expect(badge.title).toStartWith("Mind the Meeting: can't tell if you're in a call\nYour browser");
 });
 
 test('the title says the state in words', () => {

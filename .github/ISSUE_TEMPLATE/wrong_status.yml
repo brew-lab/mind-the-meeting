@@ -1,13 +1,17 @@
 name: The status is wrong
-description: Mind the Meeting says something else than Meet, or shows a "!" on its button
+description: Mind the Meeting says something different from Meet, or shows a "!" on its button
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Google changes Meet now and then, and Mind the Meeting reads its buttons. The guided check shows what it could not read, and its report is what we repair it from. You do not need Home Assistant for it.
+        To repair it, we need the report of the guided check. You don't need Home Assistant for the check.
 
-        Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Then choose **Guided check**, follow the steps, and choose **Save report** at the end. The report has no meeting codes, names or words from the page. It is a text file, so you can look before you send it.
+        1. Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting.
+        2. Choose **Guided check** and follow the steps. If you don't see it, choose **Try it here first** before that.
+        3. At the end, choose **Save report**.
+
+        The report has no meeting codes, names or words from the page. It does say when the call was and how many people Meet showed. It is a text file, so you can read it before you send it.
 
         Issues are public. Leave out names, addresses and invitation links.
 
@@ -15,7 +19,7 @@ body:
     id: what
     attributes:
       label: What did Mind the Meeting say, and what was true?
-      placeholder: The lamp stayed on after I muted myself.
+      placeholder: It said that my microphone was on after I had muted it.
     validations:
       required: true
 

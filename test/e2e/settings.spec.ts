@@ -6,16 +6,14 @@ import { expect, test } from '../support/test';
 
 test('the settings say where it sends, and test that', async ({ extension, home }) => {
   const options = await extension.openPage(FILES.options);
-  await expect(options.getByText(`Mind the Meeting sends to ${home.url} as Anna.`)).toBeVisible();
+  await expect(options.getByText(`Sends to ${home.url} as Anna.`)).toBeVisible();
   await options.getByRole('button', { name: 'Send a test' }).click();
   await expect(options.getByText('It works.')).toBeVisible();
   expect(home.last?.reason).toBe('test');
 
   home.mood = { kind: 'absent' };
   await options.getByRole('button', { name: 'Send a test' }).click();
-  await expect(
-    options.getByText("Home Assistant doesn't answer for Mind the Meeting"),
-  ).toBeVisible();
+  await expect(options.getByText("Home Assistant isn't answering.")).toBeVisible();
 });
 
 test('the settings name the second address as well, if there is one', async ({

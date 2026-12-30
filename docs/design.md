@@ -22,7 +22,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 | `src/_locales/`                      | The extension's texts, one file for each language                    |
 | `src/content/`                       | Reads Meet's page (isolated world, DOM only)                         |
 | `src/background/`                    | Merges tabs, sends to Home Assistant, heartbeat, badge               |
-| `src/diagnostics/`                   | Off by default: page hook, recorder, summary                         |
+| `src/diagnostics/`                   | Off by default: page hook, recorder                                  |
 | `src/ui/`                            | Popup, starting and settings page, connect window, guided check      |
 | `static/`                            | Pictures, font and symbols, with the licences of the last two        |
 | `custom_components/mind_the_meeting` | The Home Assistant integration                                       |
@@ -232,13 +232,13 @@ what each toggle had to go by. That is made of a fixed list of words, booleans a
 renamed Meet says which sign was not found, but not its new name: that can be looked up in Meet's public code.
 
 While it runs, a page hook also records how Meet's tracks and connections behave, so we learn whether better signals exist.
-The window sums that up under "What else changed in Meet". The report can be saved as a file, contains no meeting codes, names
-or page words, and never leaves the browser by itself. The page could forge what the hook says, so only events made of a fixed
-list of words and small numbers are kept.
+Only the report has this, because the person in the call can do nothing with it. The report can be saved as a file, contains no
+meeting codes, names or page words, and never leaves the browser by itself. The page could forge what the hook says, so only
+events made of a fixed list of words and small numbers are kept.
 
 The hook goes into pages that load while a check runs, and is out of them after a reload. When no page has loaded
-with it, the window says so before the first step, and the summary says "not recorded" instead of "no sign". A check ends by
-itself after an hour, by an alarm, and when the browser restarts.
+with it, the window says so before the first step, and the report has no such events. A check
+ends by itself after an hour, by an alarm, and when the browser restarts.
 
 ## The look
 

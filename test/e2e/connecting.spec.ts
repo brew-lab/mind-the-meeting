@@ -42,7 +42,7 @@ test('the starting page opens by itself, and knows a way for everybody', async (
     /redirect\/hacs_repository[^]*send me that/,
   );
   await start.getByRole('button', { name: 'Copy the message' }).click();
-  await expect(start.getByText(/^Cop(ied|y the marked)/)).toBeVisible();
+  await expect(start.getByText(/^Copied|didn't allow copying/)).toBeVisible();
 
   const popup = await extension.openPage(FILES.popup);
   await expect(popup.getByRole('heading', { name: 'Not connected yet' })).toBeVisible();
@@ -63,7 +63,7 @@ test('the starting page finds Home Assistant, and shows only what is left to do'
   const start = await extension.openPage(FILES.options);
   await start.getByRole('button', { name: 'I do' }).click();
   const address = start.getByLabel('Address of your Home Assistant');
-  const goOn = start.getByRole('button', { name: 'Go on' });
+  const goOn = start.getByRole('button', { name: 'Continue' });
   const install = start.getByRole('link', { name: 'Install in Home Assistant' });
   const add = start.getByRole('link', { name: 'Add to Home Assistant' });
   const open = start.getByRole('link', { name: 'Open Home Assistant' });
@@ -129,13 +129,13 @@ test('a click, a name and a click, and a call that is going on shows', async ({
 }) => {
   await extension.openMeet({ look: { screen: 'in-call' } });
   const { page, asking } = await follow(extension, home.invitation);
-  await expect(page.getByText('Go on in the Mind the Meeting window')).toBeVisible();
+  await expect(page.getByText('Continue in the Mind the Meeting window')).toBeVisible();
   // Everything that has to be known before saying yes.
   await expect(asking.getByText(home.homeUrl, { exact: true })).toBeVisible();
-  await expect(asking.getByText('Only continue if you or someone you live with')).toBeVisible();
-  await expect(asking.getByText('Everyone who can sign in to this Home Assistant')).toBeVisible();
-  await expect(asking.getByText('they can see when it does')).toBeVisible();
-  await expect(asking.getByText('Mind the Meeting already tells')).toBeHidden();
+  await expect(asking.getByText('Only connect if this is your Home Assistant')).toBeVisible();
+  await expect(asking.getByText('Everyone who can sign in there can see it')).toBeVisible();
+  await expect(asking.getByText("guess that you're in a call")).toBeVisible();
+  await expect(asking.getByText("You're already connected to")).toBeHidden();
 
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(asking.getByText('Type a name')).toBeVisible();
@@ -187,9 +187,7 @@ test('what does not work is said, and nothing counts as connected', async ({ ext
 
   home.mood = { kind: 'absent' };
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
-  await expect(
-    asking.getByText("Home Assistant doesn't answer for Mind the Meeting"),
-  ).toBeVisible();
+  await expect(asking.getByText("Home Assistant isn't answering.")).toBeVisible();
   expect((await extension.status()).configured).toBe(false);
   expect(home.payloads).toEqual([]);
 
@@ -222,10 +220,10 @@ test('a link that the page cannot hand over can be pasted', async ({ extension, 
   await start.getByText('I have a link').click();
   const field = start.getByLabel('Link from Home Assistant');
   await field.fill(home.homeUrl);
-  await start.getByRole('button', { name: 'Go on' }).click();
+  await start.getByRole('button', { name: 'Continue' }).click();
   await expect(start.getByText("That isn't the whole link.")).toBeVisible();
   await field.fill(` ${home.invitation} `);
-  await start.getByRole('button', { name: 'Go on' }).click();
+  await start.getByRole('button', { name: 'Continue' }).click();
   await connectAs(start, 'Anna');
   await expect(start.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
 });
@@ -233,9 +231,7 @@ test('a link that the page cannot hand over can be pasted', async ({ extension, 
 test('another home takes the place of this one, after saying so', async ({ extension, home }) => {
   await extension.configure({ haUrl: home.url, name: 'Anna', key: KEY });
   const { asking } = await follow(extension, home.invitation);
-  await expect(
-    asking.getByText(`Mind the Meeting already tells ${home.url}, as Anna.`),
-  ).toBeVisible();
+  await expect(asking.getByText(`You're already connected to ${home.url} as Anna.`)).toBeVisible();
   await expect(asking.getByLabel('Name for this computer')).toHaveValue('Anna');
 });
 
@@ -320,7 +316,7 @@ test.describe('the page for people who are not there yet', () => {
     // Plain http, where the modern way to copy does not exist.
     expect(await page.evaluate(() => isSecureContext)).toBe(false);
     await page.getByRole('button', { name: 'Copy an invitation' }).click();
-    await expect(page.getByText('Copied. Paste it into a message.')).toBeVisible();
+    await expect(page.getByText('Copied.')).toBeVisible();
     const invitation = await page.getByLabel('Invitation').inputValue();
     expect(invitation).toContain(`\n${home.invitation}\n`);
     expect(invitation).toContain("while you're at home");
@@ -331,7 +327,7 @@ test.describe('the page for people who are not there yet', () => {
     const phone = await open(home, info.outputPath('phone'), {
       userAgent: 'Mozilla/5.0 (Linux; Android 16) Chrome/161.0.0.0 Mobile Safari/537.36',
     });
-    await expect(phone.page.getByText('Open this on the computer you use')).toBeVisible();
+    await expect(phone.page.getByText('Open this link on the computer you use')).toBeVisible();
     await expect(phone.page.getByRole('textbox', { name: 'Link' })).toHaveValue(home.invitation);
     await expect(
       phone.page.getByRole('link', { name: 'Add the Mind the Meeting extension' }),

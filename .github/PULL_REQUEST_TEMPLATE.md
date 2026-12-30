@@ -1,13 +1,13 @@
 ## What changes
 
-<!-- For somebody who uses Mind the Meeting, if they notice it. -->
+<!-- In the words of somebody who uses Mind the Meeting, if they will notice it. -->
 
 ## Why
 
 <!-- Fixes #123, or the reason. -->
 
-## How it was tried
+## How you tried it
 
-<!-- `bun run check` runs every test. Was it also tried on a real call, or in a real Home Assistant? -->
+<!-- Does `bun run check` pass? Did you also try it in a real call, or in a real Home Assistant? -->
 
-- [ ] `CHANGELOG.md` says what is new, if people notice it
+- [ ] If people will notice it, `CHANGELOG.md` says what is new

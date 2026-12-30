@@ -61,10 +61,10 @@ describe('how sending went', () => {
   const failed = (problem: Delivery['problem']): Delivery => ({ status: 'failed', at: 1, problem });
   const problems = ['not-set-up', 'no-answer', 'starting', 'removed', 'version'] as const;
 
-  test('every problem gets its own single sentence', () => {
+  test('every problem gets its own words', () => {
     const sentences = problems.map((problem) => describeDelivery(failed(problem)));
     expect(new Set(sentences).size).toBe(problems.length);
-    for (const sentence of sentences) expect(sentence).toMatch(/^[^.]+\.$/);
+    for (const sentence of sentences) expect(sentence).toMatch(/\.$/);
   });
 
   test('a certificate is only suspected where there is one, and nothing got through', () => {
@@ -76,8 +76,8 @@ describe('how sending went', () => {
     expect(describeRefusal('no-invitation', https)).toContain('Connect a computer');
   });
 
-  test('an answer is never called delivered', () => {
-    expect(describeDelivery({ status: 'delivered', at: 1 })).toBe('Home Assistant is up to date.');
+  test('nothing is wrong when it arrived', () => {
+    expect(describeDelivery({ status: 'delivered', at: 1 })).toBe('');
   });
 });
 
@@ -96,5 +96,5 @@ test('when it was, in a sentence of its own', () => {
   expect(tried(59 * 60)).toBe('Last tried 59 minutes ago.');
   expect(tried(2 * 3600)).toMatch(/^Last tried at 12[:.]00.*\.$/);
   expect(tried(20 * 3600)).toMatch(/^Last tried on 28 December at .*\.$/);
-  expect(sayWhen('updated', now - 42_000, now)).toBe('Home Assistant updated 42 seconds ago.');
+  expect(sayWhen('updated', now - 42_000, now)).toBe('Last sent 42 seconds ago.');
 });

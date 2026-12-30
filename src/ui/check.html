@@ -43,7 +43,6 @@
           </svg>
           <span data-i18n="check_not_loaded"></span>
         </p>
-        <p id="only-new" class="quiet" data-i18n="check_open_meet_why"></p>
         <p class="quiet" data-i18n="check_open_meet_window"></p>
       </section>
 
@@ -79,22 +78,24 @@
             data-i18n="check_restart"
           ></button>
         </div>
+        <a
+          id="send"
+          class="button"
+          href="https://github.com/brew-lab/mind-the-meeting/issues/new?template=wrong_status.yml"
+          target="_blank"
+          rel="noreferrer"
+          hidden
+        >
+          <svg class="icon directional" aria-hidden="true">
+            <use href="#symbol-open_in_new" />
+          </svg>
+          <span data-i18n="check_send"></span>
+        </a>
         <p class="quiet" data-i18n="check_report_about"></p>
       </section>
 
       <ol id="results" class="results" hidden></ol>
       <button id="stop" class="button" type="button" data-i18n="check_stop" hidden></button>
-
-      <details id="more" hidden>
-        <summary>
-          <span data-i18n="signs"></span>
-          <svg class="icon" aria-hidden="true">
-            <use href="#symbol-keyboard_arrow_down" />
-          </svg>
-        </summary>
-        <p class="quiet" data-i18n="signs_about"></p>
-        <ul id="signs"></ul>
-      </details>
     </main>
 
     <template id="result">

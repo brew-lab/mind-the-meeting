@@ -80,11 +80,20 @@ const ways: Partial<Plumbing>[] = [
   { muteBy: 'replace-track', cameraOffBy: 'replace-track' },
   { muteBy: 'gain', cameraOffBy: 'stop' },
 ];
-const MUTE_SIGNS: Record<Plumbing['muteBy'], RegExp> = {
+/** What muting leaves in the report, and with which detail. */
+const MUTE_SIGNS: Record<Plumbing['muteBy'], Record<string, unknown>> = {
   // This page sends the microphone through a sound graph, so the microphone's own track is not the one it sends.
-  enabled: /^Muted: a track that is not sent was switched off/,
-  'replace-track': /^Muted: a sender was given nothing to send/,
-  gain: /^Muted: a volume went to zero/,
+  enabled: {
+    source: 'track',
+    name: 'enabled',
+    detail: expect.objectContaining({ enabled: false, sent: false }),
+  },
+  'replace-track': {
+    source: 'connection',
+    name: 'track-replaced',
+    detail: expect.objectContaining({ track: null }),
+  },
+  gain: { source: 'page', name: 'gain', detail: expect.objectContaining({ silent: true }) },
 };
 for (const plumbing of ways)
   test(`from start to saved report, with a Meet that mutes by ${plumbing.muteBy}`, async ({
@@ -94,11 +103,10 @@ for (const plumbing of ways)
     const check = await startCheck(extension);
     const meet = await extension.openMeet({ plumbing: { media: true, ...plumbing } });
     await goThroughSteps(extension, check, meet);
-    await expect(check.getByText('8 of 8 matched')).toBeVisible();
+    await expect(check.getByText('8 of 8 noticed')).toBeVisible();
 
-    // The window sums up what Meet did underneath, for whoever wants to know.
-    await check.getByText('What else changed in Meet').click();
-    await expect(check.getByText(MUTE_SIGNS[plumbing.muteBy!])).toBeVisible();
+    // There is nothing to send when all went well.
+    await expect(check.getByRole('link', { name: 'Send us the report' })).toBeHidden();
 
     const report = await saveReport(check);
     expect(report.version).toBe(1);
@@ -110,6 +118,10 @@ for (const plumbing of ways)
     expect([...sourcesIn(report)]).toEqual(
       expect.arrayContaining(['reading', 'step', 'track', 'connection']),
     );
+    const until = (step: string) =>
+      report.events.findIndex(({ source, name }) => source === 'step' && name === step);
+    const muting = report.events.slice(until('joined'), until('muted'));
+    expect(muting).toContainEqual(expect.objectContaining(MUTE_SIGNS[plumbing.muteBy!]));
     const times = report.events.map(({ t }) => t);
     expect(times.every((t) => Number.isFinite(t) && t >= 0)).toBe(true);
 
@@ -150,7 +162,7 @@ test('says so when a step does not match what it saw', async ({ extension }) => 
   await expect(check.getByText('Step 2 of 8')).toBeVisible();
   // The user says that they joined, but did not.
   await done.click();
-  await expect(check.getByText("That didn't match", { exact: false })).toBeVisible();
+  await expect(check.getByText('Mind the Meeting missed that.', { exact: false })).toBeVisible();
   await meet.click('join');
   await expect.poll(async () => (await extension.status()).state.phase).toBe('in_call');
   await check.getByRole('button', { name: 'Check again' }).click();
@@ -162,9 +174,12 @@ test('a toggle that is off when the check asks for it on does not match', async 
   await extension.openMeet({ look: { camera: { on: false, trouble: 'none' } } });
   await goToSteps(extension, check);
   await check.getByRole('button', { name: "I've done that" }).click();
-  await expect(
-    check.getByText('Expected camera on. Mind the Meeting saw camera off.'),
-  ).toBeVisible();
+  await expect(check.getByText('It should have seen camera on. It saw camera off.')).toBeVisible();
+  await check.getByRole('button', { name: 'End the check here' }).click();
+  await expect(check.getByRole('link', { name: 'Send us the report' })).toHaveAttribute(
+    'href',
+    /issues\/new\?template=wrong_status\.yml$/,
+  );
 });
 
 test('says so when nothing is recorded, and goes on when the user insists', async ({
@@ -182,8 +197,6 @@ test('says so when nothing is recorded, and goes on when the user insists', asyn
   await expect(check.getByText('Step 1 of 8')).toBeVisible();
   await done.click();
   await check.getByRole('button', { name: 'End the check here' }).click();
-  await check.getByText('What else changed in Meet').click();
-  await expect(check.getByText('Before you join: not recorded')).toBeVisible();
 
   await check.getByRole('button', { name: 'Start again' }).click();
   await check.getByRole('button', { name: 'Start the check' }).click();
@@ -287,7 +300,7 @@ test('a step that is confirmed at once waits until the page is sure', async ({ e
   await expect(check.getByText('Step 8 of 8')).toBeVisible();
   await meet.click('leave');
   await done.click();
-  await expect(check.getByText('2 of 8 matched')).toBeVisible();
+  await expect(check.getByText('2 of 8 noticed')).toBeVisible();
   const { steps } = await extension.ask({ type: 'diag-status' });
   expect(steps.find(({ step }) => step === 'left')?.matched).toBe(true);
 });

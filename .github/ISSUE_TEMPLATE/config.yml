@@ -5,4 +5,4 @@ contact_links:
     about: Please report it in private, not in an issue.
   - name: Set-up, sensors and troubleshooting
     url: https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#troubleshooting
-    about: What to do when the invitation, the connection or a sensor does not work.
+    about: What you can try when the invitation, the connection or a sensor doesn't work.

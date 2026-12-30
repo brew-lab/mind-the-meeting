@@ -16,10 +16,10 @@ These two come from the package and cannot be typed in the dashboard. They are `
 Mind the Meeting for Google Meet™
 ```
 
-**Short description** (112 characters, limit 132)
+**Short description** (130 characters, limit 132)
 
 ```text
-Tells your own Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on.
+Tells your Home Assistant when you're in a Google Meet call, and whether your camera and microphone are on, so a lamp can show it.
 ```
 
 ## Store listing
@@ -27,43 +27,44 @@ Tells your own Home Assistant when you are in a Google Meet call, and whether yo
 **Description.** Plain text, because the store shows no formatting.
 
 ```text
-Mind the Meeting tells your own Home Assistant when you are in a Google Meet™ call, and whether your camera and microphone are on. A lamp by the door can then tell everybody else.
+Mind the Meeting tells your own Home Assistant when you're in a Google Meet™ call, and whether your camera and microphone are on. A lamp by the door can then tell everybody else.
 
-A closed door does not say why. It may mean that you are busy, that you are asleep, or that the wind did it. Mind the Meeting gives your home the facts, and your home can do something with them.
+A closed door can mean that you're in a call, that you're asleep, or that the wind did it.
 
 
 TRY IT FIRST
 
-You need only this extension to see whether it reads your calls. Choose "Try it here first" on the page that opens, and start a call. Then open the extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. It shows whether you are in a call, and whether your camera and microphone are on. Nothing is sent. It ends when you choose "Stop", connect it or close the browser.
+Choose "Try it here first" on the page that opens, and start a call. Then open the extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. You see whether it noticed your call, your camera and your microphone. Nothing is sent, and it stops when you choose "Stop" or close the browser.
 
 
-TO TELL YOUR HOME
+CONNECT IT TO YOUR HOME
 
-You need Home Assistant 2026.3 or newer, and the free Mind the Meeting integration in it. One person adds that, once.
+You need Home Assistant 2026.3 or newer, free software that controls the lights and devices in a home.
 
-1. Add the extension. Its starting page opens.
-2. Follow that page to add the integration, or to ask whoever looks after Home Assistant in your home.
-3. At the end, Home Assistant opens a page in a new tab. Choose "Connect this computer" there. In the window that opens, type a name for the computer, which can be anything, and choose "Connect".
+1. Add the extension. Its starting page opens, and shows you how to add Mind the Meeting to Home Assistant too. If somebody else looks after yours, that page has a message you can send them.
+2. Home Assistant then opens a page in a new tab, or they send you a link to it. Choose "Connect this computer" there, type any name you like and choose "Connect".
 
-Each person connects their own computer, and gets sensors of their own. They need no account for that.
+Everybody connects their own computer, and needs no account in Home Assistant for it.
 
 
 WHAT IT READS AND SENDS
 
-It reads nothing until you connect it or try it. Then it reads Meet's page, to see whether you are in a call or about to join one, and whether your camera and microphone are on.
+Nothing is read until you connect it or try it, and nothing is sent until you connect it.
 
-Once you have connected it, it sends that, and the name you typed, to the Home Assistant that you connected it to. It sends nothing to us. Everyone who can sign in there can see it, and it can keep a history. What it sends is encrypted, also when the address starts with http. Others on the same network can then still see when it sends, which is during calls and at every change. You are told so before you connect.
+Then it looks at Google Meet's page, and tells your own Home Assistant whether you're in a call or about to join one, whether your camera and microphone are on, and the name you typed. It tells us nothing. Everyone who can sign in to that Home Assistant can see it, and it can keep a history.
 
-It never sends or keeps meeting codes, other people's names, chat, sound or pictures. It has no analytics and no advertising. It stops reading when you disconnect.
+What it sends is encrypted, even when the address of your Home Assistant starts with http. Others on your network can still see when something is sent, and guess that you're in a call.
 
-Privacy policy: https://github.com/brew-lab/mind-the-meeting/blob/main/PRIVACY.md
+Meeting codes, other people's names, chat, sound and pictures are never sent or kept. There are no analytics and no advertising. It stops reading when you disconnect.
+
+Privacy policy, with every detail: https://github.com/brew-lab/mind-the-meeting/blob/main/PRIVACY.md
 
 
-WHAT IT CANNOT DO
+WHAT IT CAN'T DO
 
-- It only knows about calls in a tab of this browser. It does not see those on your phone or in other apps.
-- It does not notice the mute switch on your headset.
-- Meet's page can change at any time. When Mind the Meeting notices that it can no longer read it, it says "unknown", and not "off". A guided check shows, step by step, whether yours is read correctly.
+- It can't see calls on your phone, in another browser or in other apps.
+- It can't tell that you used the mute switch on your headset.
+- It can't always read Meet, because Google can change the page at any time. When Mind the Meeting notices, it says that it can't tell, instead of "off". The guided check shows whether it reads your calls correctly.
 - It never mutes, clicks or types anything for you.
 
 
@@ -108,25 +109,25 @@ Shows in the user's own Home Assistant whether they are in a Google Meet call, a
 **Reason for `storage`**
 
 ```text
-Keeps, on the user's computer, what the extension needs between calls: the addresses of the user's Home Assistant, the open half of its key, the name they typed, a key that the extension made so that their Home Assistant recognises this browser, whether sending is paused, the last state that was sent, and the result of the last guided check if they ran one.
+Keeps on the user's computer what the extension needs between calls: the addresses of the user's Home Assistant, the open half of its key, the name the user typed, the key that the extension made so that their Home Assistant recognises this browser, whether sending is paused, whether the user is only trying it, the last state that was sent and whether it arrived, whether the starting page was shown, and the report of the last guided check if they ran one. Until the browser closes, it also keeps what each open Meet tab last showed, such as "in a call, camera on", an invitation that the user opened, and which address answered last.
 ```
 
 **Reason for `alarms`**
 
 ```text
-Repeats the state every 30 seconds during a call, so that Home Assistant notices when the browser is gone and does not go on showing a call that is over. Also tries again when Home Assistant did not answer, and ends a guided check that was forgotten after an hour.
+Every 30 seconds while the user is in a call, about to join one, or the extension cannot tell, it reads Meet again and repeats the state. When the repeats stop, Home Assistant notices that the browser is gone, and does not go on showing a call that is over. Also tries again when Home Assistant did not answer, and ends a forgotten guided check after an hour.
 ```
 
 **Reason for `scripting`**
 
 ```text
-Starts reading Google Meet only after the user has connected the extension or chosen "Try it here first", and stops when they disconnect or choose "Stop". That is why the script is registered when it is needed and is not in the manifest. While the user runs the guided check, a second script notes on this computer when Meet opens, switches or stops cameras, microphones, screen sharing, sound and connections, but no sound or pictures, to find out why a call is read wrongly. All scripts are part of the package.
+Reads Google Meet only after the user has connected the extension or chosen "Try it here first", and stops when they disconnect or choose "Stop". That is why the script is not in the manifest: it is registered when it is needed, and added to Meet tabs that are already open. During the guided check, which the user starts, a second script in Meet's page notes when Meet opens, switches or stops cameras, microphones, screen sharing, sound and connections, but no sound or pictures. A third passes these notes to the extension. They help to find out why a call is read wrongly, and stay on this computer unless the user shares the report. All scripts are part of the package.
 ```
 
 **Reason for the host permission `https://meet.google.com/*`**
 
 ```text
-Reads from Google Meet's page, mainly its buttons, whether the user is in a call or about to join one, and whether their camera and microphone are on. This is the purpose of the extension. It also asks the browser whether a Meet tab is making sound, yes or no, to notice a call that it could not recognise. It reads no other website, and it never clicks, mutes or types anything in Meet.
+Reads Google Meet's page, mainly its buttons, to tell whether the user is in a call or about to join one, and whether their camera and microphone are on. This is the purpose of the extension. It also looks at the tab's address, to recognise a meeting, and asks the browser whether the tab is making sound, yes or no, to notice a call that it could not recognise. It does not keep the address. It reads no other website, and it never clicks, mutes or types anything in Meet.
 ```
 
 **Remote code**
@@ -180,40 +181,40 @@ No user name and no password. If the field takes less than the long text, use th
 **Long**
 
 ```text
-Mind the Meeting shows the user's Google Meet status in their own Home Assistant (home automation software that people run at home). You do not need a Home Assistant to test it.
+Mind the Meeting shows the user's Google Meet status in their own Home Assistant (home automation software that people run at home). You can test it without a Home Assistant.
 
 WITHOUT HOME ASSISTANT
 1. Install the extension. Its starting page opens by itself.
-2. Choose "Try it here first", on that page or in the popup. Until you do, it reads nothing from Google Meet.
-3. Open meet.google.com in the same browser and start a new meeting. Nobody else has to be in it.
-4. Open the extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Pin it there, so that its button stays in the toolbar. The popup says "In the lobby" before you join and "In a call" after that, and shows the camera and the microphone.
-5. Turn the camera and the microphone off and on in Meet. The popup follows, usually within a second.
+2. Choose "Try it here first". Until you do, it reads nothing from Google Meet.
+3. Open meet.google.com in the same browser and start a new meeting. You can be alone in it.
+4. Open the extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Pin it there, so that its button stays in the toolbar. The popup says "About to join" before you join and "In a call" after that, and shows the camera and the microphone.
+5. Turn the camera and the microphone off and on in Meet. If the popup has closed, open it again. It shows the change, usually within a second.
 6. Leave the call. After about two seconds the popup says "Not in a call".
 7. Choose "Stop" in the popup. It stops reading. Nothing was sent in this mode.
-Optional, while trying: "Guided check" in the popup goes through the same steps one by one.
+Optional, before you choose "Stop": "Guided check" in the popup goes through the same steps one by one.
 
 WITH HOME ASSISTANT (2026.3 or newer)
 Add the integration from https://github.com/brew-lab/mind-the-meeting. Home Assistant then opens a page in a new tab. Choose "Connect this computer", type a name and choose "Connect". The sensors follow the call.
 
 ABOUT externally_connectable
-Each person's Home Assistant has its own address, often in the home network, so the addresses cannot be listed. The pattern is limited to one path, the invitation page. Such a page can only ask whether the extension is installed and open the extension's own window. Nothing is connected or sent before the user sees the address in that window, types a name and chooses "Connect".
+Each person's Home Assistant has its own address, often in the home network, so the addresses cannot be listed. The pattern is limited to one path, the invitation page. Such a page can only ask whether the extension is installed, and open the extension's own window. Nothing is connected or sent before the user sees the address in that window, types a name and chooses "Connect".
 
 ABOUT http
-Many home servers have no certificate, so an http address is possible. The extension encrypts every message itself, with the browser's own Web Crypto (ECDH, HKDF, AES-GCM), so that only the server that the user chose can read it. On another network, a device with the same address gets the question who is there, but no status. Over http, others on the network can still see when messages are sent. The extension says so before connecting, and so does the privacy policy.
+Many home servers have no certificate, so an http address is possible. The extension encrypts every message itself, with the browser's own Web Crypto (ECDH, HKDF, AES-GCM), so that only the server that the user chose can read it. On another network, a device with the same address is asked who it is, and is told no status. Over http, others on the network can still see when messages are sent. The extension says so before connecting, and so does the privacy policy.
 ```
 
 **Short**
 
 ```text
-No Home Assistant needed: 1. Install. The starting page opens. 2. Choose "Try it here first". 3. Start a meeting on meet.google.com, alone. 4. Click the puzzle piece beside the address bar, then Mind the Meeting. Turn camera and microphone on and off in Meet: the popup follows. 5. Choose "Stop". Nothing is sent in this mode. externally_connectable: each Home Assistant has its own address, so only the path is fixed. Such a page can only open our window, which asks the user first.
+No Home Assistant needed: 1. Install. The starting page opens. 2. Choose "Try it here first". 3. Start a meeting on meet.google.com, alone. 4. Click the puzzle piece beside the address bar, then Mind the Meeting. Turn camera and microphone on and off in Meet: the popup shows it. 5. Choose "Stop". Nothing is sent in this mode. externally_connectable: each Home Assistant has its own address, so only the path is fixed. Such a page can only open our window, which asks the user first.
 ```
 
 ## GitHub's "About"
 
-**Description** (150 characters)
+**Description** (149 characters)
 
 ```text
-Browser extension and integration that tell your own Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on.
+Browser extension and integration that tell your own Home Assistant when you're in a Google Meet call, and whether your camera and microphone are on.
 ```
 
 **Website:** `https://brew-lab.github.io/mind-the-meeting/`

@@ -277,9 +277,9 @@
           <h1 data-text="title">Connect Mind the Meeting to this Home Assistant</h1>
         </div>
         <p data-text="what_it_does">
-          Mind the Meeting is a browser extension. It tells Home Assistant when you're in a Google
-          Meet call, and whether your camera and microphone are on, so that a light by your door can
-          warn people before they open it.
+          Home Assistant controls lights and devices in your home. The Mind the Meeting extension
+          tells it when you're in a Google Meet call, and whether your camera and microphone are on.
+          A light by your door can then warn people before they open it.
         </p>
       </header>
 
@@ -292,7 +292,7 @@
         <div>
           <p><strong data-text="incomplete">Part of the link is missing.</strong></p>
           <p data-text="incomplete_help">
-            Copy all of it, up to the last character, or ask for it again.
+            Copy the whole link, up to the last character, or ask for it again.
           </p>
         </div>
       </section>
@@ -300,9 +300,11 @@
       <section class="card" data-state="phone" hidden>
         <div>
           <p>
-            <strong data-text="phone">Open this on the computer you use for Google Meet.</strong>
+            <strong data-text="phone"
+              >Open this link on the computer you use for Google Meet.</strong
+            >
           </p>
-          <p data-text="phone_help">Send yourself this link, for example by email:</p>
+          <p data-text="phone_help">Send it to yourself, for example by email:</p>
         </div>
         <textarea
           id="phone-link"
@@ -328,7 +330,7 @@
               >
             </p>
             <p data-text="other_browser_help">
-              Open this link in Chrome, Edge or Brave, whichever you use for Google Meet:
+              It works in Chrome, Edge and Brave. Open this link in the one you use for Google Meet:
             </p>
           </div>
         </div>
@@ -348,7 +350,7 @@
 
       <section class="card" data-state="missing" hidden>
         <p data-text="missing">
-          First add the extension to this browser. Then come back to this page.
+          First add the extension to this browser, then come back to this page.
         </p>
         <a id="store" class="button filled" target="_blank" rel="noreferrer">
           <svg class="icon directional" aria-hidden="true"><use href="#open_in_new" /></svg>
@@ -370,18 +372,18 @@
         <p id="only-here" class="note" hidden>
           <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
           <span data-text="only_here">
-            This address only works on this computer. To invite others, open Home Assistant at the
-            address they would use, such as http://homeassistant.local:8123, and get the invitation
-            there.
+            This address only works on this computer. To invite others, open Home Assistant at an
+            address they can use too, such as http://homeassistant.local:8123, and choose "Connect a
+            computer" there.
           </span>
         </p>
         <div id="invite">
           <p data-text="others_help">
-            Everyone connects their own computer, and needs no Home Assistant account for it.
+            They connect their own computers, and don't need a Home Assistant account.
           </p>
           <button id="copy-invitation" class="button outlined" type="button">
             <svg class="icon" aria-hidden="true"><use href="#content_copy" /></svg>
-            <span data-text="copy_invitation">Copy an invitation for someone else</span>
+            <span data-text="copy_invitation">Copy an invitation</span>
           </button>
           <textarea
             id="invitation"
@@ -398,15 +400,15 @@
 
     <!-- What the script says later. -->
     <template>
-      <p data-text="go_on">Go on in the Mind the Meeting window that opened.</p>
+      <p data-text="go_on">Continue in the Mind the Meeting window that just opened.</p>
       <p class="good">
         <svg class="icon" aria-hidden="true"><use href="#check_circle" /></svg>
-        <span data-text="copied">Copied. Paste it into a message.</span>
+        <span data-text="copied">Copied.</span>
       </p>
       <p class="note">
         <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
         <span data-text="not_copied">
-          Your browser didn't allow copying. Select the text above and copy it yourself.
+          Your browser didn't allow copying. Copy the text above yourself.
         </span>
       </p>
       <p data-text="message">
@@ -414,12 +416,13 @@
         Edge or Brave on the computer you use for Meet:
       </p>
       <p data-text="message_at_home">
-        Would you like our home to know when you're in a Google Meet call? Open this link in Chrome,
-        Edge or Brave on the computer you use for Meet, while you're at home:
+        Would you like our home to know when you're in a Google Meet call? Open this link while
+        you're at home, in Chrome, Edge or Brave on the computer you use for Meet:
       </p>
       <p data-text="message_about">
-        It adds Mind the Meeting, a browser extension that tells our Home Assistant whether you're
-        in a call and whether your camera and microphone are on. The link works for 7 days.
+        Mind the Meeting is a browser extension. It tells our Home Assistant when you're in a call,
+        and whether your camera and microphone are on. A light can then warn us before we open your
+        door. The link works for 7 days.
       </p>
     </template>
 
