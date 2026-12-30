@@ -68,7 +68,7 @@ class Browser:
             stored = await self._store.async_load()
         except HomeAssistantError as error:
             # One file must not keep everybody else's browsers from starting.
-            _LOGGER.warning("Starting with nothing known about %s: %s", self.name, error)
+            _LOGGER.warning("Starting with nothing known about browser %s: %s", self.id, error)
             return
         if not isinstance(stored, dict):
             return
