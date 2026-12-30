@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <!-- Square and filled to the edge: the phone cuts the corners itself. -->
+  <rect width="180" height="180" fill="#3389a5"/>
+  <path d="M49 72 90 43l41 29" fill="none" stroke="#0c2f3b" stroke-width="6"/>
+  <circle cx="90" cy="42" r="10" fill="#0c2f3b"/>
+  <rect x="24" y="72" width="132" height="75" rx="9" fill="#0c2f3b"/>
+  <rect x="24" y="69" width="132" height="75" rx="9" fill="#fff"/>
+  <rect x="33" y="78" width="52" height="57" rx="4.500" fill="#0c2f3b"/>
+  <rect x="95" y="78" width="52" height="57" rx="4.500" fill="#0c2f3b"/>
+  <rect x="41" y="86" width="36" height="41" rx="1.500" fill="#e9b345"/>
+</svg>

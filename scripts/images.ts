@@ -1,0 +1,78 @@
+/**
+ * Draws every icon and picture from its source in brand/ and puts it where it is used. Run with `bun scripts/images.ts`.
+ * With ImageMagick the files get smaller. brand/images/social.<language>.html becomes a social image of its own.
+ */
+import { copyFile, mkdir, readdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium } from '@playwright/test';
+
+const root = resolve(import.meta.dir, '..');
+const brand = resolve(root, 'brand');
+const INTEGRATION = 'custom_components/mind_the_meeting/brand';
+
+/** `edge` is empty room on each side: the store wants 96 pixels of icon in 128. */
+const icons = [
+  { file: 'static/icons/16.png', from: 'mark-16.svg', size: 16 },
+  { file: 'static/icons/32.png', from: 'mark-32.svg', size: 32 },
+  { file: 'static/icons/48.png', from: 'mark-48.svg', size: 48 },
+  { file: 'static/icons/128.png', from: 'mark.svg', size: 128, edge: 16 },
+  { file: `${INTEGRATION}/icon.png`, from: 'mark.svg', size: 256 },
+  { file: `${INTEGRATION}/icon@2x.png`, from: 'mark.svg', size: 512 },
+  { file: 'site/touch-icon.png', from: 'touch-icon.svg', size: 180, solid: true },
+];
+
+const pictures = [
+  { file: 'docs/store/tile-440x280.png', from: 'tile.html', width: 440, height: 280 },
+  { file: 'docs/store/marquee-1400x560.png', from: 'marquee.html', width: 1400, height: 560 },
+  ...(await readdir(resolve(brand, 'images')))
+    .filter((name) => /^social.*\.html$/.test(name))
+    .map((from) => ({
+      file: `site/${from.replace('.html', '.png')}`,
+      from,
+      width: 1280,
+      height: 640,
+    })),
+];
+
+/** Used as they are. */
+const copies = {
+  'brand/mark.svg': 'site/mark.svg',
+  'brand/mark-32.svg': 'site/favicon.svg',
+  'brand/lockup.svg': 'site/lockup.svg',
+  'site/social.png': 'docs/images/social.png',
+};
+
+const browser = await chromium.launch();
+
+async function shoot(file: string, url: string, width: number, height: number, solid: boolean) {
+  const path = resolve(root, file);
+  await mkdir(dirname(path), { recursive: true });
+  const page = await browser.newPage({ viewport: { width, height } });
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path, omitBackground: !solid });
+  await page.close();
+  if (Bun.which('magick')) {
+    // Home Assistant asks for interlaced icons.
+    const interlace = file.startsWith(INTEGRATION) ? ['-interlace', 'PNG'] : [];
+    const kind = solid ? ['-alpha', 'off', `PNG24:${path}`] : [`PNG32:${path}`];
+    await Bun.$`magick ${path} -strip -define png:compression-level=9 ${interlace} ${kind}`;
+  }
+  console.log(file);
+}
+
+for (const { file, from, size, edge = 0, solid = false } of icons) {
+  const drawing = Buffer.from(await Bun.file(resolve(brand, from)).arrayBuffer()).toString(
+    'base64',
+  );
+  const page = `<body style="margin:${edge}px"><img src="data:image/svg+xml;base64,${drawing}" width="${size - 2 * edge}" style="display:block">`;
+  await shoot(file, `data:text/html,${encodeURIComponent(page)}`, size, size, solid);
+}
+for (const { file, from, width, height } of pictures)
+  await shoot(file, pathToFileURL(resolve(brand, 'images', from)).href, width, height, true);
+
+await browser.close();
+for (const [from, to] of Object.entries(copies))
+  await copyFile(resolve(root, from), resolve(root, to));
