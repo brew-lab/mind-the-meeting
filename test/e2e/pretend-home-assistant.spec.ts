@@ -1,6 +1,8 @@
 /** The pretend Home Assistant by itself. */
 import { expect, test } from '@playwright/test';
+import { createSay } from '../../src/background/home-assistant';
 import { PretendHomeAssistant } from '../support/home-assistant';
+import { SEALED } from '../support/sealed-home';
 
 let home: PretendHomeAssistant;
 
@@ -9,18 +11,24 @@ test.beforeEach(async () => {
 });
 test.afterEach(() => home.goAway());
 
-const post = (body: object, options: RequestInit = {}) =>
-  fetch(`${home.url}/api/mind_the_meeting/report`, {
-    method: 'POST',
-    body: JSON.stringify({ key: 'any', ...body }),
-    ...options,
-  });
+const url = () => `${home.url}/api/mind_the_meeting/report`;
 
-test('answers 200 to any report and writes down what arrived and when', async () => {
+/** Asks who is there. */
+const ask = (options: RequestInit = {}) =>
+  fetch(url(), { method: 'POST', body: '{"version":1}', ...options });
+
+/** Reports as the extension does. */
+const say = createSay((to, init) => fetch(to, init));
+const report = async (message: object) =>
+  (await say(url(), { key: SEALED.browser, homeKey: SEALED.home.open }, message))?.result;
+
+test('opens what is sealed for it, and writes down what arrived and when', async () => {
   const before = Date.now();
-  expect((await post({ phase: 'lobby' })).status).toBe(200);
-  expect((await post({ phase: 'none' })).status).toBe(200);
-  expect(home.payloads.map(({ phase }) => phase)).toEqual(['lobby', 'none']);
+  expect(await report({ phase: 'lobby' })).toBe('accepted');
+  expect(await report({ phase: 'none' })).toBe('accepted');
+  expect(home.payloads).toEqual([{ phase: 'lobby' }, { phase: 'none' }]);
+  // Each has a question before it.
+  expect(home.arrivals.map(({ payload }) => payload !== null)).toEqual([false, true, false, true]);
   const [first, second] = home.arrivals;
   expect(first).toMatchObject({
     method: 'POST',
@@ -31,38 +39,45 @@ test('answers 200 to any report and writes down what arrived and when', async ()
   expect(second?.at).toBeGreaterThanOrEqual(first?.at ?? Infinity);
 });
 
+test('does not believe a message twice', async () => {
+  await report({ phase: 'in_call' });
+  const body = home.arrivals.at(-1)!.text;
+  expect(await (await ask({ body })).json()).toMatchObject({ result: 'too-late' });
+  expect(home.payloads.length).toBe(1);
+});
+
 test('can be slow, and knows when the caller gave up', async () => {
   home.mood = { kind: 'slow', ms: 300 };
   const start = Date.now();
-  expect((await post({})).status).toBe(200);
+  expect((await ask()).status).toBe(200);
   expect(Date.now() - start).toBeGreaterThanOrEqual(290);
 
   home.mood = { kind: 'slow', ms: Infinity };
-  await expect(post({}, { signal: AbortSignal.timeout(200) })).rejects.toThrow();
+  await expect(ask({ signal: AbortSignal.timeout(200) })).rejects.toThrow();
   expect(home.arrivals.map(({ answered }) => answered)).toEqual([true, false]);
 });
 
 test('can hang up, fail and redirect', async () => {
   home.mood = { kind: 'refuse' };
-  await expect(post({})).rejects.toThrow();
+  await expect(ask()).rejects.toThrow();
 
   home.mood = { kind: 'error', status: 503 };
-  expect((await post({})).status).toBe(503);
+  expect((await ask()).status).toBe(503);
 
   home.mood = { kind: 'redirect' };
-  expect((await post({}, { redirect: 'manual' })).status).toBe(307);
+  expect((await ask({ redirect: 'manual' })).status).toBe(307);
   expect(home.arrivals.map(({ path }) => path)).not.toContain('/elsewhere');
-  await post({});
+  await ask();
   expect(home.arrivals.map(({ path }) => path)).toContain('/elsewhere');
 });
 
-test('can go away and come back at the same address', async () => {
-  const { url } = home;
-  await post({ phase: 'in_call' });
+test('comes back at the same address, with everything it wrote down', async () => {
+  const { url: address } = home;
+  await report({ phase: 'in_call' });
   await home.goAway();
-  await expect(post({ phase: 'none' })).rejects.toThrow();
+  expect(await report({ phase: 'none' })).toBeUndefined();
   await home.comeBack();
-  expect(home.url).toBe(url);
-  await post({ phase: 'lobby' });
-  expect(home.payloads.map(({ phase }) => phase)).toEqual(['in_call', 'lobby']);
+  expect(home.url).toBe(address);
+  await report({ phase: 'lobby' });
+  expect(home.payloads).toEqual([{ phase: 'in_call' }, { phase: 'lobby' }]);
 });

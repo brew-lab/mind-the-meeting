@@ -1,12 +1,13 @@
 /**
- * A pretend Home Assistant: a plain HTTP server on 127.0.0.1 that writes down what arrives and when. It answers as our
+ * A pretend Home Assistant: a plain HTTP server on 127.0.0.1 that writes down what arrives and when. It opens and answers as our
  * integration does, or, when that is not there, as Home Assistant itself: 404, which the browser keeps from the extension.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { readFileSync } from 'node:fs';
-import type { HaPayload, HaReply } from '../../src/shared/contract';
+import type { HaPayload, HaReply, KeyPair } from '../../src/shared/contract';
 import { HOME_NAME } from './browser';
+import { SEALED, SealedHome, type Asked, type Reply } from './sealed-home';
 
 export interface Arrival {
   /** Epoch milliseconds when the whole request was in. */
@@ -15,7 +16,7 @@ export interface Arrival {
   path: string;
   headers: Record<string, string | string[] | undefined>;
   text: string;
-  /** What was reported, without the key. Null when it was anything else. */
+  /** What was reported, out of its box. Null when it was anything else, such as the question who is there. */
   payload: HaPayload | null;
   /** False when the sender gave up before it had an answer. */
   answered: boolean;
@@ -43,15 +44,21 @@ const PAGE = readFileSync(
 
 export class PretendHomeAssistant {
   readonly code = 'ABCDEFGH23';
-  /** Who was let in: names by key. */
+  /** Who was let in: names by the open half of the key. */
   readonly browsers = new Map<string, string>();
   readonly arrivals: Arrival[] = [];
   mood: Mood = { kind: 'fine' };
+  private readonly sealed: SealedHome;
   private server: Server | null = null;
   private port = 0;
 
-  static async start(): Promise<PretendHomeAssistant> {
-    const pretend = new PretendHomeAssistant();
+  private constructor(key: KeyPair) {
+    this.sealed = new SealedHome(key);
+  }
+
+  /** With another `key` it is somebody else's. */
+  static async start(key = SEALED.home): Promise<PretendHomeAssistant> {
+    const pretend = new PretendHomeAssistant(key);
     await pretend.comeBack();
     return pretend;
   }
@@ -112,28 +119,28 @@ export class PretendHomeAssistant {
       return;
     }
     const text = Buffer.concat(chunks).toString('utf8');
-    const { key, ...payload } = parse(text) ?? {};
     const arrival: Arrival = {
       at: Date.now(),
       method: request.method ?? '',
       path,
       headers: request.headers,
       text,
-      payload:
-        path === '/api/mind_the_meeting/report' && key ? (payload as unknown as HaPayload) : null,
+      payload: null,
       answered: false,
     };
     this.arrivals.push(arrival);
     response.on('finish', () => (arrival.answered = true));
     this.answer(request, response, () =>
-      path === '/api/mind_the_meeting/join'
-        ? this.letIn(parse(text) ?? {})
-        : { result: 'accepted' },
+      this.sealed.answer(parse(text) ?? {}, (message, browser) => {
+        if (path === '/api/mind_the_meeting/join') return this.letIn(browser, message);
+        arrival.payload = message as HaPayload;
+        return { result: 'accepted' };
+      }),
     );
   }
 
   /** As household.py does it. */
-  private letIn({ code, key = '', name = '', choice }: Request): Omit<HaReply, 'app'> {
+  private letIn(key: string, { code, name = '', choice }: Wish): Reply {
     const known = this.browsers.get(key);
     if (!known && code !== this.code) return { result: 'no-invitation' };
     const namesake = [...this.browsers].find(([, taken]) => taken === name)?.[0];
@@ -147,9 +154,9 @@ export class PretendHomeAssistant {
   private answer(
     request: IncomingMessage,
     response: ServerResponse,
-    accept: () => Omit<HaReply, 'app'>,
+    open: () => Promise<Reply>,
   ): void {
-    const say = (reply: Omit<HaReply, 'app'>, status = 200) => {
+    const say = (reply: Reply, status = 200) => {
       // Home Assistant names the origin that asked, so that its browser lets it read the answer.
       const cors = { 'access-control-allow-origin': request.headers.origin ?? '' };
       response.writeHead(status, { 'content-type': 'application/json', ...cors });
@@ -158,7 +165,7 @@ export class PretendHomeAssistant {
     const { mood } = this;
     switch (mood.kind) {
       case 'fine':
-        say(accept());
+        void open().then(say);
         return;
       case 'says':
         say({ result: mood.result }, mood.status);
@@ -167,8 +174,9 @@ export class PretendHomeAssistant {
         response.writeHead(404).end('404: Not Found');
         return;
       case 'slow': {
+        const opened = open();
         if (mood.ms === Infinity) return;
-        const timer = setTimeout(() => say(accept()), mood.ms);
+        const timer = setTimeout(() => void opened.then(say), mood.ms);
         response.on('close', () => clearTimeout(timer));
         return;
       }
@@ -186,12 +194,12 @@ export class PretendHomeAssistant {
   }
 }
 
-/** What a browser that wants to be let in sends. */
-type Request = Partial<Record<'code' | 'key' | 'name' | 'choice', string>>;
+/** What a browser that wants to be let in says. */
+type Wish = Partial<Record<'code' | 'name' | 'choice', string>>;
 
-function parse(text: string): Request | null {
+function parse(text: string): Asked | null {
   try {
-    return JSON.parse(text) as Request;
+    return JSON.parse(text) as Asked;
   } catch {
     return null;
   }

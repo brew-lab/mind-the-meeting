@@ -112,9 +112,9 @@ explains the guided check: eight steps in a call of your own that show whether y
 - It never sends or keeps meeting codes, other people's names, chat, sound or pictures.
 - Everyone who can sign in to that Home Assistant can see when you are in a call, and it keeps a history. You can
   [keep calls out of the history](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
-- If the address of your Home Assistant starts with `http`, others on the same network can read the messages, and fake them. On
-  another network, a device that has the same address there would receive them. Mind the Meeting says before you connect that the
-  connection is not encrypted.
+- It encrypts what it sends, also when the address of your Home Assistant starts with `http`. Others on the same network can then still
+  see when it sends, which is mostly during calls. Connect on a network that you trust: somebody who can change the traffic at that
+  moment could take the place of your Home Assistant.
 
 The [privacy policy](https://github.com/brew-lab/mind-the-meeting/blob/main/PRIVACY.md) has every detail.
 

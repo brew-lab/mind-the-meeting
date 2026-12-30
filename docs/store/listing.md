@@ -52,7 +52,7 @@ WHAT IT READS AND SENDS
 
 It reads nothing until you connect it or try it. Then it reads Meet's page, to see whether you are in a call or about to join one, and whether your camera and microphone are on.
 
-Once you have connected it, it sends that, and the name you typed, to the Home Assistant that you connected it to. It sends nothing to us. Everyone who can sign in there can see it, and a history of it is kept there. If the address starts with http, the connection is not encrypted, and others on the same network can read it. You are told so before you connect. On another network, a device that has the same address there would receive it.
+Once you have connected it, it sends that, and the name you typed, to the Home Assistant that you connected it to. It sends nothing to us. Everyone who can sign in there can see it, and a history of it is kept there. What it sends is encrypted, also when the address starts with http. Others on the same network can then still see when it sends, which is mostly during calls. You are told so before you connect.
 
 It never sends or keeps meeting codes, other people's names, chat, sound or pictures. It has no analytics and no advertising. It stops reading when you disconnect.
 
@@ -111,7 +111,7 @@ Shows in the user's own Home Assistant whether they are in a Google Meet call, a
 **Reason for `storage`**
 
 ```text
-Keeps, on the user's computer, what the extension needs between calls: the addresses of the user's Home Assistant, the name they typed, a random key that the extension made so that their Home Assistant recognises this browser, whether sending is paused, the last state that was sent, and the result of the last guided check if they ran one.
+Keeps, on the user's computer, what the extension needs between calls: the addresses of the user's Home Assistant, the open half of its key, the name they typed, a key that the extension made so that their Home Assistant recognises this browser, whether sending is paused, the last state that was sent, and the result of the last guided check if they ran one.
 ```
 
 **Reason for `alarms`**
@@ -202,7 +202,7 @@ ABOUT externally_connectable
 Each person's Home Assistant has its own address, often in the home network, so the addresses cannot be listed. The pattern is limited to one path, the invitation page. Such a page can only ask whether the extension is installed and open the extension's own window. Nothing is connected or sent before the user sees the address in that window, types a name and chooses "Connect".
 
 ABOUT http
-Many home servers have no certificate, so an http address is possible. The extension says before connecting that the connection is not encrypted. The data is meant only for the server that the user chose, but over http the extension cannot check who answers: on another network, a device with the same address would receive the call status and the key. The privacy policy says so.
+Many home servers have no certificate, so an http address is possible. The extension encrypts every message itself, with the browser's own Web Crypto (ECDH, HKDF, AES-GCM), so that only the server that the user chose can read it. On another network, a device with the same address only gets the question who is there. Over http, others on the network can still see when messages are sent. The extension says so before connecting, and so does the privacy policy.
 ```
 
 **Short**

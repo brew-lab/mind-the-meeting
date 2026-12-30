@@ -3,13 +3,14 @@
 import asyncio
 import json
 import re
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from hashlib import sha256
 from html.parser import HTMLParser
 from http import HTTPStatus
 from importlib import import_module
 from pathlib import Path
 from shutil import copy, copytree
+from time import monotonic
 
 import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryDisabler, ConfigEntryState
@@ -36,6 +37,14 @@ except ImportError:  # Home Assistant before 2026.11, whose test package was mad
         async_mock_service,
     )
 
+from custom_components.mind_the_meeting.sealed import (
+    new_secret,
+    open_half,
+    seal,
+    shared_key,
+    unseal,
+)
+
 PROJECT = Path(__file__).parents[2]
 INTEGRATION = PROJECT / "custom_components" / "mind_the_meeting"
 PAGE = (INTEGRATION / "join.html").read_text("utf-8")
@@ -44,21 +53,23 @@ ENGLISH = json.loads((INTEGRATION / "translations" / "en.json").read_text("utf-8
 DOMAIN = "mind_the_meeting"
 HOME = "http://homeassistant.local:8123"
 EXTENSION = {"Origin": "chrome-extension://mkmmjpfkkhkefjddniepaihhmjmddidc"}
+GO_ON = (HTTPStatus.OK, "go-on")
 ACCEPTED = (HTTPStatus.OK, "accepted")
 REMOVED = (HTTPStatus.GONE, "removed")
 STARTING = (HTTPStatus.SERVICE_UNAVAILABLE, "starting")
 TAKEN = (HTTPStatus.CONFLICT, "taken")
+TOO_LATE = (HTTPStatus.CONFLICT, "too-late")
 NO_INVITATION = (HTTPStatus.FORBIDDEN, "no-invitation")
 NOT_UNDERSTOOD = (HTTPStatus.BAD_REQUEST, "not-understood")
 WEEK = 7 * 24 * 60 * 60
 
-ANNA, BEN, CARA = (letter * 64 for letter in "abc")
+# The secret halves of their keys.
+ANNA, BEN, CARA = (new_secret() for _ in range(3))
 
 
 def said(phase="none", camera=False, mic=False, healthy=True, **more):
     """What the extension sends, see `HaPayload` in src/shared/contract.ts."""
     return {
-        "version": 1,
         "reason": "change",
         "phase": phase,
         "in_call": None if phase == "unknown" else phase == "in_call",
@@ -98,12 +109,15 @@ async def home(hass, enable_custom_integrations, more_languages):
 
 
 class Extension:
-    """Talks to Home Assistant as the extension does: without being logged in."""
+    """Talks to Home Assistant as the extension does: without being logged in, and sealed."""
 
     def __init__(self, hass, client):
         self._hass = hass
         self._client = client
+        # What came back, with what was in the box.
         self.answer = {}
+        # What went over the line last, for whoever listens.
+        self.sent = {}
 
     async def post(self, path, headers=None, **body):
         response = await self._client.post(
@@ -116,12 +130,31 @@ class Extension:
         assert self.answer["app"] == "mind_the_meeting"
         return response.status, self.answer["result"]
 
-    async def join(self, code, key, name, choice=None, **more):
-        body = {"version": 1, "code": code, "key": key, "name": name, "choice": choice, **more}
-        return await self.post("join", json=body)
+    async def ask(self, path):
+        """Ask who is there."""
+        return await self.post(path, json={"version": 1})
 
-    async def report(self, key, message=None):
-        return await self.post("report", json={**(message or said()), "key": key})
+    async def say(self, path, secret, message):
+        if (first := await self.ask(path)) != GO_ON:
+            return first
+        home, challenge = self.answer["key"], self.answer["challenge"]
+        return await self.send(path, secret, home, {"challenge": challenge, **message})
+
+    async def send(self, path, secret, home, message):
+        shared = shared_key(secret, home)
+        self.sent = {"version": 1, "key": open_half(secret), "box": seal(shared, message)}
+        result = await self.post(path, json=self.sent)
+        # Whatever is accepted is proven, and nothing else is.
+        assert ("box" in self.answer) == (result == ACCEPTED)
+        if result == ACCEPTED:
+            self.answer |= unseal(shared, self.answer.pop("box"), about=self.sent["box"])
+        return result
+
+    async def join(self, code, secret, name, choice=None):
+        return await self.say("join", secret, {"code": code, "name": name, "choice": choice})
+
+    async def report(self, secret, message=None):
+        return await self.say("report", secret, message or said())
 
 
 @pytest.fixture
@@ -425,34 +458,33 @@ async def test_what_is_not_understood_changes_nothing(hass, extension, code):
     without_camera = said()
     del without_camera["camera"]
     for message in (
-        said(version=2),
         said("elsewhere"),
         said(camera="yes"),
         said(healthy=None),
         without_camera,
     ):
         assert await extension.report(ANNA, message) == NOT_UNDERSTOOD
-    joins = (
-        {"version": 2},
-        {"name": " \n "},
-        {"name": None},
-        {"key": "A" * 64},
-        {"key": "a" * 63},
-        {"code": 7},
-        {"choice": "delete"},
-    )
-    for wrong in joins:
-        body = {"version": 1, "code": code, "key": BEN, "name": "Ben", **wrong}
-        assert await extension.post("join", json=body) == NOT_UNDERSTOOD
+    for wrong in ({"name": " \n "}, {"name": None}, {"code": 7}, {"choice": "delete"}):
+        join = {"code": code, "name": "Ben", "choice": None, **wrong}
+        assert await extension.say("join", BEN, join) == NOT_UNDERSTOOD
     assert names(hass) == ["Anna"]
     assert shown(hass) == "in_call on on on on off"
 
 
 @pytest.mark.parametrize("path", ["join", "report"])
 async def test_nonsense_from_strangers(extension, code, path):
-    long = json.dumps({**said(), "key": ANNA, "more": "x" * 5000})
+    long = json.dumps({"version": 1, "more": "x" * 5000})
     for body in (b"", b"off", b"[]", b"null", b"\xff\xfe", b"[" * 4000, long.encode()):
         assert await extension.post(path, data=body) == NOT_UNDERSTOOD
+    assert await extension.post(path, json={"version": 2}) == NOT_UNDERSTOOD
+    good = {"version": 1, "key": open_half(ANNA), "box": "AAAA"}
+    # The last has the right length and is not on the curve.
+    keys = (None, 7, [], "", "é", "AAAA", "A" * 88, "BA" + "A" * 85 + "=")
+    boxes = (None, 7, {}, "", "é", "A", "AAAA", "A" * 64)
+    for wrong in ({"key": key} for key in keys):
+        assert await extension.post(path, json={**good, **wrong}) == NOT_UNDERSTOOD
+    for wrong in ({"box": box} for box in boxes):
+        assert await extension.post(path, json={**good, **wrong}) == NOT_UNDERSTOOD
 
 
 @pytest.mark.parametrize("path", ["join", "report"])
@@ -653,9 +685,147 @@ async def test_removing_everything_leaves_nothing(hass, extension, code, hass_st
     assert await extension.join(new, ANNA, "Anna") == ACCEPTED
 
 
-async def test_the_key_itself_is_not_kept(hass, extension, code):
-    kept = json.dumps([dict(one.data) for one in household(hass).subentries.values()])
+async def test_the_secret_half_of_a_browser_is_not_kept(hass, extension, code):
+    entry = household(hass)
+    kept = json.dumps([dict(entry.data), *(dict(one.data) for one in entry.subentries.values())])
+    assert open_half(ANNA) in kept
     assert ANNA not in kept
+
+
+# ---- Over plain http -------------------------------------------------------------------------------------------------------
+
+
+async def test_both_halves_seal_in_the_same_way():
+    """src/background/sealed.test.ts opens the same boxes. The extension made the question, and this side the answer."""
+    file = json.loads((PROJECT / "test" / "fixtures" / "sealed.json").read_text("utf-8"))
+    home, browser, question, answer = (
+        file[part] for part in ("home", "browser", "question", "answer")
+    )
+    for own, other in ((home, browser), (browser, home)):
+        assert open_half(own["secret"]) == own["open"]
+        shared = shared_key(own["secret"], other["open"])
+        assert unseal(shared, question["box"]) == question["message"]
+        assert unseal(shared, answer["box"], about=question["box"]) == answer["message"]
+        # Only as the answer to that question.
+        assert unseal(shared, answer["box"]) is None
+
+
+async def test_who_listens_reads_nothing_and_cannot_repeat_it(hass, extension, code, pass_time):
+    call = said("in_call", camera=True, mic=True)
+    assert await extension.report(ANNA, call) == ACCEPTED
+    heard = extension.sent
+    assert heard.keys() == {"version", "key", "box"}
+    assert b"camera" not in b64decode(heard["box"])
+    assert await extension.report(ANNA) == ACCEPTED
+
+    # At once, and after a restart, which forgets what was used.
+    assert await extension.post("report", json=heard) == TOO_LATE
+    await pass_time(2)
+    assert await hass.config_entries.async_reload(household(hass).entry_id)
+    assert await extension.post("report", json=heard) == TOO_LATE
+    assert shown(hass) == "none off off off unknown off"
+
+
+async def test_a_listener_cannot_join_or_learn_a_name_with_what_was_heard(hass, extension, code):
+    assert await extension.join(code, BEN, "Ben") == ACCEPTED
+    heard = extension.sent
+    assert await extension.post("join", json=heard) == TOO_LATE
+    # Knowing the public half is not being Ben.
+    await extension.ask("join")
+    home, challenge = extension.answer["key"], extension.answer["challenge"]
+    box = seal(shared_key(CARA, home), {"challenge": challenge, "code": "", "name": "Ben"})
+    faked = {"version": 1, "key": open_half(BEN), "box": box}
+    assert await extension.post("join", json=faked) == NOT_UNDERSTOOD
+    assert extension.answer.keys() == {"app", "result"}
+
+
+async def test_only_the_key_makes_a_report(hass, extension, code):
+    await extension.ask("report")
+    home, challenge = extension.answer["key"], extension.answer["challenge"]
+    message = {**said("in_call", camera=True), "challenge": challenge}
+    good = seal(shared_key(ANNA, home), message)
+    middle = len(good) // 2
+    changed = good[:middle] + ("A" if good[middle] != "A" else "B") + good[middle + 1 :]
+    for box in (seal(shared_key(BEN, home), message), changed, good[:-4]):
+        body = {"version": 1, "key": open_half(ANNA), "box": box}
+        assert await extension.post("report", json=body) == NOT_UNDERSTOOD
+    assert shown(hass) == "unknown unknown unknown unknown unknown unknown"
+    # None of that used up the challenge.
+    assert await extension.send("report", ANNA, home, message) == ACCEPTED
+
+
+async def test_a_message_that_was_held_back_is_not_believed(hass, extension, code, freezer):
+    """The laptop slept between question and answer, or somebody kept the message for later."""
+    for wait, result in ((9, ACCEPTED), (11, TOO_LATE)):
+        await extension.ask("report")
+        home, challenge = extension.answer["key"], extension.answer["challenge"]
+        freezer.tick(wait)
+        message = {**said("in_call"), "challenge": challenge}
+        assert await extension.send("report", ANNA, home, message) == result
+    for challenge in (None, 7, [], "", "made up"):
+        message = {**said(), "challenge": challenge}
+        assert await extension.send("report", ANNA, home, message) == TOO_LATE
+    assert shown(hass) == "in_call on off off on off"
+
+
+async def test_an_old_message_that_was_overtaken_changes_nothing(hass, extension, code, freezer):
+    await extension.ask("report")
+    home, challenge = extension.answer["key"], extension.answer["challenge"]
+    freezer.tick(1)
+    assert await extension.report(BEN) == REMOVED
+    assert await extension.report(ANNA) == ACCEPTED
+    late = {**said("in_call", camera=True), "challenge": challenge}
+    assert await extension.send("report", ANNA, home, late) == TOO_LATE
+    assert shown(hass) == "none off off off unknown off"
+
+
+async def test_challenges_do_not_pile_up(hass, extension, code, freezer):
+    for _ in range(20):
+        await extension.ask("report")
+        freezer.tick(4)
+    assert len(household(hass).runtime_data._challenges) <= 3
+
+
+async def test_the_clock_of_the_laptop_does_not_matter(hass, extension, code):
+    for sent_at in ("1970-01-01T00:00:00.000Z", "2099-01-01T00:00:00.000Z", "nonsense"):
+        assert await extension.report(ANNA, said("in_call", sent_at=sent_at)) == ACCEPTED
+
+
+async def test_the_key_of_the_home_stays_until_the_integration_is_removed(hass, extension, code):
+    async def key():
+        await extension.ask("report")
+        return extension.answer["key"]
+
+    before = await key()
+    assert await extension.join(code, BEN, "Ben") == ACCEPTED
+    # Makes a new code.
+    await remove(hass, "Ben")
+    assert await hass.config_entries.async_reload(household(hass).entry_id)
+    assert await key() == before
+    assert await extension.report(ANNA) == ACCEPTED
+
+    await hass.config_entries.async_remove(household(hass).entry_id)
+    await add(hass)
+    assert await key() != before
+
+
+async def test_a_backup_that_was_restored(hass, extension, code):
+    """Whoever joined before it was made goes on. Whoever joined after it is asked to join again."""
+    entry = household(hass)
+    backup = entry.data, dict(entry.subentries)
+    assert await extension.join(code, BEN, "Ben") == ACCEPTED
+    for browser in (ANNA, BEN):
+        assert await extension.report(browser, said("in_call")) == ACCEPTED
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    ben = next(one for one in entry.subentries if one not in backup[1])
+    hass.config_entries.async_remove_subentry(entry, ben)
+    hass.config_entries.async_update_entry(entry, data=backup[0])
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await extension.report(ANNA) == ACCEPTED
+    assert await extension.report(BEN) == REMOVED
+    assert await extension.join(code, BEN, "Ben") == ACCEPTED
 
 
 async def test_the_guide_keeps_every_call_out_of_the_history(hass, extension, code):
@@ -789,7 +959,7 @@ async def test_the_light_follows_the_camera(hass, extension, code, freezer, tmp_
     await extension.join(code, BEN, "Ben")
     for key in (ANNA, BEN):
         await extension.report(key)
-    anna, ben = (household(hass).runtime_data.find(key) for key in (ANNA, BEN))
+    anna, ben = (household(hass).runtime_data.find(open_half(key)) for key in (ANNA, BEN))
     # Known only once Home Assistant has loaded it from its own folder.
     parse = import_module("custom_components.mind_the_meeting.message").Message.parse
     asked = [async_mock_service(hass, "light", action) for action in ("turn_on", "turn_off")]
@@ -811,7 +981,7 @@ async def test_the_light_follows_the_camera(hass, extension, code, freezer, tmp_
         for calls in asked:
             calls.clear()
         if message:
-            who.receive(parse(message))
+            who.receive(parse(message), monotonic())
         # Not `async_block_till_done`: that would wait for the automation, which waits for the clock.
         for step in (0, seconds):
             for _ in range(100):

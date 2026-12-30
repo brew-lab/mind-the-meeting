@@ -568,11 +568,11 @@
     "description": "What people agree to when they connect, so keep it exact. \"Try it first\" is what the button \"Try it here first\" does."
   },
   "connect_plain": {
-    "message": "The connection to this address isn't encrypted, so others on the same network could read along.",
+    "message": "This address starts with http, so only connect on a network you trust, such as your own at home. After that, others on the network can't read what Mind the Meeting sends. They can see when it sends, which is mostly during calls.",
     "description": "A remark about an address that starts with http, in the home network."
   },
   "connect_exposed": {
-    "message": "This address isn't encrypted and doesn't look like one on your own network. Others could read what Mind the Meeting sends, or fake it. If you have an https address, use an invitation from there.",
+    "message": "This address starts with http and doesn't look like one on your own network. While you connect, somebody in between could take the place of your Home Assistant. If you have an https address, use an invitation from there.",
     "description": "A warning about an address that starts with http, on the internet."
   },
   "connect_already": {

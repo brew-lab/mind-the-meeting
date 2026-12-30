@@ -3,6 +3,7 @@ import type {
   Broadcast,
   HaPayload,
   HaReply,
+  KeyPair,
   PageSigns,
   Reading,
   Settings,
@@ -20,15 +21,21 @@ export const SETTINGS: Settings = {
   haUrl: 'http://ha.local:8123',
   outsideUrl: '',
   name: 'Anna',
-  key: 'a1'.repeat(32),
+  homeKey: 'home',
+  key: { open: 'anna', secret: 'a1a1' },
   enabled: true,
   trying: false,
 };
 
-/** What the integration answers. */
-export const answers = (reply: Omit<HaReply, 'app'>) => async (): Promise<Response> =>
-  Response.json({ app: 'mind_the_meeting', ...reply });
+/** What the integration answers, once it is out of the box. */
+export const answers = (reply: Omit<HaReply, 'app'>) => async (): Promise<HaReply | null> => ({
+  app: 'mind_the_meeting',
+  key: 'home',
+  ...reply,
+});
 export const accepted = answers({ result: 'accepted' });
+/** Nobody there, or nobody that we know. */
+export const down = async (): Promise<HaReply | null> => null;
 
 /** `no script` is a page our content script is not in yet, `frozen` one that never answers. */
 type Page = Reading | 'no script' | 'frozen';
@@ -42,7 +49,7 @@ export interface Tab extends TabInfo {
 
 interface Received extends HaPayload {
   url: string;
-  key: string;
+  as: { key: KeyPair; homeKey: string | null };
 }
 
 export class World {
@@ -58,7 +65,7 @@ export class World {
   /** Requests to be let in. */
   joins: Record<string, unknown>[] = [];
   /** How Home Assistant treats a request that reached it. */
-  reply: () => Promise<Response> = accepted;
+  reply: () => Promise<HaReply | null> = accepted;
   badge: Badge = { text: '', title: '' };
   broadcasts: Broadcast[] = [];
   complaints: string[] = [];
@@ -119,10 +126,9 @@ export class World {
         tab.page = await tab.hidden;
       }),
       allowed: step((pattern) => pattern === MEET_MATCH && this.meetAllowed),
-      fetch: step((url, init) => {
-        const body = JSON.parse(String(init.body)) as Received;
-        if (url.endsWith('/join')) this.joins.push({ ...body, url });
-        else this.received.push({ ...body, url });
+      say: step((url, as, message) => {
+        if (url.endsWith('/join')) this.joins.push({ ...message, url, as });
+        else this.received.push({ ...(message as HaPayload), url, as });
         return this.reply();
       }),
       setTick: step((minutes) => void (this.alarm = minutes)),

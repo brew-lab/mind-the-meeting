@@ -355,9 +355,10 @@
             <div>
               <h3>What it sends</h3>
               <p>
-                When you connect: the name you typed, the code from the invitation, and a random key
-                for this browser. After that: what it knows, whether it could read the page, the
-                time, the key, and whether this is a change, a repeat or a test.
+                When you connect: the name you typed, the code from the invitation, and the open
+                half of a key for this browser. After that: what it knows, whether it could read the
+                page, the time, that half of the key, and whether this is a change, a repeat or a
+                test.
               </p>
               <p>
                 That goes to the addresses of your Home Assistant. Everyone who can sign in there
@@ -395,10 +396,10 @@
                 see anything.
               </p>
               <p>
-                If the address of your Home Assistant starts with “http:”, others on the same
-                network can read the messages, and fake them. On another network, a device with the
-                same address there would receive them. The extension tells you before you connect
-                that the connection is not encrypted.
+                The messages are encrypted, also when the address of your Home Assistant starts with
+                “http:”. Others on the same network can then still see when they are sent, which is
+                mostly during calls. Connect on a network that you trust: somebody who can change
+                the traffic at that moment could take the place of your Home Assistant.
               </p>
             </div>
             <div>

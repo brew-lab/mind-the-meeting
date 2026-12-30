@@ -6,6 +6,7 @@ import {
   accepted,
   answers,
   CALL,
+  down,
   LOBBY,
   meetTab,
   MUTED,
@@ -102,7 +103,7 @@ async function live(seed: number): Promise<void> {
       const replies = [
         accepted,
         answers({ result: 'starting' }),
-        async () => new Response(''),
+        down,
         forget,
         () => Promise.reject(),
       ];

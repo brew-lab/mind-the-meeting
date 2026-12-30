@@ -1,4 +1,9 @@
-import type { Settings } from './contract';
+import type { KeyPair, Settings } from './contract';
+
+function toKeyPair(value: unknown): KeyPair | null {
+  const { open, secret } = (value ?? {}) as Partial<KeyPair>;
+  return typeof open === 'string' && typeof secret === 'string' ? { open, secret } : null;
+}
 
 /** Reads settings from storage, where anything could be, or nothing. */
 export function toSettings(value: unknown): Settings {
@@ -8,11 +13,17 @@ export function toSettings(value: unknown): Settings {
     haUrl: text(stored.haUrl),
     outsideUrl: text(stored.outsideUrl),
     name: text(stored.name),
-    key: text(stored.key),
+    homeKey: text(stored.homeKey),
+    key: toKeyPair(stored.key),
     enabled: stored.enabled !== false,
     trying: stored.trying === true,
   };
 }
 
 /** What disconnecting changes. */
-export const DISCONNECTED = { haUrl: '', outsideUrl: '', name: '' } satisfies Partial<Settings>;
+export const DISCONNECTED = {
+  haUrl: '',
+  outsideUrl: '',
+  name: '',
+  homeKey: '',
+} satisfies Partial<Settings>;

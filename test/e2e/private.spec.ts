@@ -70,8 +70,11 @@ test('nothing private is sent, kept, logged or reported', async ({ extension, ho
   await extension.ask({ type: 'diag-step', step: 'left' });
   await extension.ask({ type: 'diag-stop' });
 
-  for (const { method, path, headers, text } of home.arrivals)
-    expectNoSecrets('A request', [method, path, JSON.stringify(headers), text].join('\n'));
+  for (const { method, path, headers, text, payload } of home.arrivals) {
+    // With the box opened, as Home Assistant finds it.
+    const opened = { ...(JSON.parse(text) as object), box: payload };
+    expectNoSecrets('A request', [method, path, JSON.stringify([headers, opened])].join('\n'));
+  }
   expectNoSecrets('What is kept during a call', during);
   expectNoSecrets('What is kept after a call', await extension.everythingKept());
   expectNoSecrets("The extension's console", extension.console.join('\n'));

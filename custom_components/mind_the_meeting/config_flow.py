@@ -11,15 +11,16 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import callback
 
-from .const import CONF_CODE, DOMAIN, NAME, SUBENTRY_BROWSER
+from .const import CONF_CODE, CONF_SECRET, DOMAIN, NAME, SUBENTRY_BROWSER
 from .invitation import extend_invitation, link_placeholders, new_invitation
+from .sealed import new_secret
 
 
 class MeetingConfigFlow(ConfigFlow, domain=DOMAIN):
     """Adds the household."""
 
-    # Version 1 had an entry for each browser and was never released.
-    VERSION = 2
+    # Version 1 had an entry for each browser, and 2 no key of its own. Neither was ever released.
+    VERSION = 3
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Add the household, or invite to the one there is.
@@ -30,7 +31,7 @@ class MeetingConfigFlow(ConfigFlow, domain=DOMAIN):
         # A window that was left open in another tab must not get in the way.
         if await self.async_set_unique_id(DOMAIN, raise_on_progress=False):
             return await self.async_step_invite()
-        data = new_invitation()
+        data = {CONF_SECRET: new_secret(), **new_invitation()}
         return self.async_create_entry(
             title=NAME,
             data=data,

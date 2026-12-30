@@ -1,13 +1,11 @@
 """What the browser extension sends. See docs/design.md."""
 
-import re
 from dataclasses import dataclass
 from typing import Any, Literal, Self
 
 from aiohttp.web import Request, RequestPayloadError
 from homeassistant.util.json import json_loads
 
-VERSION = 1
 KNOWN_PHASES = ("none", "lobby", "in_call")
 PHASES = (*KNOWN_PHASES, "unknown")
 
@@ -18,15 +16,12 @@ LONGEST_NAME = 40
 # Not printable, but part of how names are spelled in Persian and Sinhala, and of emoji that are made of several.
 JOINERS = "\u200c\u200d"
 
-KEY = re.compile(r"[0-9a-f]{64}")
-
 
 @dataclass(frozen=True, slots=True)
 class Join:
     """A browser that wants to be let in."""
 
     code: str
-    key: str
     name: str
     # What to do when the name is taken. None is to ask the person.
     choice: Literal["replace", "keep-both"] | None
@@ -34,14 +29,12 @@ class Join:
     @classmethod
     def parse(cls, data: dict[str, Any]) -> Self | None:
         """Return None for anything that this version does not know."""
-        code, key, name, choice = (data.get(part) for part in ("code", "key", "name", "choice"))
-        if data.get("version") != VERSION or not isinstance(code, str):
-            return None
-        if not is_key(key) or not isinstance(name, str) or not (name := clean(name)):
+        code, name, choice = (data.get(part) for part in ("code", "name", "choice"))
+        if not isinstance(code, str) or not isinstance(name, str) or not (name := clean(name)):
             return None
         if choice not in (None, "replace", "keep-both"):
             return None
-        return cls(code, key, name, choice)
+        return cls(code, name, choice)
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +49,7 @@ class Message:
     @classmethod
     def parse(cls, data: dict[str, Any]) -> Self | None:
         """Return None for anything that this version does not know, so that a missing value is never read as off."""
-        if data.get("version") != VERSION or "camera" not in data or "mic" not in data:
+        if "camera" not in data or "mic" not in data:
             return None
         phase, camera, microphone, healthy = (
             data.get(key) for key in ("phase", "camera", "mic", "healthy")
@@ -67,11 +60,6 @@ class Message:
         if phase not in PHASES or not devices_known or not isinstance(healthy, bool):
             return None
         return cls(phase, camera, microphone, healthy)
-
-
-def is_key(value: Any) -> bool:
-    """Tell whether this can be the key of a browser."""
-    return isinstance(value, str) and KEY.fullmatch(value) is not None
 
 
 def clean(name: str) -> str:

@@ -21,6 +21,14 @@ export interface MeetingState extends Reading {
   health: 'ok' | 'degraded';
 }
 
+/** Both halves of a key, in base64. See src/background/sealed.ts. */
+export interface KeyPair {
+  /** Not a secret. Home Assistant knows this browser by it. */
+  open: string;
+  /** Never leaves the browser. */
+  secret: string;
+}
+
 export interface Settings {
   /** Origin of Home Assistant in the invitation, such as `http://homeassistant.local:8123`, or empty when not connected. */
   haUrl: string;
@@ -28,11 +36,13 @@ export interface Settings {
   outsideUrl: string;
   /** What this browser is called in Home Assistant. */
   name: string;
+  /** The open half of Home Assistant's own key, from when it connected. Empty when not connected. */
+  homeKey: string;
   /**
-   * 64 hex characters that this extension made up. Whoever has it can fake these sensors and nothing else. Kept after
-   * disconnecting, so that Home Assistant recognises this browser when it comes back.
+   * What this browser proves itself with, or null before it first connects. Whoever has the secret half can fake these sensors
+   * and nothing else. Kept after disconnecting, so that Home Assistant recognises this browser when it comes back.
    */
-  key: string;
+  key: KeyPair | null;
   /** Sending can be paused without losing the setup. */
   enabled: boolean;
   /** The user wants to see here what it would tell, without Home Assistant. Over when the browser closes or it connects. */
@@ -51,12 +61,8 @@ export type NameChoice = 'replace' | 'keep-both';
 
 export type SendReason = 'change' | 'heartbeat' | 'test';
 
-/**
- * What Home Assistant receives as JSON, together with the key. `null` means unknown. An integration that does not know the `version` refuses it,
- * so after raising it people have to update both. See custom_components/mind_the_meeting/message.py.
- */
+/** What Home Assistant is told, sealed. `null` means unknown. See custom_components/mind_the_meeting/message.py. */
 export interface HaPayload {
-  version: 1;
   reason: SendReason;
   phase: Phase;
   in_call: boolean | null;
@@ -68,11 +74,18 @@ export interface HaPayload {
   sent_at: string;
 }
 
-/** What the integration answers. Only this proves that Mind the Meeting answered, and not something else at the same address. */
+/**
+ * What the integration answers. `app` tells it from something else at the same address, but anyone can say it. Only the box
+ * proves that this Home Assistant answered, so `accepted` counts for nothing without one.
+ */
 export interface HaReply {
   app: 'mind_the_meeting';
   result:
+    /** To the question who is there, with `key` and `challenge`. */
+    | 'go-on'
     | 'accepted'
+    /** The challenge is used or older than 10 seconds: the message was repeated, or the laptop slept in between. */
+    | 'too-late'
     /** Not now, because Home Assistant is starting or Mind the Meeting is switched off in it. */
     | 'starting'
     /** One of the two is older than the other. */
@@ -82,7 +95,13 @@ export interface HaReply {
     /** To a request to join. */
     | 'no-invitation'
     | 'taken';
-  /** Once accepted: the name it got, and the address away from home. */
+  /** The open half of Home Assistant's key. */
+  key?: string;
+  /** Has to come back with the message, sealed, so that nobody can say it again later. */
+  challenge?: string;
+  /** What is only for the browser that asked, and proves who answered. */
+  box?: string;
+  /** From the box, after joining: the name it got, and the address away from home. */
   name?: string;
   outside?: string | null;
 }
@@ -97,7 +116,7 @@ export interface Delivery {
 
 /**
  * Only `removed` is final. The browser keeps the reason for `no-answer` to itself: nobody was there, it took too long, the
- * certificate is not trusted, or something else than Mind the Meeting answered.
+ * certificate is not trusted, or something else than Mind the Meeting answered. Or it could not prove who it is.
  */
 export type Problem = 'no-answer' | 'starting' | 'removed' | 'version';
 

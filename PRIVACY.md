@@ -45,13 +45,14 @@ window and chosen **Connect**.
 ## What the extension sends, and to whom
 
 To the Home Assistant whose address you confirmed, and to the `https` address for use away from home that it gives, if it has one.
-There is one exception, which is described below under **If the address starts with `http`**.
+Away from home, another device can have the same address. What that learns is described below under **If the address starts with
+`http`**.
 
 **When you connect:**
 
 - the name that you typed;
 - the code from the invitation;
-- a random key that the extension made for this browser, so that your Home Assistant recognises it;
+- the open half of a key that the extension made for this browser, so that your Home Assistant recognises it;
 - if the name is already taken, whether to replace that browser or keep both.
 
 **After that:**
@@ -59,7 +60,7 @@ There is one exception, which is described below under **If the address starts w
 - whether you are in a call or about to join one, and whether your camera and microphone are on, or that it cannot tell;
 - whether it could read Meet's page;
 - the time, and whether this is a change, a repeat or a test;
-- the key.
+- the open half of the key.
 
 This is sent on every change, and every 30 seconds while you are in a call, about to join one, or it cannot tell. If Home Assistant
 does not answer, the extension tries again with the newest state. It does not save up old ones. As with every message from a
@@ -74,25 +75,33 @@ neither reads nor sends.
 **If your Home Assistant has an `https` address for use away from home,** the extension learns it when you connect. It does not show it
 to you. It then uses whichever of the two addresses answers.
 
-**If the address starts with `http`,** the messages are not encrypted. Others on the same network can read them, and could use the
-key to fake your sensors. The extension says before you connect that the connection is not encrypted.
+**The extension encrypts what it sends,** also when the address starts with `http`. Only the Home Assistant that you connected to can
+read it, and nobody who listens can send messages in your name. The secret half of the key stays in your browser.
 
-It also cannot check who answers at such an address. Away from home, it tries the same address, and if another device has it there,
-that device receives your call status and the key, but not your name. To prevent both, connect with an invitation from an `https` address.
+**If the address starts with `http`,** some things still show:
+
+- Others on the same network can see when the extension sends, and the open half of the key, which stays the same. It mostly sends
+  during calls. So they can tell that you are probably in a call, but not whether your camera or microphone is on.
+- Away from home, the extension tries the same address. If another device has it there, the extension asks who it is. When it is
+  not your Home Assistant, it is told nothing more. It can still see that somebody asks, and when.
+- Somebody who knows your Home Assistant from your home network could pretend to be it elsewhere. They receive messages that they
+  cannot read.
+- While you connect, somebody who can change what goes over the network could take the place of your Home Assistant, and would then
+  receive everything. So connect on a network that you trust, or with an invitation from an `https` address.
 
 ## What stays in your browser, and until when
 
-| What                                                                | Until                                                             |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| The addresses of your Home Assistant and your name                  | You disconnect                                                    |
-| Whether you paused sending, and whether you are trying it           | You change it. Trying also ends when the browser closes           |
-| The random key                                                      | You remove the extension                                          |
-| What Home Assistant was last told, and whether it arrived           | The next message, or you disconnect                               |
-| The report of your last guided check, if you did one                | You start another, choose **Start again** or remove the extension |
-| That the starting page has been shown                               | You remove the extension                                          |
-| What each open Meet tab last showed, such as "in a call, camera on" | The tab closes, or the extension stops reading                    |
-| Which address answered last                                         | You disconnect or close the browser                               |
-| An invitation that you opened, with its address and code            | You connect with it or close the browser                          |
+| What                                                                          | Until                                                             |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| The addresses of your Home Assistant, the open half of its key, and your name | You disconnect                                                    |
+| Whether you paused sending, and whether you are trying it                     | You change it. Trying also ends when the browser closes           |
+| The key of this browser, both halves                                          | You remove the extension                                          |
+| What Home Assistant was last told, and whether it arrived                     | The next message, or you disconnect                               |
+| The report of your last guided check, if you did one                          | You start another, choose **Start again** or remove the extension |
+| That the starting page has been shown                                         | You remove the extension                                          |
+| What each open Meet tab last showed, such as "in a call, camera on"           | The tab closes, or the extension stops reading                    |
+| Which address answered last                                                   | You disconnect or close the browser                               |
+| An invitation that you opened, with its address and code                      | You connect with it or close the browser                          |
 
 The extension keeps the key after **Disconnect**, so that your Home Assistant recognises this browser if you connect again.
 Removing the extension deletes everything in this table. Your browser keeps it in the extension's own storage, which web pages
@@ -102,7 +111,8 @@ cannot read. It is not encrypted there.
 
 The integration runs inside your Home Assistant. It answers the extension, and sends nothing to anybody else. It keeps:
 
-- the name of each connected browser, and a fingerprint of its key, from which the key cannot be worked out;
+- the name of each connected browser, and the open half of its key;
+- a key of its own, with which it reads what the browsers send. It is in backups of Home Assistant too;
 - the code of the invitation, and until when it works;
 - the last state of each browser.
 
@@ -111,7 +121,7 @@ its sensors, normally for ten days, which shows when you were in calls. You can
 [keep your calls out of it](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
 
 **Disconnect** in the extension does not delete anything there. When somebody deletes a browser in Home Assistant, the integration
-deletes its name, fingerprint and last state. When the integration is removed, it deletes everything that it keeps.
+deletes its name, key and last state. When the integration is removed, it deletes everything that it keeps.
 
 Home Assistant itself remembers the names of removed sensors for about 30 more days, and the person's name is part of them. Its log
 can contain that name too. The history and backups follow Home Assistant's own rules.

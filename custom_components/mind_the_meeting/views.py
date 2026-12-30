@@ -6,19 +6,34 @@ from base64 import b64encode
 from hashlib import sha256
 from http import HTTPStatus
 from pathlib import Path
+from typing import Any
 
 from aiohttp.web import Request, Response
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.http import KEY_HASS, HomeAssistantView
+from homeassistant.helpers.http import HomeAssistantView
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util.json import load_json_object
 
 from .const import DOMAIN
 from .household import MeetingConfigEntry
 from .invitation import JOIN_PATH, lets_in
-from .message import Join, Message, is_key, read_body
+from .message import Join, Message, read_body
+from .sealed import seal, unseal
+
+# Of what goes over the line. The extension has the same one.
+VERSION = 1
+
+# For every result but the good ones. See docs/design.md.
+STATUS = {
+    "not-understood": HTTPStatus.BAD_REQUEST,
+    "no-invitation": HTTPStatus.FORBIDDEN,
+    "taken": HTTPStatus.CONFLICT,
+    "too-late": HTTPStatus.CONFLICT,
+    "removed": HTTPStatus.GONE,
+    "starting": HTTPStatus.SERVICE_UNAVAILABLE,
+}
 
 PAGE = Path(__file__).parent / "join.html"
 # The words of the page, with a file for each language, named as in translations: de.json, pt-BR.json, zh-Hans.json. A new
@@ -32,8 +47,8 @@ PLACE_FOR_TEXTS = re.compile(
 async def async_register_views(hass: HomeAssistant) -> None:
     """Start listening."""
     page = await hass.async_add_executor_job(read_page)
-    hass.http.register_view(JoinView(page))
-    hass.http.register_view(ReportView())
+    hass.http.register_view(JoinView(hass, page))
+    hass.http.register_view(ReportView(hass))
 
 
 def read_page() -> str:
@@ -53,6 +68,10 @@ def read_page() -> str:
     return PLACE_FOR_TEXTS.sub(lambda _: block, PAGE.read_text("utf-8"))
 
 
+class Refusal(Exception):
+    """Something is not done. The text is a result that the extension knows."""
+
+
 class MeetingView(HomeAssistantView):
     """Answers the extension.
 
@@ -60,15 +79,60 @@ class MeetingView(HomeAssistantView):
 
     `app` tells the extension that Mind the Meeting answered, and not something else at the same address. Refusals are plain answers:
     raising HTTPUnauthorized would count as a failed login and can ban the household's own address.
+
+    Everything else is sealed, because many homes have only plain http. That something was accepted is said about the box that it
+    was in, which proves to the extension who has read it.
     """
 
     requires_auth = False
     cors_allowed = True
 
-    def answer(
-        self, result: str, status: HTTPStatus = HTTPStatus.OK, **more: str | None
-    ) -> Response:
-        """Return a result that the extension knows. See docs/design.md."""
+    # The result when nobody here knows the browser.
+    stranger: str
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        """Belong to this Home Assistant."""
+        self._hass = hass
+
+    async def post(self, request: Request) -> Response:
+        """Say who this is, or take what was sealed for it."""
+        data = await read_body(request)
+        try:
+            return self._answer_to(data)
+        except Refusal as refusal:
+            return self.answer(str(refusal))
+
+    def _answer_to(self, data: dict[str, Any]) -> Response:
+        entry = household_entry(self._hass)
+        if entry and entry.state is not ConfigEntryState.LOADED:
+            raise Refusal("starting")
+        if data.get("version") != VERSION:
+            raise Refusal("not-understood")
+        if not entry:
+            raise Refusal(self.stranger)
+        household = entry.runtime_data
+        if "box" not in data:
+            return self.answer("go-on", key=household.key, challenge=household.new_challenge())
+        key, box = data.get("key"), data["box"]
+        shared = household.shared_key(key)
+        said = unseal(shared, box) if shared else None
+        if said is None:
+            raise Refusal("not-understood")
+        if (asked := household.use_challenge(said.get("challenge"))) is None:
+            raise Refusal("too-late")
+        return self.answer(
+            "accepted", box=seal(shared, self.take(entry, key, said, asked), about=box)
+        )
+
+    def take(
+        self, entry: MeetingConfigEntry, key: str, said: dict[str, Any], asked: float
+    ) -> dict[str, Any]:
+        """Do what the browser with this key says, and return what only it may know."""
+        raise NotImplementedError
+
+    def answer(self, result: str, **more: str) -> Response:
+        """Return a result that the extension knows."""
+        status = STATUS.get(result, HTTPStatus.OK)
         return self.json({"app": DOMAIN, "result": result, **more}, status)
 
 
@@ -77,9 +141,11 @@ class JoinView(MeetingView):
 
     url = JOIN_PATH
     name = "api:mind_the_meeting:join"
+    stranger = "no-invitation"
 
-    def __init__(self, page: str) -> None:
+    def __init__(self, hass: HomeAssistant, page: str) -> None:
         """Keep the page. It is the same for everyone, and nothing from a request is written into it."""
+        super().__init__(hass)
         self._page = page
         self._headers = {"Content-Security-Policy": policy_for(page), "Cache-Control": "no-cache"}
 
@@ -87,22 +153,20 @@ class JoinView(MeetingView):
         """Show the page."""
         return Response(text=self._page, content_type="text/html", headers=self._headers)
 
-    async def post(self, request: Request) -> Response:
+    def take(
+        self, entry: MeetingConfigEntry, key: str, said: dict[str, Any], asked: float
+    ) -> dict[str, Any]:
         """Let a browser in."""
-        join = Join.parse(await read_body(request))
-        hass = request.app[KEY_HASS]
-        entry = household_entry(hass)
-        if entry and entry.state is not ConfigEntryState.LOADED:
-            return self.answer("starting", HTTPStatus.SERVICE_UNAVAILABLE)
-        if not join:
-            return self.answer("not-understood", HTTPStatus.BAD_REQUEST)
+        household = entry.runtime_data
+        if not (join := Join.parse(said)):
+            raise Refusal("not-understood")
         # A browser that is in already has its key, which proves more than the code does.
-        if not entry or not (entry.runtime_data.find(join.key) or lets_in(entry.data, join.code)):
-            return self.answer("no-invitation", HTTPStatus.FORBIDDEN)
-        name = entry.runtime_data.join(join.key, join.name, join.choice)
+        if not household.find(key) and not lets_in(entry.data, join.code):
+            raise Refusal(self.stranger)
+        name = household.join(key, join.name, join.choice)
         if name is None:
-            return self.answer("taken", HTTPStatus.CONFLICT)
-        return self.answer("accepted", name=name, outside=outside_address(hass))
+            raise Refusal("taken")
+        return {"name": name, "outside": outside_address(self._hass)}
 
 
 class ReportView(MeetingView):
@@ -110,22 +174,19 @@ class ReportView(MeetingView):
 
     url = "/api/mind_the_meeting/report"
     name = "api:mind_the_meeting:report"
+    stranger = "removed"
 
-    async def post(self, request: Request) -> Response:
+    def take(
+        self, entry: MeetingConfigEntry, key: str, said: dict[str, Any], asked: float
+    ) -> dict[str, Any]:
         """Show it."""
-        data = await read_body(request)
-        entry = household_entry(request.app[KEY_HASS])
-        if entry and entry.state is not ConfigEntryState.LOADED:
-            return self.answer("starting", HTTPStatus.SERVICE_UNAVAILABLE)
-        key = data.get("key")
-        if not is_key(key):
-            return self.answer("not-understood", HTTPStatus.BAD_REQUEST)
-        if not entry or not (browser := entry.runtime_data.find(key)):
-            return self.answer("removed", HTTPStatus.GONE)
-        if not (message := Message.parse(data)):
-            return self.answer("not-understood", HTTPStatus.BAD_REQUEST)
-        browser.receive(message)
-        return self.answer("accepted")
+        if not (browser := entry.runtime_data.find(key)):
+            raise Refusal(self.stranger)
+        if not (message := Message.parse(said)):
+            raise Refusal("not-understood")
+        if not browser.receive(message, asked):
+            raise Refusal("too-late")
+        return {}
 
 
 @callback

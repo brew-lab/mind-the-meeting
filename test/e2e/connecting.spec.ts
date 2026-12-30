@@ -9,7 +9,7 @@ import type { PretendHomeAssistant } from '../support/home-assistant';
 import { KEY, type Extension } from '../support/extension';
 import { expect, test } from '../support/test';
 
-test.beforeEach(({ extension }) => extension.configure({ haUrl: '', name: '', key: '' }));
+test.beforeEach(({ extension }) => extension.configure({ haUrl: '', name: '', key: null }));
 
 /** Opens the link and presses the button, and returns the page and the window that asks. */
 async function follow(extension: Extension, link: string): Promise<{ page: Page; asking: Page }> {
@@ -72,7 +72,7 @@ test('a click, a name and a click, and a call that is going on shows', async ({
   await expect(asking.getByText(home.homeUrl, { exact: true })).toBeVisible();
   await expect(asking.getByText('Only continue if you or someone you live with')).toBeVisible();
   await expect(asking.getByText('Everyone who can sign in to this Home Assistant')).toBeVisible();
-  await expect(asking.getByText("isn't encrypted, so others on the same network")).toBeVisible();
+  await expect(asking.getByText('They can see when it sends')).toBeVisible();
   await expect(asking.getByText('Mind the Meeting already tells')).toBeHidden();
 
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
@@ -86,6 +86,8 @@ test('a click, a name and a click, and a call that is going on shows', async ({
   await expect(asking.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
   await hears(home, inCall(true, true));
   expect([...home.browsers.values()]).toEqual(['Anna']);
+  // Whoever listens learns neither the name nor the code. Without the quote, four letters can be in a box by chance.
+  for (const { text } of home.arrivals) expect(text).not.toMatch(new RegExp(`"Anna|${home.code}`));
 
   const popup = await extension.openPage(FILES.popup);
   await expect(popup.getByText(`Sends to ${home.homeUrl} as Anna.`)).toBeVisible();
@@ -109,7 +111,7 @@ test('a taken name can be replaced, kept twice or changed', async ({ extension, 
   await expect(asking.getByRole('heading', { name: 'Connected as Ben 2' })).toBeVisible();
 
   // Opened again, it recognises this browser. With a new key, as after a reinstall, it asks.
-  await extension.configure({ haUrl: '', key: '' });
+  await extension.configure({ haUrl: '', key: null });
   const { asking: again } = await follow(extension, home.invitation);
   await connectAs(again, 'Anna');
   await again.getByRole('button', { name: 'Replace it' }).click();

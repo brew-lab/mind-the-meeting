@@ -5,7 +5,7 @@ import { expect, test } from '../support/test';
 
 const IN_CALL = { screen: 'in-call' } as const;
 
-test.beforeEach(({ extension }) => extension.configure({ haUrl: '', name: '', key: '' }));
+test.beforeEach(({ extension }) => extension.configure({ haUrl: '', name: '', key: null }));
 
 test('the popup shows a call, nobody is told, and it can be stopped', async ({
   extension,

@@ -5,6 +5,7 @@ import {
   accepted,
   answers,
   CALL,
+  down,
   LOBBY,
   meetTab,
   MUTED,
@@ -45,8 +46,6 @@ async function tick(world: World, bg: Background, passed = 30 * SECOND): Promise
   world.now += passed;
   await bg.tick();
 }
-
-const down = () => Promise.reject(new TypeError('Failed to fetch'));
 
 describe('telling Home Assistant', () => {
   test('nothing is sent until something is on', async () => {
@@ -148,7 +147,7 @@ describe('telling Home Assistant', () => {
     const { world, bg } = await started();
     await show(world, bg, CALL);
     // It answers, but the integration is not there yet. Then it is, but not ready.
-    world.reply = async () => new Response('404: Not Found', { status: 404 });
+    world.reply = down;
     await show(world, bg, NONE);
     expect((await bg.status()).delivery).toMatchObject({ problem: 'no-answer' });
     world.reply = answers({ result: 'starting' });
@@ -195,8 +194,7 @@ describe('telling Home Assistant', () => {
     const { bg } = await started(world);
     const asked = () => world.received.splice(0).map(({ url }) => new URL(url).origin);
     let reachable = inside;
-    world.reply = () =>
-      new URL(world.last!.url).origin === reachable ? accepted() : (down() as never);
+    world.reply = () => (new URL(world.last!.url).origin === reachable ? accepted() : down());
     await show(world, bg, CALL);
     expect(asked()).toEqual([inside]);
     // The laptop leaves the house.
@@ -252,27 +250,28 @@ describe('following an invitation', () => {
     expect(await bg.join('Anna', null)).toEqual({ result: 'accepted', name: 'Anna 2' });
     await settled();
     const { key } = world.settings;
-    expect(key).toMatch(/^[0-9a-f]{64}$/);
+    expect(key).toEqual({ open: expect.any(String), secret: expect.any(String) });
     expect(world.joins).toEqual([
       {
         url: 'http://homeassistant.local:8123/api/mind_the_meeting/join',
-        version: 1,
         code: 'ABCDEFGHJK',
         name: 'Anna',
         choice: null,
-        key,
+        // Whose home it is turns out when it answers.
+        as: { key: key!, homeKey: null },
       },
     ]);
     expect(world.settings).toEqual({
       haUrl: 'http://homeassistant.local:8123',
       outsideUrl: 'https://home.example',
       name: 'Anna 2',
+      homeKey: 'home',
       key,
       enabled: true,
       trying: false,
     });
     expect(world.reads).toBe(true);
-    expect(world.last).toMatchObject({ ...shown(CALL), key });
+    expect(world.last).toMatchObject({ ...shown(CALL), as: { key: key!, homeKey: 'home' } });
     expect((await bg.status()).delivery.status).toBe('delivered');
     // Used up.
     expect(await bg.join('Anna', null)).toEqual({ result: 'no-invitation' });
@@ -294,10 +293,8 @@ describe('following an invitation', () => {
     }
     world.reply = answers({ result: 'not-understood' });
     expect(await bg.join('Anna', null)).toEqual({ result: 'version' });
-    for (const text of ['', 'null', '[]', '{"result":"accepted"}', '<!doctype html>']) {
-      world.reply = async () => new Response(text);
-      expect(await bg.join('Anna', null)).toEqual({ result: 'no-answer' });
-    }
+    world.reply = down;
+    expect(await bg.join('Anna', null)).toEqual({ result: 'no-answer' });
     expect((await bg.status()).configured).toBe(false);
     expect([world.reads, world.received]).toEqual([false, []]);
     world.reply = accepted;
@@ -313,7 +310,7 @@ describe('following an invitation', () => {
     world.reply = accepted;
     await bg.join('Anna', null);
     const [first, second] = world.joins;
-    expect(second?.key).toBe(first?.key);
+    expect(second?.as).toEqual(first?.as);
   });
 
   test('an outside address without encryption is not used', async () => {
@@ -335,7 +332,7 @@ describe('following an invitation', () => {
       ['ha.local', 'none'],
       ['homeassistant.local', 'in_call'],
     ]);
-    expect(world.settings.key).toBe(SETTINGS.key);
+    expect(world.settings.key).toEqual(SETTINGS.key);
   });
 });
 
@@ -457,13 +454,13 @@ describe('settings', () => {
   test('a new key during a call ends it for the old one first', async () => {
     const { world, bg } = await started();
     await show(world, bg, CALL);
-    world.settings = { ...SETTINGS, key: 'b2'.repeat(32) };
+    world.settings = { ...SETTINGS, key: { open: 'new', secret: 'b2b2' } };
     await bg.setupChanged();
-    const sent = world.received.map(({ key, phase }) => [key.slice(-4), phase]);
+    const sent = world.received.map(({ as, phase }) => [as.key.open, phase]);
     expect(sent).toEqual([
-      ['a1a1', 'in_call'],
-      ['a1a1', 'none'],
-      ['b2b2', 'in_call'],
+      ['anna', 'in_call'],
+      ['anna', 'none'],
+      ['new', 'in_call'],
     ]);
   });
 
@@ -801,7 +798,7 @@ describe('the worker dying at any step', () => {
         reads: true,
         alarm: 0.5,
       });
-      expect(new Set(world.joins.map(({ key }) => key)).size).toBe(1);
+      expect(new Set(world.joins.map(({ as }) => JSON.stringify(as))).size).toBe(1);
       return { survived };
     });
   });

@@ -73,12 +73,12 @@ Leave **Allow edits by maintainers** ticked. Ask nobody for a review.
 
 Facts for likely questions:
 
-| Question                            | Answer                                                                                                                                                                                                               |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Why views that need no login?       | The extension has no account in Home Assistant. To report, a browser needs its own key of 256 random bits, of which only a fingerprint is kept. To join, it needs the code of an invitation, which ends after 7 days |
-| What can somebody do with a key?    | Change the sensors of that one browser. Nothing can be read or controlled there, and a message can be 4 KB at most                                                                                                   |
-| Is there something like it already? | No integration for Google Meet was found in Home Assistant or in the catalog on 30 December 2026                                                                                                                     |
-| Does it talk to a service?          | No. It answers the extension, polls nothing and has no requirements                                                                                                                                                  |
+| Question                            | Answer                                                                                                                                                                                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Why views that need no login?       | The extension has no account in Home Assistant. To report, a browser needs its own key, of which only the open half is kept. Messages are encrypted, also over http. To join, it needs the code of an invitation, which ends after 7 days |
+| What can somebody do with a key?    | Change the sensors of that one browser. Nothing can be read or controlled there, and a message can be 4 KB at most                                                                                                                        |
+| Is there something like it already? | No integration for Google Meet was found in Home Assistant or in the catalog on 30 December 2026                                                                                                                                          |
+| Does it talk to a service?          | No. It answers the extension, polls nothing and has no requirements                                                                                                                                                                       |
 
 ## When it is accepted
 

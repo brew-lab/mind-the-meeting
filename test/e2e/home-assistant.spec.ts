@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { BrowserContext } from '@playwright/test';
+import { newKeyPair } from '../../src/background/sealed';
 import type { HaPayload } from '../../src/shared/contract';
 import { launch } from '../support/browser';
 import {
@@ -14,7 +15,7 @@ import {
   story,
   toldIn,
 } from '../support/expected';
-import type { PretendHomeAssistant } from '../support/home-assistant';
+import { PretendHomeAssistant } from '../support/home-assistant';
 import type { Meet } from '../support/meet';
 import { KEY } from '../support/extension';
 import { expect, test } from '../support/test';
@@ -43,14 +44,21 @@ test('sends exactly what the contract says, and nothing that identifies you', as
 }) => {
   await extension.openMeet();
   await hears(home, lobby(true, true));
-  const [arrival] = home.arrivals;
-  expect(arrival?.method).toBe('POST');
-  expect(arrival?.path).toBe('/api/mind_the_meeting/report');
-  expect(JSON.parse(arrival?.text ?? '')).toEqual({ ...arrival?.payload, key: KEY });
-  expect(arrival?.headers.cookie).toBeUndefined();
-  expect(arrival?.headers.referer).toBeUndefined();
+  const [question, arrival] = home.arrivals;
+  for (const each of [question, arrival]) {
+    expect(each?.method).toBe('POST');
+    expect(each?.path).toBe('/api/mind_the_meeting/report');
+    expect(each?.headers.cookie).toBeUndefined();
+    expect(each?.headers.referer).toBeUndefined();
+  }
+  expect(JSON.parse(question?.text ?? '')).toEqual({ version: 1 });
+  expect(JSON.parse(arrival?.text ?? '')).toEqual({
+    version: 1,
+    key: KEY.open,
+    box: expect.any(String),
+  });
   const { sent_at, ...rest } = arrival?.payload ?? ({} as HaPayload);
-  expect(rest).toEqual({ version: 1, reason: 'change', ...lobby(true, true) });
+  expect(rest).toEqual({ reason: 'change', ...lobby(true, true) });
   expect(sent_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/);
   expect(Math.abs(Date.parse(sent_at) - (arrival?.at ?? 0))).toBeLessThan(2000);
   expect((await extension.status()).delivery.status).toBe('delivered');
@@ -185,6 +193,28 @@ for (const [mood, problem] of [
     await hears(home, inCall(true, true));
   });
 
+test("somebody else's device at the same address hears only the question who is there", async ({
+  extension,
+  home,
+}) => {
+  // It even has Mind the Meeting, as another home can that this laptop visits.
+  const other = await PretendHomeAssistant.start(await newKeyPair());
+  await extension.configure({ haUrl: other.url, outsideUrl: home.url });
+  const meet = await extension.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  await meet.click('camera');
+  await hears(home, inCall(true, false));
+  // Nor when it is the only one that can be reached.
+  await home.goAway();
+  await meet.click('mic');
+  await expect.poll(async () => (await extension.status()).delivery.status).toBe('failed');
+  await extension.tick();
+  await expect.poll(() => other.arrivals.length).toBeGreaterThan(1);
+  expect(new Set(other.arrivals.map(({ text }) => text))).toEqual(new Set(['{"version":1}']));
+  expect(other.payloads).toEqual([]);
+  await other.goAway();
+});
+
 test('before it is connected, it neither reads Meet nor tells anyone', async ({
   extension,
   home,
@@ -219,8 +249,8 @@ test('pausing during a call stops everything, and resuming tells the newest stat
   await extension.configure({ enabled: false });
   // One last message, so that a light does not stay on. After that, nothing.
   await hears(home, NOTHING);
+  expect(home.payloads.length).toBe(2);
   const { length } = home.arrivals;
-  expect(length).toBe(2);
 
   await meet.click('mic');
   await extension.tick();

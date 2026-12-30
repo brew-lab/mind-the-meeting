@@ -60,6 +60,7 @@ class Browser:
         self._store = _store_of(hass, self.id)
         self._listeners: list[Callable[[], None]] = []
         self._cancel_silence: CALLBACK_TYPE | None = None
+        self._heard = 0.0
         self.state = State()
 
     async def async_load(self) -> None:
@@ -83,8 +84,11 @@ class Browser:
         await self._store.async_remove()
 
     @callback
-    def receive(self, message: Message) -> None:
-        """Show what the browser says."""
+    def receive(self, message: Message, asked: float) -> bool:
+        """Show what the browser says, unless something newer overtook it. `asked` is when it got its challenge."""
+        if asked < self._heard:
+            return False
+        self._heard = asked
         known = message.phase != "unknown"
         active = message.phase != "none"
         self.stop()
@@ -100,6 +104,7 @@ class Browser:
                 reading_problem=not message.healthy,
             )
         )
+        return True
 
     @callback
     def listen(self, listener: Callable[[], None]) -> CALLBACK_TYPE:

@@ -1,0 +1,26 @@
+{
+  "home": {
+    "open": "BPfWMcvQ9ZjT0Jt/yZYAk5NnirRqja86hznZOz60fXEDMqiM5ujnGtlRVewvoD28x+UcBTraca7U1VN6TYdOg+E=",
+    "secret": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgTIyqO3Gvfou6I+cKAlR9244vIFYLckqzCgSZvOZHy26hRANCAAT31jHL0PWY09Cbf8mWAJOTZ4q0ao2vOoc52Ts+tH1xAzKojObo5xrZUVXsL6A9vMflHAU62nGu1NVTek2HToPh"
+  },
+  "browser": {
+    "open": "BObqoRkpRId6jpYRPpPtudK3iePYH6Y7HwBVEbhU9Iq5Qg/pnMKVRhP4TB7SShIYXoJChXDZi4vhsSiqBz6poTM=",
+    "secret": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg/pOMtnnuZqEzthJtiRd6r5lDPJXtpahHF9SahGCwoJihRANCAATm6qEZKUSHeo6WET6T7bnSt4nj2B+mOx8AVRG4VPSKuUIP6ZzClUYT+Ewe0koSGF6CQoVw2YuL4bEoqgc+qaEz"
+  },
+  "question": {
+    "message": {
+      "challenge": "c4tL0nGn3ssD03sN0tM4tt",
+      "phase": "in_call",
+      "camera": true,
+      "name": "Zoë"
+    },
+    "box": "JZfcwKfgY+nSCLJdB3spEivSab5wD24T6HhZCWozUGKQnZHr1IWA6p6T8ekQP87no1Si9x1vLGkbpI1RSUwIe3VnkZd/53k26EYx0R7iyjRrpgbtdPMhYzFQ27xMXnTgvoGNxWv5zn8K8DL4a4b7S4O5TD45zRMckkxyBiUbpdjMQ2MpNv8ygEl5KyhGskNaBFXM1tfKJdhKhImVdEsgiiWubfgrStvtOt8BkLZ3lLtqEnILsBKQHqYYJPafaPF4s74sw2Oo/+QgzB9hf73AaP8G8+4+Kt6v2oxPrWEqU55/dTbkHSJRq2XB4BgnUGkKfgoshhi0lA+8xPNXbFKbWG+PgsoFRdotjeRIm+9+fa31w/2B/FYCQQkIWD2b6jJ9nWsPhqJV1RxJ3PGBF2umkrLWEIng3KRl4PaMNK0cmb2MXsVPJWWZJZ1OZKWz4ZdVmMjxVV2rK+dzvboAZkq7Rl1+RUsRBVABgT6QYztt6cOXX/cZnayuOZIfhoBHmyluiY9m5QpJYglCajNmsQedCO83trk0MLcUwK1FVhrO+wGqVbd1XXV/wvKtrDi7isCfjvi7wPentLcl+OKtKjYQQNb6TkAsAWDX+GfGf6xGrKYYsdR5ck0N2DW7jnjX4Skq37hAWaipP9CUAAt7dmTfXEiyltxg3aPRpFjqHJ6N8dyaoxvPh91a1NX0/tIVF5cXaZTOsWVeW5N3c9+l8A=="
+  },
+  "answer": {
+    "message": {
+      "name": "Zoë",
+      "outside": "https://home.example"
+    },
+    "box": "xPvjhooxoJsFcEMtp7TDBDm3+Qc9r30pmjJJv1d2Fi52BN6gUlKBNN74NPGcFEQEzuMYICBH/L23JFfbfpD5T8GDOcj4YxbmvQ27W48e6/GFGDQ="
+  }
+}

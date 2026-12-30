@@ -94,14 +94,20 @@ Without such an address or a VPN, Home Assistant hears nothing about calls elsew
 The extension has no account in your Home Assistant. So `/api/mind_the_meeting/join` and `/api/mind_the_meeting/report` answer without a login, and
 check something else:
 
-- **To report, a browser needs its own key**, of 256 random bits. It can change its own sensors with it, and nothing else. Home
-  Assistant keeps only a fingerprint of the key.
+- **To report, a browser needs its own key.** It can change its own sensors with it, and nothing else. The secret half of the key
+  never leaves the browser. Home Assistant keeps the open half.
 - **To join, a browser needs the code from the invitation.** That has 10 random letters and digits (50 bits) and ends after 7
   days. Whoever has it can add a browser, or replace one if they know its name.
 - **Nothing else in Home Assistant can be read or controlled there.** A message can be 4 KB at most. The answer says whether it
   worked and, after joining, the name and your `https` address for outside.
 
-Over plain `http`, others on the same network can read the messages, and fake them.
+The messages are encrypted, also over plain `http`. Others on the same network can still see when a browser sends, which is mostly
+during calls. An invitation is safer from an `https` address: over plain `http`, somebody who can change the traffic while a browser
+connects could take the place of your Home Assistant.
+
+For this, the integration has a key of its own. It is in the configuration of Home Assistant, and so in every backup. Whoever has it
+can fake these sensors, and read messages that they recorded. To get a new one, remove Mind the Meeting, add it again, and connect
+every browser again.
 
 ## Keep call times out of the history
 

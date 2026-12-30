@@ -21,7 +21,7 @@ import { toSettings } from '../shared/settings';
 import { judge, type createRecorder } from '../diagnostics/recorder';
 import { cleanSigns } from '../diagnostics/signs';
 import { toBadge, type Badge } from './badge';
-import { isKey, join, newKey, post, toTarget, type Fetch, type Target } from './home-assistant';
+import { join, post, toTarget, type Say, type Target } from './home-assistant';
 import {
   CANNOT_TELL,
   couldBeMeeting,
@@ -39,6 +39,7 @@ import {
   type TabFacts,
   type Tabs,
 } from './merge';
+import { newKeyPair } from './sealed';
 import { createSender, EMPTY_OUTBOX, retryMinutes, type Extra, type Outbox } from './sender';
 
 const HEARTBEAT_MINUTES = 0.5;
@@ -77,7 +78,7 @@ export interface Ports {
   /** Puts the content script into a tab that is open. Rejects when that is impossible, as on an error page. */
   inject(id: number): Promise<void>;
   allowed(pattern: string): Promise<boolean>;
-  fetch: Fetch;
+  say: Say;
   /** Repeats `tick` at this interval, or stops it. Must not start over when the interval stays the same. */
   setTick(minutes: number | null): Promise<void>;
   /** Calls `refresh` once, unless the service worker dies first. Replaces an earlier one. */
@@ -134,7 +135,7 @@ export function createBackground(
 
   async function send(target: Target, payload: HaPayload): Promise<Delivery> {
     const last = ((await ports.session.get(KEYS.route)) as string | undefined) ?? null;
-    const { delivery, route } = await post(target, payload, last, ports.now, ports.fetch);
+    const { delivery, route } = await post(target, payload, last, ports.now, ports.say);
     // The goodbye after disconnecting must not bring the address back.
     if (route && route !== last && (await loadSettings()).haUrl)
       await ports.session.set(KEYS.route, route);
@@ -451,15 +452,20 @@ export function createBackground(
         Invitation | null | undefined;
       if (!invitation) return { result: 'no-invitation' };
       const settings = await loadSettings();
-      if (!isKey(settings.key)) {
-        settings.key = newKey();
+      if (!settings.key) {
+        settings.key = await newKeyPair();
         // Before asking: should the answer get lost, the next try gets the same name again instead of a second one.
         await ports.local.set(KEYS.settings, settings);
       }
       const { key } = settings;
-      const { answer, outside } = await join(invitation, { key, name, choice }, ports.fetch);
+      const { answer, outside, homeKey } = await join(invitation, { key, name, choice }, ports.say);
       if (answer.result !== 'accepted') return answer;
-      const connected = { haUrl: invitation.origin, outsideUrl: outside, name: answer.name };
+      const connected = {
+        haUrl: invitation.origin,
+        outsideUrl: outside,
+        name: answer.name,
+        homeKey,
+      };
       await ports.local.set(KEYS.settings, {
         ...settings,
         ...connected,

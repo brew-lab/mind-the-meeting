@@ -36,7 +36,7 @@ test('disconnecting during a call says goodbye, and leaves Meet alone', async ({
   expect(home.arrivals.length).toBe(length);
   expect(meet.console).toEqual([]);
   // Kept, so that Home Assistant recognises this browser when it comes back.
-  expect(await extension.everythingKept()).toContain(KEY);
+  expect(await extension.everythingKept()).toContain(KEY.secret);
 });
 
 test('a browser that was removed in Home Assistant is told so here', async ({

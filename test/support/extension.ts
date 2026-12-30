@@ -5,6 +5,7 @@ import { FILES, KEYS } from '../../src/shared/contract';
 import { addPseudoLanguages } from '../../scripts/pseudo';
 import { copyExtension, DRIVER_PAGE, launch, type ExtensionCopy } from './browser';
 import { Meet, type MeetOptions } from './meet';
+import { SEALED } from './sealed-home';
 
 declare global {
   namespace chrome {
@@ -19,7 +20,7 @@ declare global {
   }
 }
 
-export const KEY = '0123456789abcdef'.repeat(4);
+export const KEY = SEALED.browser;
 
 /** The content script for Meet, as the background registers it. */
 const READER = 'reader';
@@ -27,10 +28,18 @@ const READER = 'reader';
 /** Changes some settings and leaves the rest. `page` is any page of the extension. */
 export async function changeSettings(page: Page, settings: Partial<Settings>): Promise<void> {
   await page.evaluate(
-    async ([where, change, key, reader]) => {
+    async ([where, change, key, homeKey, reader]) => {
       const stored = (await chrome.storage.local.get(where))[where] as
         Partial<Settings> | undefined;
-      const next = { haUrl: '', outsideUrl: '', name: 'Anna', key, enabled: true, trying: false };
+      const next: Settings = {
+        haUrl: '',
+        outsideUrl: '',
+        name: 'Anna',
+        homeKey,
+        key,
+        enabled: true,
+        trying: false,
+      };
       Object.assign(next, stored, change);
       await chrome.storage.local.set({ [where]: next });
       // From here on, pages that load are read, or no longer are.
@@ -41,7 +50,7 @@ export async function changeSettings(page: Page, settings: Partial<Settings>): P
       }
       throw new Error('The background did not notice the settings');
     },
-    [KEYS.settings, settings, KEY, READER] as const,
+    [KEYS.settings, settings, KEY, SEALED.home.open, READER] as const,
   );
 }
 

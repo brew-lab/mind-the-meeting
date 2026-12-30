@@ -80,7 +80,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
   start. When the disk is full only that is lost, and everything is sent as usual.
 - After an install, update or browser start nothing is sent until the Meet tabs already open have been read. Otherwise an
   update during a call would say that the call is over.
-- Only `accepted` from Mind the Meeting itself counts as delivered. Anything else is a failure, shown as such and tried again, so nothing
+- Only `accepted` from the Home Assistant that it connected to counts as delivered. Anything else is a failure, shown as such and tried again, so nothing
   is lost while Home Assistant restarts. After `removed` there is nobody left to say goodbye to.
 - The extension's pages change settings by writing them to storage, and the background reacts to that. Storage is closed to
   content scripts, because the key is in it.
@@ -105,7 +105,8 @@ the `#`, so it is not sent when the page is opened and does not end up in logs.
    most.
 3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name. That is
    the consent: nothing is sent before, and nothing is read unless the user tries it first.
-4. The browser makes its own key of 256 bits and sends it with the code and the name. Home Assistant stores only its SHA-256.
+4. The browser makes its own key. It sends the open half with the code and the name, and learns the open half of Home Assistant's
+   key. See below.
 
 Why this and not something else:
 
@@ -129,29 +130,61 @@ Choices that follow:
 
 ## What goes over the line
 
-| Request                             | Body                                                                                           |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `POST /api/mind_the_meeting/join`   | `version`, `code`, `key`, `name`, `choice` (null, `replace` or `keep-both`)                    |
-| `POST /api/mind_the_meeting/report` | `version`, `key`, `reason`, `phase`, `in_call`, `lobby`, `camera`, `mic`, `healthy`, `sent_at` |
+Many homes reach Home Assistant only over plain `http`, and away from home something else can have the same address. So every
+message is sealed, whatever the address, and each takes two requests to `POST /api/mind_the_meeting/join` or `…/report`:
+
+| Request                                                      | Answer                                                          |
+| ------------------------------------------------------------ | --------------------------------------------------------------- |
+| `version`                                                    | `go-on`, with Home Assistant's `key` and a `challenge`          |
+| `version`, the browser's `key`, and a `box` with the message | `accepted`, with a `box` that only this Home Assistant can make |
+
+In the box is the challenge, and:
+
+| To       | Message                                                                      | Answer                                |
+| -------- | ---------------------------------------------------------------------------- | ------------------------------------- |
+| `join`   | `code`, `name`, `choice` (null, `replace` or `keep-both`)                    | `name`, and `outside` if there is one |
+| `report` | `reason`, `phase`, `in_call`, `lobby`, `camera`, `mic`, `healthy`, `sent_at` | nothing                               |
 
 Every answer is `{"app":"mind_the_meeting","result":…}`:
 
 | Result           | Status | Meaning                                                               |
 | ---------------- | ------ | --------------------------------------------------------------------- |
-| `accepted`       | 200    | Done. After joining also `name`, and `outside` if there is one        |
+| `go-on`          | 200    | Mind the Meeting is there, and this is its key                        |
+| `accepted`       | 200    | Done. Without the box it counts for nothing                           |
 | `not-understood` | 400    | Not a message of this version, so one of the two halves is too old    |
 | `no-invitation`  | 403    | The code is wrong or over                                             |
 | `taken`          | 409    | Somebody has this name                                                |
+| `too-late`       | 409    | The challenge was used, or is older than 10 seconds                   |
 | `removed`        | 410    | This key is not known                                                 |
 | `starting`       | 503    | Home Assistant is starting, or Mind the Meeting is switched off in it |
 
 A body may be 4 KB at most. The extension sends it as plain text, which spares a question beforehand (preflight).
+
+- **The box.** Both sides have a P-256 key and know the open half of the other's. ECDH, HKDF-SHA-256 and AES-256-GCM make a box of
+  that which only the two can make or open. These are the parts that push messages are sealed with (RFC 8291). Chrome has them in
+  Web Crypto, and Home Assistant in `cryptography`, which it needs itself. So there is no new requirement and no permission.
+- **Who is there.** Home Assistant's key comes from joining. When another key answers, the extension stops: that is somebody else's
+  home, or this one after Mind the Meeting was added anew. A device that has the address by chance hears `{"version":1}` and no more.
+- **Not again, and not later.** A challenge is random, works once and for 10 seconds. So a message that somebody recorded is not
+  believed, nor one from before the laptop slept, nor one that was overtaken. It needs no clock that is right and no number that
+  goes up, so neither a wrong clock nor a restored backup locks anybody out. Home Assistant keeps challenges only in memory.
+- **The answer** is sealed about the box that it answers. So nobody else can say that a message arrived.
+- **The length.** Every report is filled up to the same length, because `true` is shorter than `false`.
+- **Not encrypted:** the open halves, the refusals, and when something is sent. Heartbeats come only while something is on, so whoever
+  sees the traffic can tell that there is probably a call.
+- **Not solved:** somebody who can change the traffic while a browser joins over `http` can give it a key of their own. The page
+  behind the invitation comes over the same line, so a key in the link would not help either. Whoever has Home Assistant's half of the
+  secrets, from its files or a backup, can fake its browsers and read what they recorded.
+
+Considered and left out: trying the `http` address only at home (an extension cannot tell which network it is on), using only
+`https` (many homes have none), and signing the messages without hiding them (the same code, and the call is still readable).
 
 ## Home Assistant side
 
 - One entry is the household and holds the invitation. Every browser is a subentry with a device of its own.
 - Requests are taken from any network. Home Assistant can refuse those from outside, but it takes some home networks for
   outside ones (IPv6, VPNs). A key cannot be guessed, and all it allows is faking the sensors of one person.
+- The entry holds the secret half of the household's key, and every subentry the open half of a browser's.
 - A message with an unknown `version`, or with anything missing or of the wrong kind, is refused as a whole.
 - After 2 minutes without a message during a call or lobby, everything is cleared. Connection turns off first, so that an
   automation can tell "off" from "lost".

@@ -5,7 +5,7 @@ import type { HaPayload } from '../../src/shared/contract';
 import type { PretendHomeAssistant } from './home-assistant';
 
 /** The part of a payload that says what is going on. */
-export type Told = Omit<HaPayload, 'version' | 'reason' | 'sent_at'>;
+export type Told = Omit<HaPayload, 'reason' | 'sent_at'>;
 type Known = boolean | null;
 
 export const lobby = (mic: Known, camera: Known): Told => ({
@@ -55,8 +55,8 @@ export const CANNOT_TELL: Told = {
   healthy: false,
 };
 
-export function toldIn({ version, reason, sent_at, ...told }: HaPayload): Told {
-  void [version, reason, sent_at];
+export function toldIn({ reason, sent_at, ...told }: HaPayload): Told {
+  void [reason, sent_at];
   return told;
 }
 
