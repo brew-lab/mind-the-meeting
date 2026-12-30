@@ -28,7 +28,7 @@ It shows whether you are in a call, and whether your camera and microphone are o
 
 - **Google Meet in a browser tab**, on a computer, in Chrome, Edge or Brave. It has to be version 142 or newer. In Brave, the
   number of its Chromium version counts.
-- **[Home Assistant](https://www.home-assistant.io/) 2026.3 or newer**, and its administrator for a few minutes.
+- **[Home Assistant](https://www.home-assistant.io/) 2026.3 or newer**, and somebody who is an administrator in it.
 - **Something for Home Assistant to do with the news**, such as a lamp. A siren also works. We would ask the rest of the
   household first.
 
@@ -82,12 +82,12 @@ sensors, calls away from home, removing somebody, and what to do when something 
 | Whether your camera is on in Meet               | What anybody says, shows or types             |
 | Whether your microphone is on in Meet           | That you used the mute switch on your headset |
 
-When it cannot tell, it usually notices, and says "unknown".
+When it notices that it cannot tell, it says "unknown".
 
 - **Only Google Meet, and only in this browser.** Calls on your phone, in another browser or in another app go unnoticed.
 - **Google can change Meet at any time.** When Mind the Meeting notices that it can no longer read the page, it says "unknown",
   and not "off". Its button then shows a `!`, which you only see if you have pinned it.
-- **When the browser closes or the laptop sleeps**, Home Assistant clears the sensors after about two minutes.
+- **When the browser closes or the computer sleeps**, Home Assistant clears the sensors after about two minutes.
 - **A light that is off promises nothing.** It can also mean that the connection was lost.
 
 [What it can and cannot see](https://github.com/brew-lab/mind-the-meeting/blob/main/docs/limits.md) is the whole list. It also
@@ -100,7 +100,7 @@ explains the guided check: eight steps in a call of your own that show whether y
 - It sends your call status and the name you typed to the Home Assistant that you connect it to. It sends nothing to us, and we have
   no server that it could go to. There are no accounts, no analytics and no advertising.
 - It never sends or keeps meeting codes, other people's names, chat, sound or pictures.
-- Everyone who can sign in to that Home Assistant can see when you are in a call, and it keeps a history. You can
+- Everyone who can sign in to that Home Assistant can see when you are in a call, and it can keep a history. You can
   [keep calls out of the history](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
 - It encrypts what it sends, also when the address of your Home Assistant starts with `http`. Others on the same network can
   then still see when it sends, which is during calls and at every change. Connect on a network that you trust: somebody who

@@ -1,0 +1,61 @@
+---
+import type { Texts } from '../languages';
+import { REPOSITORY } from '../site';
+import Marked from './Marked.astro';
+
+interface Props {
+  texts: Texts['knowing'];
+}
+
+const { texts } = Astro.props;
+---
+
+<section class="knowing" aria-labelledby="knowing">
+  <div class="wide">
+    <h2 id="knowing">{texts.title}</h2>
+    <div class="windows">
+      <svg class="cord" viewBox="0 0 700 86" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M170 86 350 10l180 76"
+          fill="none"
+          stroke="var(--mark)"
+          stroke-width="7"
+          vector-effect="non-scaling-stroke"
+        ></path>
+      </svg>
+      <div class="panes">
+        <div class="pane">
+          <h3>{texts.knows.title}</h3>
+          <ul>
+            {texts.knows.list.map((text) => (
+              <li>{text}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="pane dark">
+          <h3>{texts.does_not_know.title}</h3>
+          <ul>
+            {texts.does_not_know.list.map((text) => (
+              <li>{text}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="columns">
+      {[texts.reads, texts.sends].map(({ title, text }) => (
+        <div>
+          <h3>{title}</h3>
+          {text.map((paragraph) => (
+            <p>
+              <Marked text={paragraph} />
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+    <a class="link" href={`${REPOSITORY}/blob/main/PRIVACY.md`}>
+      {texts.link}
+    </a>
+  </div>
+</section>

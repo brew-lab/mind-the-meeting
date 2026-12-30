@@ -1,0 +1,28 @@
+---
+import type { Texts } from '../languages';
+import Marked from './Marked.astro';
+
+interface Props {
+  texts: Texts['questions'];
+}
+
+const { texts } = Astro.props;
+---
+
+<section class="asking" aria-labelledby="questions">
+  <div class="wide">
+    <h2 id="questions">{texts.title}</h2>
+    <div class="columns questions">
+      {texts.list.map(({ question, answer }) => (
+        <div>
+          <h3>{question}</h3>
+          {answer.map((paragraph) => (
+            <p>
+              <Marked text={paragraph} />
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

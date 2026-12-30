@@ -1,0 +1,40 @@
+---
+/** What search engines read, and what is shown when somebody shares the page. */
+import { LANGUAGES, type Language } from '../languages';
+import { address, path } from '../site';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const { texts } = language;
+const others = LANGUAGES.filter(({ code }) => code !== language.code);
+---
+
+<meta name="description" content={texts.head.description} />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href={address(language.folder)} />
+{others.length > 0 && (
+  <>
+    {LANGUAGES.map(({ code, folder }) => (
+      <link rel="alternate" hreflang={code} href={address(folder)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={address()} />
+  </>
+)}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={texts.name} />
+<meta property="og:locale" content={texts.language.locale} />
+{others.map((other) => (
+  <meta property="og:locale:alternate" content={other.texts.language.locale} />
+))}
+<meta property="og:url" content={address(language.folder)} />
+<meta property="og:title" content={texts.head.social_title} />
+<meta property="og:description" content={texts.head.social_description} />
+<meta property="og:image" content={address(texts.language.social_image)} />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:image:alt" content={texts.head.social_image_alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="apple-touch-icon" href={path('touch-icon.png')} />

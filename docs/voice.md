@@ -45,6 +45,11 @@ never get a joke**, however good it is. Somebody is deciding there whether to tr
 6. **Limits are said as flatly as features.** No apology and no small print.
    - Do: _It does not notice the mute switch on your headset._
    - Do not: _Some headset functionality may not be fully supported at this time._
+7. **We do not know their home.** Say what Mind the Meeting does. Do not guess how somebody's Home Assistant is set up, what it runs
+   on, which computer they have or who lives there. A number that belongs to somebody else's software can change, so leave
+   it out.
+   - Do: _Everyone who can sign in can see it, now and in its history if it keeps one._
+   - Do not: _It normally keeps the history for 10 days._
 
 ## For everybody, in every language
 
@@ -87,11 +92,9 @@ The headline may be everywhere. Every other line has one home. Look here before 
 | A siren also works. We would ask the rest of the household first. | README, what you need                |
 | …that you are asleep, or that the wind did it.                    | Store, opening                       |
 | From the hall, a camera that is on looks exactly like…            | Website, under the headline          |
-| Every home with Home Assistant has somebody who looks after it.   | Website, set-up                      |
 | …which has never once asked whether this is a good time.          | Website, after the steps             |
 | Google moves buttons, and does not tell us first.                 | Website, questions                   |
 | …somebody in a towel ends up in a meeting.                        | Website, questions                   |
-| If it is off, knock anyway.                                       | Website, questions                   |
 | This page is not here. It may be in a meeting.                    | Website, page not found              |
 | The light above the stairs has a job.                             | `homeassistant/README.md`, the light |
 | As meetings go, it was a short one.                               | Guided check, at the end             |
@@ -99,7 +102,8 @@ The headline may be everywhere. Every other line has one home. Look here before 
 ## Before it goes out
 
 1. Take every joke out. Is anything missing that the reader needs? Put it back in plain words.
-2. Is each statement true in the code today? Check _never_, _only_, _nothing_ and _all_ twice.
+2. Is each statement true in the code today? Check _never_, _only_, _nothing_ and _all_ twice. _Normally_, _usually_ and _probably_
+   often mean that we are guessing.
 3. Which level is this place? Is there more than that allows?
 4. Does the joke laugh at a person, or is it used elsewhere? Cut it.
 5. Could any other product say this sentence? Then it says nothing. Write what this one does.

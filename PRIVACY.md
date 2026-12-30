@@ -120,14 +120,13 @@ The integration runs inside your Home Assistant. It answers the extension, and s
 - the code of the invitation, and until when it works;
 - the last state of each browser.
 
-It shows the state as sensors. Everyone who can sign in to that Home Assistant can see them. Home Assistant also keeps a
-history of its sensors, normally for ten days, which shows when you were in calls. You can [keep your calls out of
+It shows the state as sensors. Everyone who can sign in to that Home Assistant can see them. Home Assistant can also keep a history of its sensors, which shows when you were in calls. How long is set there. You can [keep your calls out of
 it](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
 
 **Disconnect** in the extension does not delete anything there. When somebody deletes a browser in Home Assistant, the integration
 deletes its name, key and last state. When the integration is removed, it deletes everything that it keeps.
 
-Home Assistant itself remembers the names of removed sensors for about 30 more days, and the person's name is part of them. Its log
+Home Assistant itself remembers the names of removed sensors for some time, and the person's name is part of them. Its log
 can contain that name too. The history and backups follow Home Assistant's own rules.
 
 What else happens there is up to whoever runs that Home Assistant. If that is not you, ask them.

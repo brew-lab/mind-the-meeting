@@ -32,6 +32,12 @@ jobs:
       - name: Set up Bun and install the packages
         uses: ./.github/actions/bun-setup
 
+      # oxlint looks at the website's code too, and needs its packages to know the types.
+      - name: Install the packages of the website
+        uses: ./.github/actions/bun-setup
+        with:
+          folder: site
+
       # For ruff, which `bun run lint` starts with uvx.
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -93,6 +99,37 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # The website is a package of its own. Only its packages are installed here, so it cannot come to need those of the root.
+  # Not on main: site.yml tests it there, and a release of the extension does not have to wait for it.
+  website:
+    name: Website
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun and install the packages
+        uses: ./.github/actions/bun-setup
+        with:
+          folder: site
+
+      - name: Types
+        run: bun run check
+
+      - name: Build the website
+        run: bun run build
+
+      - name: Test the built pages
+        run: bun run test
 
   # The oldest Home Assistant is the one in hacs.json, the current one is in test/homeassistant/requirements.txt. The next
   # one, as long as it is a beta, is tried in validate.yml, where it holds nobody up.

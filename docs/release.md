@@ -12,7 +12,7 @@ A box is something that a person does. **By itself** marks what the workflows do
 | The first item in the store, its listing and its first publication | Every test, on each pull request and on `main`                |
 | Settings of the repository, and making it public                   | The tag, the release on GitHub and its zip                    |
 | Changes to the store's listing and data questions                  | Sending later versions to the store, which publishes them     |
-| The request to the catalog                                         | The website, after a change in `site/`                        |
+| The request to the catalog                                         | The website, after a change in it or in the extension's texts |
 | Merging a new version                                              | A look at new rules and the next Home Assistant, twice a week |
 
 ## 1. Get the extension's permanent ID
@@ -27,7 +27,7 @@ is done by hand.
 - [ ] Put the key on one line into `key` in `src/manifest.json`.
 - [ ] Put the ID into `custom_components/mind_the_meeting/join.html`, `test/support/browser.ts` and
       `test/homeassistant/test_mind_the_meeting.py`.
-- [ ] On the branch `launch`, which has the README and the website for the day of part 5, replace `{{STORE_URL}}` with
+- [ ] On the branch `launch`, which has the README for the day of part 5, replace `{{STORE_URL}}` with
       `https://chromewebstore.google.com/detail/<ID>`.
 - [ ] `bun run check`. Then remove the extension from your own browser and load it again, because its ID has changed.
 
@@ -49,8 +49,7 @@ is done by hand.
 ## 3. Make it public
 
 - [ ] Replace `{{DATE}}` in `PRIVACY.md` with today's date: from now on, others can read the policy. After that,
-      `git grep -nE '\{\{[A-Z_]+\}\}' -- ':!docs/release.md' ':!site'` must find nothing. The website has its own, for the branch
-      `launch`.
+      `git grep -nE '\{\{[A-Z_]+\}\}' -- ':!docs'` must find nothing.
 - [ ] `gh repo edit "$R" --visibility public --accept-visibility-change-consequences`
 - [ ] **Security.** Under **Settings > Advanced Security**, turn on **Private vulnerability reporting**, which `SECURITY.md` promises, and
       the alerts of Dependabot. Turn on secret scanning with push protection.
@@ -61,8 +60,8 @@ is done by hand.
 - [ ] **Merging:** only by rebase. Delete branches after merging.
 - [ ] Run **Validate** by hand, and run the failed **Release** again. Both must be green, without ignoring anything.
 - [ ] **Rules for `main`,** after that first green run: a pull request, a linear history, no force pushes, and these checks: "Checks",
-      "Browser tests", "Home Assistant (oldest)", "Home Assistant (current)" and "Hassfest". "Marketplace" is not required for merging,
-      because its servers are not ours. It does hold up a release.
+      "Browser tests", "Website", "Home Assistant (oldest)", "Home Assistant (current)" and "Hassfest". "Marketplace" is not required
+      for merging, because its servers are not ours. It does hold up a release.
 - [ ] **Rules for tags** that start with `v`: nobody can move or delete them.
 - [ ] **Website:** under **Settings > Pages**, choose **GitHub Actions** as the source and run the workflow **Website**. Put
       `https://brew-lab.github.io/mind-the-meeting/` into the repository's **About**.
@@ -89,7 +88,8 @@ All of this is by hand, also the publication. The texts and pictures for the fie
 - [ ] **Submit for review.** To choose the day yourself, untick automatic publishing. An approved version that waits longer than 30
       days becomes a draft again. A review usually takes days, and can take weeks.
 - [ ] When it is approved, publish it.
-- [ ] Merge the branch `launch`: the README and the website then send people to the store.
+- [ ] On the branch `launch`, put the address of the store page into `IN_STORE` in `site/src/site.ts`, and merge the branch. The
+      README and the website then send people to the store.
 - [ ] Release once more, with `bun run bump minor`. Home Assistant shows the README of the newest full release, and not the one on `main`.
 
 If the store refuses `externally_connectable`, appeal first. Otherwise remove it: people can still connect by pasting the link on the
@@ -121,7 +121,8 @@ the catalog, so nothing waits for this.
 
 When it is accepted:
 
-- [ ] Take the sentences about the GitHub account out of the starting page, `README.md`, `homeassistant/README.md` and the website.
+- [ ] Take the sentences about the GitHub account out of the starting page, `README.md`, `homeassistant/README.md` and the website
+      (`site/src/texts`).
 
 ## 8. Every release after that
 

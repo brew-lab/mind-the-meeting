@@ -1,5 +1,9 @@
 name: Bun setup
 description: Bun and the packages, for each job that runs our TypeScript.
+inputs:
+  folder:
+    description: The folder with the package.json to install
+    default: .
 runs:
   using: composite
   steps:
@@ -10,6 +14,7 @@ runs:
     # npm refuses some downloads now and then (403). Bun keeps those that it did get, so another go only fetches the rest.
     - name: Install the packages
       shell: bash
+      working-directory: ${{ inputs.folder }}
       run: |
         for wait in 15 30; do
           bun install --frozen-lockfile && exit 0

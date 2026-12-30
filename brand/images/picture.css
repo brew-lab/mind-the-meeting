@@ -1,7 +1,7 @@
 /* What the pictures share. The scene is drawn in each file, the things in it are in parts/. */
 @font-face {
   font-family: 'Google Sans Flex';
-  src: url('../../site/fonts/google-sans-flex.woff2') format('woff2');
+  src: url('../../site/public/fonts/google-sans-flex.woff2') format('woff2');
   font-weight: 400 700;
   font-display: block;
 }

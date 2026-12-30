@@ -52,10 +52,8 @@ In the lobby, camera and microphone show what you would join with. For "people c
 attribute `status` of the camera.
 
 - **Off** means that Mind the Meeting looked, and it is off.
-- **Unknown** means that it could not tell. Treat it as "maybe on". Only **Connection** is normally unknown between calls,
-  because the extension has nothing to say then.
-- **Off, and Connection is off too**, means that the messages stopped during a call: the browser closed, the laptop went to
-  sleep or the network failed. Home Assistant clears the sensors after two minutes. The camera may still be on. The next message, or
+- **Unknown** means that it could not tell. Treat it as "maybe on". Between calls, only **Connection** is unknown, because the extension has nothing to say then.
+- **Off, and Connection is off too**, means that the messages stopped during a call: the browser closed, the computer went to sleep or the network failed. Home Assistant clears the sensors after two minutes. The camera may still be on. The next message, or
   **Send a test** in Mind the Meeting's settings, ends that.
 
 In your own automations:
@@ -157,5 +155,5 @@ Mind the Meeting**.
 address, the extension cannot use that address, even after you accepted the warning. Open Home Assistant at another one, and use
 the invitation from there.
 
-**Reading problem says Problem.** Google probably changed Meet. The other sensors turn unknown and do not guess. Run the guided
+**Reading problem says Problem.** The extension has trouble reading Meet's page, for example because Google changed it. The other sensors turn unknown and do not guess. Run the guided
 check in Mind the Meeting's settings to see what it can still read.
