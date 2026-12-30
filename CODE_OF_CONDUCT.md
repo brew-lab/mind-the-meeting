@@ -36,7 +36,12 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at security@thisisbrew.com. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement through GitHub. Please do not open a public issue for it:
+
+- **A comment, issue or pull request in this repository.** Open the menu with the three dots (`…`) next to it, choose **Report content**, and then **Report to repository admins**. Only the community leaders see that report.
+- **Something you cannot report there, or a community leader.** Choose **Report abuse to GitHub Support** in the same place, or use [GitHub's own form](https://support.github.com/contact/report-abuse). GitHub then looks at it, and not us.
+
+All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

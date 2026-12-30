@@ -81,6 +81,7 @@ jobs:
 
       # Home Assistant offers the newest full release as an update, and asks for a restart after it. A new version in which
       # only the extension changed goes out as a pre-release, which it leaves alone. The next full one has everything.
+      # The README counts too, because Home Assistant shows the one of the newest full release.
       # `gh` publishes once the zip is attached, and takes the draft away again when that fails.
       - name: Tag it and publish the release
         env:
@@ -91,7 +92,7 @@ jobs:
           bun scripts/version.ts --notes "$VERSION" > "$notes"
           options=()
           last=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
-          if [ -n "$last" ] && [ -z "$(git diff -I '^ *"version": ' "$last" HEAD -- custom_components hacs.json)" ]; then
+          if [ -n "$last" ] && [ -z "$(git diff -I '^ *"version": ' "$last" HEAD -- custom_components hacs.json README.md)" ]; then
             options+=(--prerelease)
             printf '\n%s\n' 'Only the browser extension changed, so Home Assistant does not offer this as an update.' >> "$notes"
           fi

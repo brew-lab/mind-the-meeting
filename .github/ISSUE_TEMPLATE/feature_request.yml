@@ -5,7 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Mind the Meeting is about Google Meet in the browser and tells Home Assistant four things: in a call, in the lobby, camera, microphone. It stays small on purpose, so the problem helps us more than the solution.
+        Mind the Meeting is about Google Meet in the browser, and tells Home Assistant four things: in a call, in the lobby, camera, microphone. It stays small on purpose, so the problem helps us more than the solution.
+
+        Issues are public. Leave out names, addresses and invitation links.
 
   - type: textarea
     id: problem

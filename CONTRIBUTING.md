@@ -16,11 +16,28 @@ bun run check
 ```
 
 `bun run check` runs everything that a pull request has to pass, except the two checks of Home Assistant itself. The
-[README](README.md) has the separate commands, and `bun run lint:fix` repairs most of what the style checks find.
+separate commands are below, and `bun run lint:fix` repairs most of what the style checks find.
 `bun run test:ha:oldest` and `bun run test:ha:beta` try the integration on other versions of Home Assistant.
 
 [`docs/design.md`](docs/design.md) has the promises that every change must keep, and the reasons behind most choices.
 [`docs/meet-evidence.md`](docs/meet-evidence.md) has what is known about Meet's page.
+
+### Try your copy in a browser
+
+1. `bun run dev` builds into `dist/`, and again on every change.
+2. Open `chrome://extensions`, turn on **Developer mode** and leave it on.
+3. Choose **Load unpacked** and pick `dist`. After a new build, press the reload button on the extension's card.
+
+With the code in WSL and the browser on Windows, copy `dist` to a folder of Windows and load that one.
+
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `bun run typecheck` | Checks the types                                                |
+| `bun run test`      | Unit tests                                                      |
+| `bun run test:e2e`  | Browser tests, with a pretend Meet and a pretend Home Assistant |
+| `bun run test:hook` | Proves that the guided check changes nothing for Meet's page    |
+| `bun run test:ha`   | The integration, in a Home Assistant that exists only in memory |
+| `bun run package`   | The zip for the store, see [Releasing](docs/release.md)         |
 
 ## Translating
 

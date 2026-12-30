@@ -5,9 +5,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        Google changes Meet now and then, and Mind the Meeting reads its buttons. The guided check shows what it could not read, and its report is what we repair it from.
+        Google changes Meet now and then, and Mind the Meeting reads its buttons. The guided check shows what it could not read, and its report is what we repair it from. You do not need Home Assistant for it.
 
-        Click the Mind the Meeting button, choose **Guided check**, follow the steps, and choose **Save report** at the end. The report has no meeting codes, names or words from the page. It is a text file, so you can look before you send it.
+        Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Then choose **Guided check**, follow the steps, and choose **Save report** at the end. The report has no meeting codes, names or words from the page. It is a text file, so you can look before you send it.
+
+        Issues are public. Leave out names, addresses and invitation links.
 
   - type: textarea
     id: what
@@ -29,7 +31,7 @@ body:
     id: browser
     attributes:
       label: Browser and system
-      placeholder: Chrome 160 on Windows 11
+      placeholder: Chrome 161 on Windows 11
     validations:
       required: true
 

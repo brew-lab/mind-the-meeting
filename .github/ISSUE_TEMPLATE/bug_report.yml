@@ -2,6 +2,11 @@ name: Something else is broken
 description: Setting up, connecting, sensors, the light, or anything else
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Leave out names, addresses and invitation links.
+
   - type: dropdown
     id: part
     attributes:
@@ -36,9 +41,9 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Mind the Meeting's is on the browser's extensions page. Home Assistant's is under Settings > About.
+      description: The extension's version is on your browser's extensions page. Home Assistant's is under Settings > About.
       placeholder: |
-        Mind the Meeting 0.4.0, Chrome 160 on Windows 11
+        Mind the Meeting 0.4.0, Chrome 161 on Windows 11
         Home Assistant 2026.12.4, Mind the Meeting integration 0.4.0
     validations:
       required: true

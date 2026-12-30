@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security problem
     url: https://github.com/brew-lab/mind-the-meeting/security/advisories/new
     about: Please report it in private, not in an issue.
+  - name: Set-up, sensors and troubleshooting
+    url: https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#troubleshooting
+    about: What to do when the invitation, the connection or a sensor does not work.
