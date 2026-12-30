@@ -239,8 +239,10 @@ on a page. Sizes and states are those of Material 3. The colours are our own, so
 - **Font.** Google Sans Flex, under the SIL Open Font License, in `static/fonts/`. It is cut down to weights 400 to 700 and to
   Latin letters, and every other script gets the system's font. Its ligatures are left out, because some of them draw Google's
   logo.
-- **Symbols.** Google's Material Symbols Rounded, under the Apache License, all in `static/symbols/rounded.svg`. Those that point
-  somewhere have the class `directional`, which turns them round in languages from right to left.
+- **Symbols.** Google's Material Symbols Rounded, under the Apache License, all in `static/symbols/rounded.svg`. The build
+  puts them into every page as `#symbol-` and Google's name: from a file of their own, Chrome sometimes never finished loading
+  them, and it does not show a popup that is still loading. Those that point somewhere have the class `directional`, which turns
+  them round in languages from right to left.
 - **Names and addresses** keep their own direction inside a sentence: `apart()` marks them, and `write()` puts them into a `bdi`.
 
 Both licences have to be in the extension, and `bun run package` fails without them. The integration has a copy of the one for the

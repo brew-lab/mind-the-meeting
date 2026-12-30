@@ -38,9 +38,9 @@ export function write(into: Element, text: string): void {
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** Puts one of Google's symbols into the `use` of an icon. */
+/** Puts one of Google's symbols, which the build adds to every page, into the `use` of an icon. */
 export function draw(icon: Element, symbol: string): void {
-  icon.querySelector('use')!.setAttribute('href', `symbols/rounded.svg#${symbol}`);
+  icon.querySelector('use')!.setAttribute('href', `#symbol-${symbol}`);
 }
 
 function newIcon(symbol: string): SVGElement {

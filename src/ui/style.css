@@ -623,6 +623,7 @@ details > :not(summary) {
 .popup {
   display: flow-root; /* So that the margin of #broken stays inside. */
   inline-size: 20rem;
+  min-block-size: 18rem; /* The browser shows it before the background has answered, and would show a dot. */
   font: var(--body-medium);
 }
 

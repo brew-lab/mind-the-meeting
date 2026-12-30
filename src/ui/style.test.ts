@@ -114,9 +114,14 @@ test('every symbol is there once, and none for nothing', () => {
     ([, id]) => id!,
   );
   expect(names.length).toBe(new Set(names).size);
-  const inPages = [...ui.matchAll(/rounded\.svg#([\w-]+)/g)].map(([, name]) => name!);
+  const inPages = [...ui.matchAll(/#symbol-([\w-]+)/g)].map(([, name]) => name!);
   expect(inPages.filter((name) => !names.includes(name))).toEqual([]);
   expect(names.filter((name) => !inPages.includes(name) && !ui.includes(`'${name}'`))).toEqual([]);
+});
+
+test('no page waits for a file with pictures, because Chrome shows no popup that is still loading', () => {
+  expect(ui).not.toMatch(/<use\s+href="(?!#symbol-)/);
+  expect(ui).not.toContain('.svg#');
 });
 
 test("the invitation's page has the same symbols, and passes on their licence", () => {

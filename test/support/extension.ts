@@ -167,6 +167,31 @@ export class Extension {
     return page;
   }
 
+  /**
+   * Opens the popup itself, as a click on the button does, and closes it again. Returns the sizes that it was seen in, which
+   * are none when it never appeared.
+   */
+  async peekAtPopup(): Promise<{ width: number; height: number }[]> {
+    return this.driver.evaluate(async () => {
+      const popup = () => chrome.extension.getViews({ type: 'popup' })[0];
+      const seen: { width: number; height: number }[] = [];
+      // Never answers for a popup that does not appear.
+      void chrome.action.openPopup().catch(() => undefined);
+      for (const start = performance.now(); performance.now() - start < 700;) {
+        const view = popup();
+        const last = seen.at(-1);
+        if (view?.document.visibilityState === 'visible') {
+          const { innerWidth: width, innerHeight: height } = view;
+          if (width !== last?.width || height !== last.height) seen.push({ width, height });
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2));
+      }
+      popup()?.close();
+      while (popup()) await new Promise((resolve) => setTimeout(resolve, 10));
+      return seen;
+    });
+  }
+
   configure(settings: Partial<Settings>): Promise<void> {
     return changeSettings(this.driver, settings);
   }
