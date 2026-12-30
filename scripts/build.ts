@@ -33,6 +33,10 @@ const copies: Record<string, string> = {
   'src/ui/check.html': 'check.html',
   'src/ui/style.css': 'style.css',
   'static/icons': 'icons',
+  'static/mark.svg': 'mark.svg',
+  // Each with its licence, which package.ts looks for.
+  'static/fonts': 'fonts',
+  'static/symbols': 'symbols',
 };
 
 export async function build({ pseudo = false } = {}): Promise<void> {
@@ -65,9 +69,11 @@ if (import.meta.main) {
 
   if (process.argv.includes('--watch')) {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    watch(resolve(root, 'src'), { recursive: true }, () => {
+    const rebuild = () => {
       clearTimeout(timer);
       timer = setTimeout(() => void build(options).catch((error) => console.error(error)), 100);
-    });
+    };
+    for (const folder of ['src', 'static'])
+      watch(resolve(root, folder), { recursive: true }, rebuild);
   }
 }

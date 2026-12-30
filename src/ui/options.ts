@@ -1,10 +1,10 @@
 /** The starting page, which opens by itself after installing, and the settings once connected. */
-import { FILES, KEYS, type Settings } from '../shared/contract';
+import { FILES, KEYS, type Delivery, type Settings } from '../shared/contract';
 import { readLink } from '../shared/invitation';
 import { DISCONNECTED } from '../shared/settings';
 import { t } from '../shared/words';
 import { CONNECT, INSTALL } from './install';
-import { ask, busy, element, fillPage, openCheck } from './page';
+import { apart, ask, busy, element, fillPage, openCheck, say, write } from './page';
 import { loadSettings, saveSettings } from './settings';
 import { describeTest } from './wording';
 
@@ -13,17 +13,13 @@ const request = element<HTMLTextAreaElement>('request');
 
 function render({ haUrl, name, enabled, trying }: Settings): void {
   const connected = haUrl !== '';
-  element('start').hidden = connected;
+  for (const id of ['about', 'start', 'have-link']) element(id).hidden = connected;
   element('connected').hidden = !connected;
   element('check').hidden = !connected && !trying;
-  element('origin').textContent = t('start_sends_to', haUrl, name);
+  write(element('origin'), t('start_sends_to', apart(haUrl), apart(name)));
   element('paused').hidden = enabled;
   element('try').textContent = t(trying ? 'try_stop' : 'try_start');
   say('try-how', trying ? t('start_try_how') : '');
-}
-
-function say(id: string, text: string): void {
-  element(id).textContent = text;
 }
 
 const ANSWERS = { me: 'for-me', someone: 'for-someone' } as const;
@@ -41,7 +37,7 @@ async function copyRequest(): Promise<void> {
     () => false,
   );
   if (!copied) request.select();
-  say('copied', t(copied ? 'start_copied' : 'start_copy_yourself'));
+  say('copied', t(copied ? 'start_copied' : 'start_copy_yourself'), copied ? 'good' : 'note');
 }
 
 /** For when the page behind the link cannot reach Mind the Meeting. */
@@ -50,18 +46,22 @@ async function followLink(): Promise<void> {
   if (!invitation) {
     link.setAttribute('aria-invalid', 'true');
     link.focus();
-    say('link-result', t('start_link_wrong'));
+    say('link-result', t('start_link_wrong'), 'note');
     return;
   }
   await chrome.storage.session.set({ [KEYS.invitation]: invitation });
   location.href = FILES.connect;
 }
 
+async function sayDelivery(delivery: Delivery | null): Promise<void> {
+  if (!delivery) return say('test-result', t('not_answering'), 'note');
+  const text = describeTest(delivery, (await loadSettings()).haUrl);
+  say('test-result', text, delivery.status === 'delivered' ? 'good' : 'note');
+}
+
 async function test(): Promise<void> {
   say('test-result', t('start_testing'));
-  const { haUrl } = await loadSettings();
-  const delivery = await ask({ type: 'send-test' }).catch(() => null);
-  say('test-result', delivery ? describeTest(delivery, haUrl) : t('not_answering'));
+  await sayDelivery(await ask({ type: 'send-test' }).catch(() => null));
 }
 
 async function disconnect(): Promise<void> {
@@ -69,7 +69,7 @@ async function disconnect(): Promise<void> {
   // Makes the background say goodbye before this page says that it is done.
   await ask({ type: 'send-test' }).catch(() => null);
   say('test-result', '');
-  say('disconnected', t('start_disconnected'));
+  say('disconnected', t('start_disconnected'), 'good');
   element('start-heading').focus();
 }
 
@@ -81,8 +81,7 @@ async function toggleTrying(): Promise<void> {
 /** Says what is wrong before anyone presses a button. */
 async function warnWhenBroken(): Promise<void> {
   const { configured, delivery } = await ask({ type: 'get-status' });
-  if (!configured || delivery.status !== 'failed') return;
-  say('test-result', describeTest(delivery, (await loadSettings()).haUrl));
+  if (configured && delivery.status === 'failed') await sayDelivery(delivery);
 }
 
 async function start(): Promise<void> {
@@ -110,7 +109,7 @@ async function start(): Promise<void> {
     if (KEYS.settings in changes) render(await loadSettings());
   });
   render(await loadSettings());
-  await warnWhenBroken().catch(() => say('test-result', t('not_answering')));
+  await warnWhenBroken().catch(() => sayDelivery(null));
 }
 
 void start();

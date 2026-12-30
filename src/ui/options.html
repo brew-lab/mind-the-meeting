@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title data-i18n="app_name"></title>
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="options.js"></script>
@@ -11,17 +18,23 @@
   <body class="options" hidden>
     <main>
       <header>
-        <h1 data-i18n="start_title"></h1>
-        <p data-i18n="start_about"></p>
+        <div class="title">
+          <img src="mark.svg" alt="" width="40" height="40" />
+          <h1 data-i18n="start_title"></h1>
+        </div>
+        <p id="about" data-i18n="start_about"></p>
       </header>
 
       <section id="start" aria-labelledby="start-heading" hidden>
-        <h2 id="start-heading" tabindex="-1" data-i18n="start_connect"></h2>
         <p id="disconnected" role="status"></p>
-        <p data-i18n="start_who"></p>
-        <div class="actions">
+        <div class="notice">
+          <h2 id="start-heading" tabindex="-1" data-i18n="start_connect"></h2>
+          <p data-i18n="start_who"></p>
+        </div>
+        <div class="buttons">
           <button
             id="me"
+            class="button outlined"
             type="button"
             aria-expanded="false"
             aria-controls="for-me"
@@ -29,6 +42,7 @@
           ></button>
           <button
             id="someone"
+            class="button outlined"
             type="button"
             aria-expanded="false"
             aria-controls="for-someone"
@@ -36,42 +50,98 @@
           ></button>
         </div>
 
-        <div id="for-me" class="steps" hidden>
+        <div id="for-me" class="card" hidden>
           <ol>
             <li>
               <p data-i18n="start_install"></p>
-              <a
-                id="install"
-                class="button primary"
-                target="_blank"
-                rel="noreferrer"
-                data-i18n="start_install_link"
-              ></a>
+              <a id="install" class="button filled" target="_blank" rel="noreferrer">
+                <svg class="icon directional" aria-hidden="true">
+                  <use href="symbols/rounded.svg#open_in_new" />
+                </svg>
+                <span data-i18n="start_install_link"></span>
+              </a>
               <p class="quiet" data-i18n="start_install_needs"></p>
             </li>
             <li>
               <p data-i18n="start_open_link"></p>
-              <a id="connect" target="_blank" rel="noreferrer" data-i18n="start_installed"></a>
+              <a id="connect" class="button outlined" target="_blank" rel="noreferrer">
+                <svg class="icon directional" aria-hidden="true">
+                  <use href="symbols/rounded.svg#open_in_new" />
+                </svg>
+                <span data-i18n="start_installed"></span>
+              </a>
             </li>
           </ol>
         </div>
 
-        <div id="for-someone" class="steps" hidden>
+        <div id="for-someone" class="card" hidden>
           <ol>
             <li>
               <label for="request" data-i18n="start_send"></label>
-              <textarea id="request" readonly></textarea>
-              <button id="copy" type="button" data-i18n="start_copy"></button>
+              <div class="field"><textarea id="request" dir="auto" readonly></textarea></div>
+              <button id="copy" class="button filled" type="button">
+                <svg class="icon" aria-hidden="true">
+                  <use href="symbols/rounded.svg#content_copy" />
+                </svg>
+                <span data-i18n="start_copy"></span>
+              </button>
               <p id="copied" role="status"></p>
             </li>
             <li data-i18n="start_open_theirs"></li>
           </ol>
         </div>
 
-        <details>
-          <summary data-i18n="start_have_link"></summary>
-          <form id="link-form" novalidate>
-            <label for="link" data-i18n="start_link"></label>
+        <div id="trying" class="card">
+          <h3 data-i18n="start_try"></h3>
+          <p id="try-how" role="status"></p>
+          <button id="try" class="button outlined" type="button"></button>
+        </div>
+      </section>
+
+      <section id="connected" aria-labelledby="connected-heading" hidden>
+        <div class="notice">
+          <h2 id="connected-heading" data-i18n="start_connected"></h2>
+          <p id="origin"></p>
+        </div>
+        <div class="buttons">
+          <button id="test" class="button outlined" type="button" data-i18n="start_test"></button>
+          <button
+            id="disconnect"
+            class="button"
+            type="button"
+            data-i18n="start_disconnect"
+          ></button>
+        </div>
+        <p id="test-result" role="status"></p>
+        <p id="paused" class="note" hidden>
+          <svg class="icon" role="img" data-i18n-aria-label="note">
+            <use href="symbols/rounded.svg#error" />
+          </svg>
+          <span data-i18n="start_paused"></span>
+        </p>
+      </section>
+
+      <section id="check" class="card" aria-labelledby="check-heading" hidden>
+        <h2 id="check-heading" data-i18n="start_check"></h2>
+        <p data-i18n="start_check_about"></p>
+        <button id="open-check" class="button outlined" type="button">
+          <svg class="icon directional" aria-hidden="true">
+            <use href="symbols/rounded.svg#checklist" />
+          </svg>
+          <span data-i18n="start_check_open"></span>
+        </button>
+      </section>
+
+      <details id="have-link" hidden>
+        <summary>
+          <span data-i18n="start_have_link"></span>
+          <svg class="icon" aria-hidden="true">
+            <use href="symbols/rounded.svg#keyboard_arrow_down" />
+          </svg>
+        </summary>
+        <form id="link-form" novalidate>
+          <label class="field">
+            <span data-i18n="start_link"></span>
             <input
               id="link"
               type="text"
@@ -82,34 +152,11 @@
               spellcheck="false"
               aria-describedby="link-result"
             />
-            <button type="submit" data-i18n="start_link_go_on"></button>
-            <p id="link-result" role="status"></p>
-          </form>
-        </details>
-
-        <div id="trying">
-          <h3 data-i18n="start_try"></h3>
-          <button id="try" type="button"></button>
-          <p id="try-how" role="status"></p>
-        </div>
-      </section>
-
-      <section id="connected" aria-labelledby="connected-heading" hidden>
-        <h2 id="connected-heading" data-i18n="start_connected"></h2>
-        <p id="origin"></p>
-        <p id="paused" class="note" data-i18n="start_paused" hidden></p>
-        <div class="actions">
-          <button id="test" type="button" data-i18n="start_test"></button>
-          <button id="disconnect" type="button" data-i18n="start_disconnect"></button>
-        </div>
-        <p id="test-result" role="status"></p>
-      </section>
-
-      <section id="check" aria-labelledby="check-heading" hidden>
-        <h2 id="check-heading" data-i18n="start_check"></h2>
-        <p data-i18n="start_check_about"></p>
-        <button id="open-check" type="button" data-i18n="start_check_open"></button>
-      </section>
+          </label>
+          <p id="link-result" role="status"></p>
+          <button class="button filled" type="submit" data-i18n="start_link_go_on"></button>
+        </form>
+      </details>
     </main>
   </body>
 </html>

@@ -4,77 +4,111 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title data-i18n="check_title"></title>
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="check.js"></script>
   </head>
   <body class="check" hidden>
     <main>
-      <p id="broken" class="note" role="alert" hidden></p>
+      <p id="broken" role="alert"></p>
 
       <section id="intro" hidden>
-        <h1 tabindex="-1" data-i18n="guided_check"></h1>
+        <div class="notice">
+          <h1 tabindex="-1" data-i18n="guided_check"></h1>
+        </div>
         <p data-i18n="check_about"></p>
-        <label class="choice">
+        <label class="card choice">
           <input id="headset" type="checkbox" />
-          <span>
-            <span data-i18n="check_headset"></span>
-            <small id="headset-about"></small>
-          </span>
+          <span data-i18n="check_headset"></span>
+          <span id="headset-about" class="quiet"></span>
         </label>
-        <button id="start" class="primary" type="button" data-i18n="check_start"></button>
+        <div class="buttons">
+          <button id="start" class="button filled" type="button" data-i18n="check_start"></button>
+        </div>
       </section>
 
       <section id="prepare" hidden>
-        <h1 tabindex="-1" data-i18n="check_open_meet"></h1>
-        <p data-i18n="check_open_meet_why"></p>
-        <p data-i18n="check_open_meet_stop"></p>
+        <div class="notice">
+          <h1 tabindex="-1" data-i18n="check_open_meet"></h1>
+          <p data-i18n="check_open_meet_stop"></p>
+        </div>
         <p id="headset-reminder"></p>
+        <div class="buttons">
+          <button id="prepared" class="button filled" type="button" data-i18n="check_done"></button>
+        </div>
+        <p id="not-loaded" class="note" role="alert" hidden>
+          <svg class="icon" role="img" data-i18n-aria-label="note">
+            <use href="symbols/rounded.svg#error" />
+          </svg>
+          <span data-i18n="check_not_loaded"></span>
+        </p>
+        <p id="only-new" class="quiet" data-i18n="check_open_meet_why"></p>
         <p class="quiet" data-i18n="check_open_meet_window"></p>
-        <p id="not-loaded" class="note" role="alert" data-i18n="check_not_loaded" hidden></p>
-        <button id="prepared" class="primary" type="button" data-i18n="check_done"></button>
       </section>
 
       <section id="steps" hidden>
-        <p id="step-count" class="quiet"></p>
-        <h1 id="instruction" tabindex="-1"></h1>
-        <div class="actions">
-          <button id="done" class="primary" type="button"></button>
-          <button id="continue" type="button" data-i18n="check_go_on"></button>
+        <div class="notice" role="status">
+          <p id="step-before" class="spoken"></p>
+          <p id="step-count" class="quiet"></p>
+          <h1 id="instruction" tabindex="-1"></h1>
+        </div>
+        <div class="buttons">
+          <button id="done" class="button filled" type="button"></button>
+          <button
+            id="continue"
+            class="button outlined"
+            type="button"
+            data-i18n="check_go_on"
+          ></button>
         </div>
         <p id="step-result" role="status"></p>
       </section>
 
       <section id="finished" hidden>
-        <h1 id="summary" tabindex="-1"></h1>
-        <p id="conclusion"></p>
-        <div class="actions">
-          <button id="save" class="primary" type="button" data-i18n="check_save"></button>
-          <button id="restart" type="button" data-i18n="check_restart"></button>
+        <div class="notice">
+          <h1 id="summary" tabindex="-1"></h1>
+          <p id="conclusion"></p>
         </div>
-        <details>
-          <summary data-i18n="signs"></summary>
-          <p data-i18n="signs_about"></p>
-          <ul id="signs"></ul>
-        </details>
+        <div class="buttons">
+          <button id="save" class="button filled" type="button" data-i18n="check_save"></button>
+          <button
+            id="restart"
+            class="button outlined"
+            type="button"
+            data-i18n="check_restart"
+          ></button>
+        </div>
         <p class="quiet" data-i18n="check_report_about"></p>
       </section>
 
       <ol id="results" class="results" hidden></ol>
-      <button id="stop" class="link" type="button" data-i18n="check_stop" hidden></button>
+      <button id="stop" class="button" type="button" data-i18n="check_stop" hidden></button>
+
+      <details id="more" hidden>
+        <summary>
+          <span data-i18n="signs"></span>
+          <svg class="icon" aria-hidden="true">
+            <use href="symbols/rounded.svg#keyboard_arrow_down" />
+          </svg>
+        </summary>
+        <p class="quiet" data-i18n="signs_about"></p>
+        <ul id="signs"></ul>
+      </details>
     </main>
 
     <template id="result">
       <li>
-        <svg class="mark" viewBox="0 0 16 16" aria-hidden="true">
-          <circle class="mark-open" cx="8" cy="8" r="5.5" />
-          <circle class="mark-current" cx="8" cy="8" r="2.5" />
-          <path class="mark-matched" d="m3 8.5 3.5 3.5L13 4.5" />
-          <path class="mark-unmatched" d="m4 4 8 8M12 4l-8 8" />
-        </svg>
+        <svg class="icon" aria-hidden="true"><use /></svg>
         <span class="result-name"></span>
         <span class="result-text"></span>
-        <small class="result-detail"></small>
+        <span class="result-detail"></span>
       </li>
     </template>
   </body>

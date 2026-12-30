@@ -57,8 +57,10 @@ describe('the pages', () => {
       [...childNodes].filter(({ nodeType }) => nodeType === 3).map((node) => node.textContent),
     );
     expect(words.filter((text) => text.trim())).toEqual([]);
-    for (const name of ['aria-label', 'title', 'placeholder', 'alt'])
+    for (const name of ['aria-label', 'title', 'placeholder'])
       expect([name, all.filter((each) => each.hasAttribute(name)).length]).toEqual([name, 0]);
+    // An empty one is right for a picture that says nothing.
+    expect(all.filter((each) => each.getAttribute('alt')).map(String)).toEqual([]);
     // Shown once the texts are in it. A text replaces whatever is inside its element.
     expect(document.body.hidden).toBe(true);
     expect(all.filter((each) => each.matches('[data-i18n] *')).map(String)).toEqual([]);
@@ -113,6 +115,9 @@ test('every English text is explained to translators', () => {
   }
 });
 
+/** How often something is kept together, whichever way the language runs. */
+const isolated = (text: string) => text.split(/\u2068[^\u2069]*\$[^\u2069]*\u2069/).length;
+
 /** What is wrong with a translation. What it leaves out is shown in English. */
 function mistakes(folder: string, messages: Messages): string[] {
   const forms = /_(zero|one|two|few|many)$/;
@@ -129,6 +134,8 @@ function mistakes(folder: string, messages: Messages): string[] {
       return `${key} does not use its placeholders`;
     if (text.message.split('**').length !== original.message.split('**').length)
       return `${key} has other marks for bold`;
+    if (isolated(text.message) !== isolated(original.message))
+      return `${key} lost the marks that keep a name together`;
     return [];
   });
   if (messages.language?.message !== folder.replace('_', '-'))
@@ -162,6 +169,10 @@ describe('translations', () => {
         settings_few: { message: 'Ustawienia' },
         check_matched_other: { message: 'Zgadza się $MATCHED$', placeholders },
         connect_done: { message: 'Połączono jako $NAME$' },
+        connect_preview: {
+          message: 'Home Assistant użyje nazwy „$NAME$ Google Meet”.',
+          placeholders: english.connect_preview.placeholders,
+        },
         start_open_link: { message: 'Otwórz ten link.' },
         extension_description: { message: 'o'.repeat(133) },
       }),
@@ -169,6 +180,7 @@ describe('translations', () => {
       'settings_few is not a text',
       'check_matched_other does not use its placeholders',
       'connect_done has other placeholders',
+      'connect_preview lost the marks that keep a name together',
       'start_open_link has other marks for bold',
       'language is another one',
       'extension_description is too long for the store',

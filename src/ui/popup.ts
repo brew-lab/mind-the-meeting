@@ -1,6 +1,6 @@
-import { FILES, MEET_MATCH, type Broadcast, type Status } from '../shared/contract';
+import { FILES, MEET_MATCH, type Broadcast, type Device, type Status } from '../shared/contract';
 import { sentences, t } from '../shared/words';
-import { ask, element, fillPage, openCheck } from './page';
+import { apart, ask, draw, element, fillPage, openCheck, say, write } from './page';
 import { loadSettings, saveSettings } from './settings';
 import { describeDelivery, describeStatus, sayWhen, type DeviceView } from './wording';
 
@@ -13,33 +13,47 @@ function render(status: Status): void {
   const view = describeStatus(status);
   element('title').textContent = view.title;
   element('detail').textContent = view.detail;
-  renderPane(element('camera'), view.camera);
-  renderPane(element('mic'), view.mic);
+  renderLamp('camera', view.camera);
+  renderLamp('mic', view.mic);
 
   const { configured, trying } = status;
   const reads = configured || trying;
   for (const id of ['reading', 'open-check']) element(id).hidden = !reads;
-  element('access').hidden = status.meetAllowed || !reads;
+  element('allow').hidden = status.meetAllowed || !reads;
   element('setup').hidden = reads;
   element('trying').hidden = !trying;
   element('sending').hidden = !configured;
   enabled.checked = status.enabled;
   renderDelivery(status);
 
-  element('broken').hidden = true;
+  say('broken', '');
   element('content').hidden = false;
 }
 
-function renderPane(pane: HTMLElement, { device, live, text }: DeviceView): void {
-  pane.dataset.device = device;
-  pane.toggleAttribute('data-live', live);
-  pane.querySelector('.pane-text')!.textContent = text;
+/** What the two windows show while they are not lit. */
+const SYMBOLS: Record<'camera' | 'mic', Record<Device, string>> = {
+  camera: { on: 'videocam', off: 'videocam_off', unknown: 'help' },
+  mic: { on: 'mic', off: 'mic_off', unknown: 'help' },
+};
+
+/**
+ * Draws on the side that is meant. The other one keeps what it shows, because it is seen until the leaf has passed. So
+ * screen readers get neither side, but the word alone, which is right at once.
+ */
+function renderLamp(name: 'camera' | 'mic', { device, live, text }: DeviceView): void {
+  const lamp = element(name);
+  lamp.querySelector('.spoken')!.textContent = text;
+  lamp.toggleAttribute('data-live', live);
+  const side = lamp.querySelector<HTMLElement>(live ? '.leaf' : '.face')!;
+  side.querySelector('span')!.textContent = text;
+  if (live) return;
+  side.dataset.device = device;
+  draw(side, SYMBOLS[name][device]);
 }
 
 function renderDelivery(status: Status): void {
-  const line = element('delivery');
-  line.textContent = deliveryText(status);
-  line.className = status.enabled && status.delivery.status === 'failed' ? 'note' : 'quiet';
+  const failed = status.enabled && status.delivery.status === 'failed';
+  say('delivery', deliveryText(status), failed ? 'note' : 'small');
 }
 
 function deliveryText({ delivery, enabled }: Status): string {
@@ -52,12 +66,15 @@ function deliveryText({ delivery, enabled }: Status): string {
 
 async function refresh(): Promise<void> {
   try {
-    render(await ask({ type: 'get-status' }));
-    const { haUrl, name } = await loadSettings();
-    element('connection').textContent = t('popup_sends_to', haUrl, name);
+    // Both before anything is shown, or the popup would grow while it opens.
+    const [status, { haUrl, name }] = await Promise.all([
+      ask({ type: 'get-status' }),
+      loadSettings(),
+    ]);
+    write(element('connection'), t('popup_sends_to', apart(haUrl), apart(name)));
+    render(status);
   } catch {
-    element('broken').textContent = t('not_answering');
-    element('broken').hidden = false;
+    say('broken', t('not_answering'), 'note');
     element('content').hidden = true;
   }
 }

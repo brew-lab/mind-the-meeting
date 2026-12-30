@@ -4,35 +4,63 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title data-i18n="connect_title"></title>
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="connect.js"></script>
   </head>
   <body class="connect" hidden>
     <main>
+      <div id="sender" class="title" hidden>
+        <img src="mark.svg" alt="" width="32" height="32" />
+        <p data-i18n="app_name"></p>
+      </div>
+
       <section id="nothing" hidden>
-        <h1 tabindex="-1" data-i18n="connect_nothing"></h1>
-        <p data-i18n="connect_nothing_why"></p>
+        <div class="notice">
+          <h1 tabindex="-1" data-i18n="connect_nothing"></h1>
+          <p data-i18n="connect_nothing_why"></p>
+        </div>
+        <div class="buttons">
+          <button id="leave" class="button filled" type="button" data-i18n="connect_close"></button>
+        </div>
       </section>
 
       <section id="ask" hidden>
-        <h1 tabindex="-1" data-i18n="connect_ask"></h1>
-        <p id="origin" class="address" dir="ltr"></p>
-        <p class="note" data-i18n="connect_only_if"></p>
-        <p id="already" hidden></p>
+        <div class="title">
+          <img src="mark.svg" alt="" width="32" height="32" />
+          <h1 tabindex="-1" data-i18n="connect_ask"></h1>
+        </div>
+        <p class="notice address">
+          <svg class="icon" aria-hidden="true"><use href="symbols/rounded.svg#home" /></svg>
+          <bdi id="origin" dir="ltr"></bdi>
+        </p>
+        <p data-i18n="connect_only_if"></p>
+        <p id="exposed" class="note" hidden>
+          <svg class="icon" role="img" data-i18n-aria-label="note">
+            <use href="symbols/rounded.svg#error" />
+          </svg>
+          <span data-i18n="connect_exposed"></span>
+        </p>
 
         <h2 data-i18n="connect_knows"></h2>
         <ul>
           <li data-i18n="connect_knows_call"></li>
           <li data-i18n="connect_knows_devices"></li>
         </ul>
-        <p data-i18n="connect_privacy"></p>
-        <p id="plain" data-i18n="connect_plain" hidden></p>
-        <p id="exposed" class="note" data-i18n="connect_exposed" hidden></p>
+        <p class="quiet" data-i18n="connect_privacy"></p>
+        <p id="plain" class="quiet" data-i18n="connect_plain" hidden></p>
+        <p id="already" class="quiet"></p>
 
         <form id="form" novalidate>
-          <div>
-            <label for="name" data-i18n="connect_name"></label>
+          <label class="field">
+            <span data-i18n="connect_name"></span>
             <input
               id="name"
               type="text"
@@ -41,37 +69,48 @@
               autocomplete="given-name"
               aria-describedby="preview result"
             />
-            <p id="preview" class="quiet"></p>
-          </div>
-          <div class="actions">
-            <button id="connect" class="primary" type="submit" data-i18n="connect_yes"></button>
-            <button id="cancel" type="button" data-i18n="connect_no"></button>
+          </label>
+          <p id="preview" class="small"></p>
+          <p id="result" role="status"></p>
+          <div class="buttons">
+            <button id="cancel" class="button" type="button" data-i18n="connect_no"></button>
+            <button
+              id="connect"
+              class="button filled"
+              type="submit"
+              data-i18n="connect_yes"
+            ></button>
           </div>
         </form>
-        <p id="result" role="status"></p>
       </section>
 
       <section id="taken" hidden>
-        <h1 id="taken-heading" tabindex="-1"></h1>
-        <p data-i18n="connect_taken_you"></p>
+        <div class="notice">
+          <h1 id="taken-heading" tabindex="-1"></h1>
+          <p data-i18n="connect_taken_you"></p>
+        </div>
         <div class="answers">
           <button id="replace" type="button">
             <span data-i18n="connect_replace"></span>
-            <small data-i18n="connect_replace_about"></small>
+            <span class="quiet" data-i18n="connect_replace_about"></span>
           </button>
           <button id="keep-both" type="button">
             <span data-i18n="connect_keep_both"></span>
-            <small id="keep-both-as"></small>
+            <span id="keep-both-as" class="quiet"></span>
           </button>
-          <button id="rename" type="button" data-i18n="connect_rename"></button>
+          <button id="rename" type="button"><span data-i18n="connect_rename"></span></button>
         </div>
         <p id="taken-result" role="status"></p>
       </section>
 
       <section id="done" hidden>
-        <h1 id="done-heading" tabindex="-1"></h1>
+        <div class="notice">
+          <h1 id="done-heading" tabindex="-1"></h1>
+        </div>
         <p data-i18n="connect_done_about"></p>
-        <button id="close" class="primary" type="button" data-i18n="connect_close"></button>
+        <div class="buttons">
+          <button id="close" class="button filled" type="button" data-i18n="connect_close"></button>
+        </div>
       </section>
     </main>
   </body>

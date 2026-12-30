@@ -10,6 +10,9 @@ import { build } from './build';
 /** Made up for development, before the store gave the extension an ID. */
 const STAND_IN_ID = 'mkmmjpfkkhkefjddniepaihhmjmddidc';
 
+/** Google's font and symbols may only be passed on together with these. */
+const LICENCES = ['fonts/OFL.txt', 'symbols/LICENSE.txt'];
+
 const root = resolve(import.meta.dir, '..');
 const isDraft = process.argv.includes('--draft');
 
@@ -46,5 +49,13 @@ try {
   await Bun.$`python3 -m zipfile -c ${zip} .`.cwd(folder);
 } finally {
   await rm(folder, { recursive: true });
+}
+
+const packed = await Bun.$`python3 -m zipfile -l ${zip}`.text();
+const missing = LICENCES.filter((path) => !packed.includes(path));
+if (missing.length) {
+  await rm(zip);
+  console.error(`Not packed, because these licences are missing:\n- ${missing.join('\n- ')}`);
+  process.exit(1);
 }
 console.log(`packed ${zip}`);

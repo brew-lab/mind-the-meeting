@@ -16,7 +16,7 @@ import {
   type Stage,
   type StepText,
 } from './check-steps';
-import { ask, element, fillPage, write } from './page';
+import { ask, draw, element, fillPage, say, write } from './page';
 import { isoDay } from './wording';
 
 const STAGES: readonly Stage[] = ['intro', 'prepare', 'steps', 'finished'];
@@ -38,11 +38,14 @@ function render(): void {
   const stage = recorded === 'prepare' && prepared ? 'steps' : recorded;
   for (const name of STAGES) element(name).hidden = name !== stage;
   element('results').hidden = stage !== 'steps' && stage !== 'finished';
+  element('more').hidden = stage !== 'finished';
   element('stop').hidden = stage !== 'steps' && stage !== 'prepare';
-  element('broken').hidden = true;
+  say('broken', '');
 
   element('headset-reminder').hidden = !status.pretendHeadset;
+  // One of the two, because the warning says it again.
   element('not-loaded').hidden = !warned || status.hooked;
+  element('only-new').hidden = !element('not-loaded').hidden;
   if (stage === 'steps') renderStep();
   if (stage === 'finished') {
     renderConclusion();
@@ -62,13 +65,19 @@ function currentStep(): StepText | null {
 function renderStep(): void {
   const current = currentStep();
   if (!current) return;
-  element('step-count').textContent = t('check_step', STEPS.indexOf(current) + 1, STEPS.length);
-  element('instruction').textContent = t(current.instruction);
   element('done').textContent = t(unmatched ? 'check_again' : 'check_done');
   element('continue').hidden = !unmatched;
-  element('step-result').textContent = unmatched
-    ? sentences(t('check_step_wrong'), describeMismatch(unmatched))
-    : previousResult(current);
+  if (unmatched)
+    return say(
+      'step-result',
+      sentences(t('check_step_wrong'), describeMismatch(unmatched)),
+      'note',
+    );
+  say('step-result', '');
+  // Read out as a whole, because the focus stays on the button. Everybody else sees the result in the list.
+  element('step-before').textContent = previousResult(current);
+  element('step-count').textContent = t('check_step', STEPS.indexOf(current) + 1, STEPS.length);
+  element('instruction').textContent = t(current.instruction);
 }
 
 function previousResult(current: StepText): string {
@@ -105,7 +114,13 @@ async function renderSigns(): Promise<void> {
   );
 }
 
-type Mark = 'current' | 'matched' | 'unmatched' | 'open';
+const MARKS = {
+  current: 'radio_button_checked',
+  matched: 'check_circle',
+  unmatched: 'error',
+  open: 'radio_button_unchecked',
+};
+type Mark = keyof typeof MARKS;
 
 function renderResults(current: StepText | null): void {
   const results = latestResults(status.steps);
@@ -125,6 +140,7 @@ function resultItem(name: string, mark: Mark, words: string, detail = ''): HTMLE
   const template = document.querySelector<HTMLTemplateElement>('#result')!;
   const item = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
   item.dataset.mark = mark;
+  draw(item, MARKS[mark]);
   if (mark === 'current') item.setAttribute('aria-current', 'step');
   item.querySelector('.result-name')!.textContent = name;
   item.querySelector('.result-text')!.textContent = words;
@@ -156,9 +172,10 @@ async function act(action: Action, button?: HTMLElement): Promise<void> {
   }
 }
 
+/** Below the button that was pressed, so that it stays where it is. */
 function complain(about: Plain): void {
-  element('broken').textContent = t(about);
-  element('broken').hidden = false;
+  if (shown) element(shown).querySelector('.buttons')!.after(element('broken'));
+  say('broken', t(about), 'note');
 }
 
 async function start(): Promise<Plain | void> {

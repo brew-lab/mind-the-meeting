@@ -4,8 +4,20 @@ import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type BrowserContext } from '@playwright/test';
+import { FILES } from '../../src/shared/contract';
 
 const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
+
+/**
+ * What each page is shown in. The browser makes a popup 600 high at most. On Windows, the frame of a window takes 16 of its
+ * width and up to 80 of its height, so a window of 480 x 760 has about this much inside.
+ */
+export const SIZES = {
+  [FILES.popup]: { width: 320, height: 600 },
+  [FILES.options]: { width: 720, height: 760 },
+  [FILES.connect]: { width: 464, height: 680 },
+  [FILES.check]: { width: 404, height: 560 },
+};
 
 /** An empty page inside the extension from which tests can use chrome.* without any of our own pages running. */
 export const DRIVER_PAGE = 'driver.html';

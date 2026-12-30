@@ -37,6 +37,7 @@ With the code in WSL and the browser on Windows, copy `dist` to a folder of Wind
 | `bun run test:e2e`  | Browser tests, with a pretend Meet and a pretend Home Assistant |
 | `bun run test:hook` | Proves that the guided check changes nothing for Meet's page    |
 | `bun run test:ha`   | The integration, in a Home Assistant that exists only in memory |
+| `bun run looks`     | Pictures of every page in every state, in `test-results/looks/` |
 | `bun run package`   | The zip for the store, see [Releasing](docs/release.md)         |
 
 ## Translating

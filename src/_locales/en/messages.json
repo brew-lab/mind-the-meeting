@@ -602,8 +602,8 @@
     "description": "An error under the field \"Your name\"."
   },
   "connect_preview": {
-    "message": "Home Assistant will call it \"$NAME$ Google Meet\".",
-    "description": "Under the field \"Your name\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is.",
+    "message": "Home Assistant will call it \"\u2068$NAME$ Google Meet\u2069\".",
+    "description": "Under the field \"Your name\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is. The invisible characters around it, \\u2068 and \\u2069, keep it together in languages from right to left.",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -650,8 +650,8 @@
     "description": "A button. This browser gets a name of its own."
   },
   "connect_keep_both_about": {
-    "message": "This is another computer. It gets a number, such as \"$NAME$ 2\".",
-    "description": "In the button \"Keep both\".",
+    "message": "This is another computer. It gets a number, such as \"\u2068$NAME$ 2\u2069\".",
+    "description": "In the button \"Keep both\". The invisible characters around the name, \\u2068 and \\u2069, keep it together with its number in languages from right to left.",
     "placeholders": {
       "name": {
         "content": "$1",
