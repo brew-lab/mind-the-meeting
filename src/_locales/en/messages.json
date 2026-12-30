@@ -450,7 +450,7 @@
     "description": "After pressing \"Copy the message\"."
   },
   "start_copy_yourself": {
-    "message": "Copy the marked text yourself, for example with Ctrl+C.",
+    "message": "Copy the marked text yourself.",
     "description": "After pressing \"Copy the message\", when the browser did not allow it."
   },
   "start_open_theirs": {
@@ -574,7 +574,7 @@
     "description": "In the list under \"What it will know\". \"There\" is in Google Meet."
   },
   "connect_privacy": {
-    "message": "Everyone who can sign in to this Home Assistant can see this, and it keeps a history. It never gets meeting codes, other people's names, sound or pictures. Mind the Meeting reads nothing from Meet before you connect, unless you try it first.",
+    "message": "Everyone who can sign in to this Home Assistant can see this, and it can keep a history. It never gets meeting codes, other people's names, sound or pictures. Mind the Meeting reads nothing from Meet before you connect, unless you try it first.",
     "description": "What people agree to when they connect, so keep it exact. \"Try it first\" is what the button \"Try it here first\" does."
   },
   "connect_plain": {
@@ -724,7 +724,7 @@
     "description": "Under \"Open a new meeting, or reload your Meet tab\"."
   },
   "check_open_meet_window": {
-    "message": "A click on Meet can hide this window. Alt+Tab or the taskbar brings it back.",
+    "message": "A click on Meet can hide this window. You'll find it among your open windows.",
     "description": "Under \"Open a new meeting, or reload your Meet tab\"."
   },
   "check_not_loaded": {

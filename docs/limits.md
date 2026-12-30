@@ -30,7 +30,7 @@ When it notices that something cannot be read, it says "unknown", and not "off".
   microphone or camera that was made elsewhere may show only when you return to the tab.
 - **When the connection is lost for about ten seconds**, Meet takes the call off its page until it is back. Meanwhile the answer is
   "unknown". This comes from Meet's code. We have not seen it in a real call.
-- **When the browser closes or the laptop sleeps**, nobody is left to say that the call is over. Home Assistant clears the
+- **When the browser closes or the computer sleeps**, nobody is left to say that the call is over. Home Assistant clears the
   sensors by itself after two minutes without a message, whatever the camera does.
 - **When Home Assistant cannot be reached**, for example away from home, it hears nothing until it can be.
 - **Leaving a call** is reported after about two seconds, because Meet's page sometimes redraws itself. Other changes are usually

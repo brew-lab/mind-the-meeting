@@ -42,7 +42,7 @@ TO TELL YOUR HOME
 You need Home Assistant 2026.3 or newer, and the free Mind the Meeting integration in it. One person adds that, once.
 
 1. Add the extension. Its starting page opens.
-2. Follow that page to add the integration, or to ask the person who looks after such things in your home.
+2. Follow that page to add the integration, or to ask whoever looks after Home Assistant in your home.
 3. Open the link that is shown at the end and choose "Connect this computer". In the window that opens, type your name and choose "Connect".
 
 Each person connects their own computer, and gets sensors of their own. They need no account for that.
@@ -52,7 +52,7 @@ WHAT IT READS AND SENDS
 
 It reads nothing until you connect it or try it. Then it reads Meet's page, to see whether you are in a call or about to join one, and whether your camera and microphone are on.
 
-Once you have connected it, it sends that, and the name you typed, to the Home Assistant that you connected it to. It sends nothing to us. Everyone who can sign in there can see it, and a history of it is kept there. What it sends is encrypted, also when the address starts with http. Others on the same network can then still see when it sends, which is during calls and at every change. You are told so before you connect.
+Once you have connected it, it sends that, and the name you typed, to the Home Assistant that you connected it to. It sends nothing to us. Everyone who can sign in there can see it, and it can keep a history. What it sends is encrypted, also when the address starts with http. Others on the same network can then still see when it sends, which is during calls and at every change. You are told so before you connect.
 
 It never sends or keeps meeting codes, other people's names, chat, sound or pictures. It has no analytics and no advertising. It stops reading when you disconnect.
 
