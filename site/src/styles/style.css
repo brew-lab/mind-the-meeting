@@ -53,6 +53,8 @@
 }
 
 html {
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Safari on a phone knows no other name. */
+  -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
@@ -65,6 +67,7 @@ body {
     system-ui,
     sans-serif;
   overflow-wrap: break-word;
+  text-wrap: pretty; /* Inherited by all that is read, lists too. Keeps a single word off the last line. */
 }
 
 h1,
@@ -94,9 +97,9 @@ h3 {
   line-height: 1.35;
 }
 
+/* About 75 letters in a line, or the eye loses its place on the way back. */
 p {
-  max-inline-size: 38em;
-  text-wrap: pretty;
+  max-inline-size: 33em;
 }
 
 img,
@@ -147,6 +150,7 @@ section {
   font-size: 1rem;
   line-height: 1.5;
   text-align: center;
+  text-wrap: balance;
   text-decoration: none;
 }
 
@@ -325,14 +329,20 @@ section {
 }
 
 .words p {
-  max-inline-size: 34em;
-  text-wrap: balance;
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 .words .note {
+  text-wrap: balance;
   font-size: 0.9375rem;
+}
+
+/* Only where all of it is short. Chrome balances six lines at most, and may leave one word on the last of a longer text. */
+@media (width >= 56em) {
+  .words p {
+    text-wrap: balance;
+  }
 }
 
 .scene .button {
@@ -597,6 +607,7 @@ h1 {
 .doors p {
   grid-row: 3;
   margin-block-start: 0.75rem;
+  text-wrap: balance;
   font-weight: 500;
   font-size: 1rem;
   line-height: 1.4;
@@ -661,6 +672,11 @@ h1 {
 
 .steps p {
   margin-block-start: 0.5rem;
+}
+
+/* Further apart than a heading and its text, or two paragraphs look like one. */
+:is(.steps, .columns) p + p {
+  margin-block-start: 0.75rem;
 }
 
 .steps .aside {
@@ -922,7 +938,6 @@ h1 {
 }
 
 .bottom p {
-  max-inline-size: 60em;
   color: var(--on-surface-variant);
 }
 

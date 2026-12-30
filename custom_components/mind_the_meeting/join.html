@@ -52,12 +52,16 @@
       [hidden] {
         display: none !important;
       }
+      html {
+        -webkit-text-size-adjust: 100%; /* An iPhone on its side makes letters larger, but not the height of lines. Safari has no other name. */
+      }
       body {
         margin: 0;
         background: var(--surface);
         color: var(--on-surface);
         font: var(--body-large);
         overflow-wrap: anywhere; /* and not break-word, or a long word makes its card wider than the page */
+        text-wrap: pretty; /* Inherited by all that is read. Keeps a single word off the last line. */
       }
       main,
       header,
@@ -79,6 +83,7 @@
       }
       h2 {
         font: var(--title-medium);
+        text-wrap: balance;
       }
       strong {
         font-weight: 700;
@@ -107,7 +112,6 @@
       }
       .notice h1 {
         font: var(--title-large);
-        letter-spacing: -0.01em;
       }
       .card {
         padding: 1rem;
@@ -160,6 +164,7 @@
         color: var(--primary);
         font: var(--label-large);
         text-align: center;
+        text-wrap: balance;
         text-decoration: none;
         cursor: pointer;
         transition:
@@ -512,8 +517,9 @@
        * in which no extension can be seen, also when it is there. Loading once more gets a window of our own.
        */
       function hasBorrowedWindow() {
-        const [{ type }] = performance.getEntriesByType('navigation');
-        return opener && !globalThis.chrome?.runtime && type === 'navigate';
+        // Some browsers keep it to themselves how a page was opened.
+        const [how] = performance.getEntriesByType('navigation');
+        return opener && !globalThis.chrome?.runtime && how?.type === 'navigate';
       }
 
       async function waitForExtension() {

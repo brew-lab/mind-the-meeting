@@ -1,5 +1,6 @@
 {
   "config": {
+    "step": {},
     "create_entry": {
       "default": "No computer is connected yet. Open **Mind the Meeting** here, and choose **Connect a computer**."
     }
