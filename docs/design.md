@@ -81,7 +81,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 - After an install, update or browser start nothing is sent until the Meet tabs already open have been read. Otherwise an
   update during a call would say that the call is over.
 - Only `accepted` from the Home Assistant that it connected to counts as delivered. Anything else is a failure, shown as such and tried again, so nothing
-  is lost while Home Assistant restarts. After `removed` there is nobody left to say goodbye to.
+  is lost while Home Assistant restarts. That includes `removed`, because away from home another one can say it.
 - The extension's pages change settings by writing them to storage, and the background reacts to that. Storage is closed to
   content scripts, because the key is in it.
 - The script that reads Meet is registered when a browser is connected or the user tries it first, and unregistered when
@@ -164,17 +164,22 @@ A body may be 4 KB at most. The extension sends it as plain text, which spares a
   that which only the two can make or open. These are the parts that push messages are sealed with (RFC 8291). Chrome has them in
   Web Crypto, and Home Assistant in `cryptography`, which it needs itself. So there is no new requirement and no permission.
 - **Who is there.** Home Assistant's key comes from joining. When another key answers, the extension stops: that is somebody else's
-  home, or this one after Mind the Meeting was added anew. A device that has the address by chance hears `{"version":1}` and no more.
-- **Not again, and not later.** A challenge is random, works once and for 10 seconds. So a message that somebody recorded is not
+  home, or this one after Mind the Meeting was added anew. A device that has the address by chance hears
+  `{"version":1}`, and sees what every request shows: the path, the network address and the version of the browser. Anybody who can
+  reach Home Assistant can ask for its open half and say it elsewhere. They get boxes that they cannot open.
+- **Not again, and not later.** A challenge is random, works once and for 10 seconds, and only the browser itself can use it up. So a message that somebody recorded is not
   believed, nor one from before the laptop slept, nor one that was overtaken. It needs no clock that is right and no number that
   goes up, so neither a wrong clock nor a restored backup locks anybody out. Home Assistant keeps challenges only in memory.
 - **The answer** is sealed about the box that it answers. So nobody else can say that a message arrived.
-- **The length.** Every report is filled up to the same length, because `true` is shorter than `false`.
-- **Not encrypted:** the open halves, the refusals, and when something is sent. Heartbeats come only while something is on, so whoever
-  sees the traffic can tell that there is probably a call.
+- **The length.** Every box is filled up to a multiple of 512 bytes, because `true` is shorter than `false`. A challenge of any other
+  form than ours is refused, because a long one would push a box over that edge.
+- **Not encrypted:** the open halves, the refusals, and when something is sent. Heartbeats come only during a lobby or call, and a change
+  is sent at once, so whoever sees the traffic can tell that there is probably a call, and when something was switched. A refusal can be
+  faked, so none is believed for good.
 - **Not solved:** somebody who can change the traffic while a browser joins over `http` can give it a key of their own. The page
-  behind the invitation comes over the same line, so a key in the link would not help either. Whoever has Home Assistant's half of the
-  secrets, from its files or a backup, can fake its browsers and read what they recorded.
+  behind the invitation comes over the same line, so a key in the link would not help either. Whoever has one of the two secret halves, from
+  the files of Home Assistant, a backup or the browser, can read what they recorded and fake that side. And Home Assistant's own pages
+  stay as they are: over `http`, the window with the invitation and the login can be read.
 
 Considered and left out: trying the `http` address only at home (an extension cannot tell which network it is on), using only
 `https` (many homes have none), and signing the messages without hiding them (the same code, and the call is still readable).

@@ -80,14 +80,18 @@ read it, and nobody who listens can send messages in your name. The secret half 
 
 **If the address starts with `http`,** some things still show:
 
-- Others on the same network can see when the extension sends, and the open half of the key, which stays the same. It mostly sends
-  during calls. So they can tell that you are probably in a call, but not whether your camera or microphone is on.
+- Others on the same network can see when the extension sends, and the open half of the key, which stays the same. It sends every
+  half minute during a call, and at once when you switch something. So they can tell that you are probably in a call, and when you
+  switched something, but not what, nor whether your camera or microphone is on.
 - Away from home, the extension tries the same address. If another device has it there, the extension asks who it is. When it is
-  not your Home Assistant, it is told nothing more. It can still see that somebody asks, and when.
+  not your Home Assistant, it is told nothing more. Like every website, it sees your network address and the version of your
+  browser. It also sees when it is asked.
 - Somebody who knows your Home Assistant from your home network could pretend to be it elsewhere. They receive messages that they
   cannot read.
 - While you connect, somebody who can change what goes over the network could take the place of your Home Assistant, and would then
   receive everything. So connect on a network that you trust, or with an invitation from an `https` address.
+- This is about our messages only. When you open Home Assistant itself at an `http` address, others on the network can read its pages
+  and your login. That includes the window that shows the invitation.
 
 ## What stays in your browser, and until when
 

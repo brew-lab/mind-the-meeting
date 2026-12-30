@@ -101,8 +101,8 @@ check something else:
 - **Nothing else in Home Assistant can be read or controlled there.** A message can be 4 KB at most. The answer says whether it
   worked and, after joining, the name and your `https` address for outside.
 
-The messages are encrypted, also over plain `http`. Others on the same network can still see when a browser sends, which is mostly
-during calls. An invitation is safer from an `https` address: over plain `http`, somebody who can change the traffic while a browser
+The messages are encrypted, also over plain `http`. Others on the same network can still see when a browser sends, which is during
+calls and at every change. An invitation is safer from an `https` address: over plain `http`, somebody who can change the traffic while a browser
 connects could take the place of your Home Assistant.
 
 For this, the integration has a key of its own. It is in the configuration of Home Assistant, and so in every backup. Whoever has it

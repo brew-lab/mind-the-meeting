@@ -8,8 +8,10 @@ import type { KeyPair } from '../shared/contract';
 
 const NONCE_BYTES = 12;
 
-/** Without this the length would tell what is on: "true" is shorter than "false". */
-const SAME_LENGTH = 512;
+/** Boxes are filled up to a multiple of this. Otherwise their length would tell what is on: "true" is shorter than "false". */
+const BLOCK_BYTES = 512;
+
+const SPACE = 0x20;
 
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' };
 
@@ -44,11 +46,13 @@ export async function sharedKey(own: KeyPair, theirs: string): Promise<CryptoKey
 /** An answer is sealed `about` the box that it answers, and cannot be opened as the answer to another. */
 export async function seal(key: CryptoKey, message: object, about = ''): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
-  const text = toBytes(JSON.stringify(message).padEnd(SAME_LENGTH));
+  const text = toBytes(JSON.stringify(message));
+  const filled = new Uint8Array(Math.ceil(text.length / BLOCK_BYTES) * BLOCK_BYTES).fill(SPACE);
+  filled.set(text);
   const sealed = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv, additionalData: toBytes(about) },
     key,
-    text,
+    filled,
   );
   return toBase64(await new Blob([iv, sealed]).arrayBuffer());
 }

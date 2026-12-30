@@ -32,6 +32,8 @@ from homeassistant.util.json import json_loads
 
 CURVE = SECP256R1()
 NONCE_BYTES = 12
+# Boxes are filled up to a multiple of this. Otherwise their length would tell how long a name is.
+BLOCK_BYTES = 512
 
 
 def new_secret() -> str:
@@ -63,7 +65,9 @@ def shared_key(secret: str, theirs: Any) -> AESGCM | None:
 def seal(key: AESGCM, message: dict[str, Any], about: str = "") -> str:
     """Return a box. An answer is sealed `about` the box that it answers, and cannot be opened as the answer to another."""
     nonce = urandom(NONCE_BYTES)
-    sealed = key.encrypt(nonce, json.dumps(message).encode(), about.encode())
+    text = json.dumps(message).encode()
+    filled = text.ljust(-(-len(text) // BLOCK_BYTES) * BLOCK_BYTES)
+    sealed = key.encrypt(nonce, filled, about.encode())
     return b64encode(nonce + sealed).decode()
 
 

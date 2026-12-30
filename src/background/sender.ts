@@ -140,16 +140,13 @@ export function createSender(ports: SenderPorts): Sender {
     if (told !== before.told) await ports.saveOutbox({ ...before, target, told });
 
     const delivery = await ports.post(target, toPayload(state, reason, ports.now()));
-    // Where nobody knows this browser, there is nothing left to be told that it is over.
-    const known = delivery.problem === 'removed' ? IDLE_KEY : told;
-
     // Failing to say that a call is on and failing to say that it is over are timed separately.
     const goesOn = before.failure && isIdle(before.failure.state) === isIdle(key);
     const since = goesOn && before.failure ? before.failure.since : ports.now();
     const after: Outbox =
       delivery.status === 'delivered'
         ? { target, told: key, failure: null }
-        : { target, told: known, failure: { state: key, since } };
+        : { target, told, failure: { state: key, since } };
     if (JSON.stringify(after) !== JSON.stringify(before)) await ports.saveOutbox(after);
     await ports.saveDelivery(delivery);
     return delivery;

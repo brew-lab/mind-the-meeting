@@ -17,7 +17,7 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util.json import load_json_object
 
 from .const import DOMAIN
-from .household import MeetingConfigEntry
+from .household import Household, MeetingConfigEntry
 from .invitation import JOIN_PATH, lets_in
 from .message import Join, Message, read_body
 from .sealed import seal, unseal
@@ -118,17 +118,20 @@ class MeetingView(HomeAssistantView):
         said = unseal(shared, box) if shared else None
         if said is None:
             raise Refusal("not-understood")
+        return self.answer("accepted", box=seal(shared, self.take(entry, key, said), about=box))
+
+    def take(self, entry: MeetingConfigEntry, key: str, said: dict[str, Any]) -> dict[str, Any]:
+        """Do what the browser with this key says, if it is `asked_at` a good time, and return what only it may know."""
+        raise NotImplementedError
+
+    def asked_at(self, household: Household, said: dict[str, Any]) -> float:
+        """Return when the question was asked that this belongs to. It cannot be used again.
+
+        Only once it is clear that the sender may say this. A stranger who listens could use up everybody's challenges otherwise.
+        """
         if (asked := household.use_challenge(said.get("challenge"))) is None:
             raise Refusal("too-late")
-        return self.answer(
-            "accepted", box=seal(shared, self.take(entry, key, said, asked), about=box)
-        )
-
-    def take(
-        self, entry: MeetingConfigEntry, key: str, said: dict[str, Any], asked: float
-    ) -> dict[str, Any]:
-        """Do what the browser with this key says, and return what only it may know."""
-        raise NotImplementedError
+        return asked
 
     def answer(self, result: str, **more: str) -> Response:
         """Return a result that the extension knows."""
@@ -153,9 +156,7 @@ class JoinView(MeetingView):
         """Show the page."""
         return Response(text=self._page, content_type="text/html", headers=self._headers)
 
-    def take(
-        self, entry: MeetingConfigEntry, key: str, said: dict[str, Any], asked: float
-    ) -> dict[str, Any]:
+    def take(self, entry: MeetingConfigEntry, key: str, said: dict[str, Any]) -> dict[str, Any]:
         """Let a browser in."""
         household = entry.runtime_data
         if not (join := Join.parse(said)):
@@ -163,6 +164,7 @@ class JoinView(MeetingView):
         # A browser that is in already has its key, which proves more than the code does.
         if not household.find(key) and not lets_in(entry.data, join.code):
             raise Refusal(self.stranger)
+        self.asked_at(household, said)
         name = household.join(key, join.name, join.choice)
         if name is None:
             raise Refusal("taken")
@@ -176,15 +178,14 @@ class ReportView(MeetingView):
     name = "api:mind_the_meeting:report"
     stranger = "removed"
 
-    def take(
-        self, entry: MeetingConfigEntry, key: str, said: dict[str, Any], asked: float
-    ) -> dict[str, Any]:
+    def take(self, entry: MeetingConfigEntry, key: str, said: dict[str, Any]) -> dict[str, Any]:
         """Show it."""
-        if not (browser := entry.runtime_data.find(key)):
+        household = entry.runtime_data
+        if not (browser := household.find(key)):
             raise Refusal(self.stranger)
         if not (message := Message.parse(said)):
             raise Refusal("not-understood")
-        if not browser.receive(message, asked):
+        if not browser.receive(message, self.asked_at(household, said)):
             raise Refusal("too-late")
         return {}
 

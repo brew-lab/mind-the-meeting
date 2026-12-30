@@ -159,7 +159,7 @@ describe('telling Home Assistant', () => {
     expect(world.alarm).toBeNull();
   });
 
-  test('where nobody knows this browser any more, nothing is owed afterwards', async () => {
+  test('that nobody knows this browser is not believed for good, because anybody can say it', async () => {
     const { world, bg } = await started();
     await show(world, bg, CALL);
     world.reply = answers({ result: 'removed' });
@@ -168,11 +168,13 @@ describe('telling Home Assistant', () => {
     expect((await bg.status()).delivery).toMatchObject({ status: 'failed', problem: 'removed' });
     expect(world.badge.text).toBe('!');
     await show(world, bg, NONE);
-    expect(world.alarm).toBeNull();
     expect((await bg.status()).delivery).toMatchObject({ problem: 'removed' });
-    const { length } = world.received;
+    // Back home, where it is known.
+    world.reply = accepted;
     await tick(world, bg);
-    expect(world.received).toHaveLength(length);
+    expect(world.last).toMatchObject(shown(NONE));
+    expect(world.alarm).toBeNull();
+    expect((await bg.status()).delivery).toMatchObject({ status: 'delivered' });
   });
 
   test('a full disk does not keep anything from being sent', async () => {

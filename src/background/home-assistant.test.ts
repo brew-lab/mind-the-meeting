@@ -180,13 +180,21 @@ describe('something else at the same address', () => {
   });
 
   test('cannot make the box longer with a challenge of its own, until the length tells', async () => {
-    let asked = 0;
-    const delivery = await report(async () => {
-      asked++;
-      const hello = { result: 'go-on', key: home.open, challenge: 'x'.repeat(400) };
-      return Response.json({ app: 'mind_the_meeting', ...hello });
-    });
-    expect([delivery, asked]).toEqual([failed('no-answer'), 1]);
+    let nested: unknown = 'x'.repeat(22);
+    for (let i = 0; i < 250; i++) nested = [nested];
+    for (const challenge of ['x'.repeat(400), nested, [], {}, 7, null]) {
+      let asked = 0;
+      const delivery = await report(async () => {
+        asked++;
+        return Response.json({
+          app: 'mind_the_meeting',
+          result: 'go-on',
+          key: home.open,
+          challenge,
+        });
+      });
+      expect([delivery, asked]).toEqual([failed('no-answer'), 1]);
+    }
   });
 });
 

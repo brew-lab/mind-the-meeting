@@ -72,7 +72,7 @@ test('a click, a name and a click, and a call that is going on shows', async ({
   await expect(asking.getByText(home.homeUrl, { exact: true })).toBeVisible();
   await expect(asking.getByText('Only continue if you or someone you live with')).toBeVisible();
   await expect(asking.getByText('Everyone who can sign in to this Home Assistant')).toBeVisible();
-  await expect(asking.getByText('They can see when it sends')).toBeVisible();
+  await expect(asking.getByText('they can see when it does')).toBeVisible();
   await expect(asking.getByText('Mind the Meeting already tells')).toBeHidden();
 
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
@@ -186,8 +186,9 @@ test.describe("somebody's website", () => {
       response.setHeader('content-type', 'text/html');
       const script = `<script>
         window.answers = [];
-        for (let i = 0; i < 5; i++)
-          chrome.runtime?.sendMessage('${EXTENSION_ID}',
+        window.asked = 0;
+        for (let i = 0; i < 5; i++, window.asked++)
+          chrome.runtime.sendMessage('${EXTENSION_ID}',
             { type: 'connect', code: 'ABCDEFGH23', origin: 'http://homeassistant.local:8123' },
             (answer) => window.answers.push(answer ?? chrome.runtime.lastError.message));
       </script>`;
@@ -206,8 +207,11 @@ test.describe("somebody's website", () => {
     const site = await serve('/');
     const page = await extension.newPage();
     await page.goto(site.url);
-    await expect.poll(() => page.frames()[1]?.evaluate('window.answers.length')).toBe(5);
+    await expect.poll(() => page.frames()[1]?.evaluate('window.asked')).toBe(5);
     await pause(1000);
+    // A refusal is an error in Chrome 145 and later, and silence before.
+    const answers = (await page.frames()[1]?.evaluate('window.answers')) as unknown[];
+    expect(answers.filter((answer) => typeof answer !== 'string')).toEqual([]);
     expect(extension.pagesOf(FILES.connect)).toEqual([]);
     site.close();
   });

@@ -63,13 +63,6 @@ async function live(seed: number): Promise<void> {
     void bg.setupChanged().then(() => unnoticed--);
   };
 
-  /** The message to which Home Assistant said that it does not know this browser. After that it is owed nothing. */
-  let forgotten: unknown;
-  const forget = () => {
-    forgotten = world.last;
-    return answers({ result: 'removed' })();
-  };
-
   let nextId = 1;
   const events: (() => void)[] = [
     () => {
@@ -99,12 +92,13 @@ async function live(seed: number): Promise<void> {
       notice();
     },
     () => {
-      // It works, it is starting, it answers without the integration, it forgot this browser, or it is out of reach.
+      // It works, it is starting, it answers without the integration, it is another one that does not know this browser, or
+      // it is out of reach.
       const replies = [
         accepted,
         answers({ result: 'starting' }),
         down,
-        forget,
+        answers({ result: 'removed' }),
         () => Promise.reject(),
       ];
       world.reply = replies[random(replies.length)]!;
@@ -141,7 +135,7 @@ async function live(seed: number): Promise<void> {
   const truth = haUrl || trying ? mergeReadings(pages) : NONE;
   expect({ seed, ...(await world.start().status()).state }).toMatchObject({ seed, ...truth });
   const wanted = enabled && haUrl ? truth : NONE;
-  const told = world.last && world.last !== forgotten ? toReading(world.last) : NONE;
+  const told = world.last ? toReading(world.last) : NONE;
   expect({ seed, ...told }).toEqual({ seed, ...wanted });
   expect({ seed, alarm: world.alarm }).toEqual({
     seed,

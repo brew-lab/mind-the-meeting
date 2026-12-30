@@ -154,9 +154,11 @@ export function createSay(fetch: Fetch): Say {
     try {
       const hello = await request(url, {}, fetch);
       if (hello?.result !== 'go-on') return unproven(hello);
-      const { key: theirs = '', challenge = '' } = hello;
-      // A longer one would make room in which the length of the box tells what is on.
-      if (!CHALLENGE.test(challenge)) return null;
+      const { key: theirs, challenge }: { key?: unknown; challenge?: unknown } = hello;
+      if (typeof theirs !== 'string') return null;
+      // Anything longer would make room in which the length of the box tells what is on. A list of one text passes for that
+      // text in the pattern, but not in the box.
+      if (typeof challenge !== 'string' || !CHALLENGE.test(challenge)) return null;
       // Another home, or this one after Mind the Meeting was removed and added again.
       if (homeKey && theirs !== homeKey) return { app: 'mind_the_meeting', result: 'removed' };
       const shared = await sharedKey(key, theirs);

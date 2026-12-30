@@ -23,11 +23,12 @@ Only the newest one. The browser updates the extension by itself. Home Assistant
 These are consequences of how it works. [Sensors and automations](homeassistant/README.md) and the [design](docs/design.md) say more
 about them, and you do not have to report them:
 
-- Messages are encrypted, also over plain `http`. What still shows there is when they are sent, which is mostly during calls, and the
-  open half of the browser's key. Away from home, the extension asks at the same address who is there.
+- Messages are encrypted, also over plain `http`. What still shows there is when they are sent, which is during calls and at
+  every change, and the open half of the browser's key. Away from home, the extension asks at the same address who is there.
+- Home Assistant's own pages are not encrypted over plain `http`. Whoever listens can read a login, and an invitation while it is shown.
 - While a browser connects over plain `http`, somebody who can change the traffic can take the place of Home Assistant.
 - Whoever can read the files or a backup of Home Assistant finds the integration's key there. With it, they can read messages that
-  they recorded, and fake the sensors.
+  they recorded, and fake the sensors. Whoever can read the files of a browser can do the same for that browser.
 - Whoever has the link of an invitation can connect a browser, until that invitation is over. It works for 7 days, and ends when a
   browser is removed.
 - Everyone who can sign in to a Home Assistant can see the sensors in it.

@@ -754,6 +754,26 @@ async def test_only_the_key_makes_a_report(hass, extension, code):
     assert await extension.send("report", ANNA, home, message) == ACCEPTED
 
 
+async def test_a_stranger_who_listens_cannot_use_up_a_challenge(hass, extension, code):
+    wish = {"code": "", "name": "Ben", "choice": None}
+    for path, theirs, ours, refused in (
+        ("report", said("in_call"), said("in_call"), REMOVED),
+        ("join", wish, {**wish, "code": code, "name": "Anna"}, NO_INVITATION),
+    ):
+        await extension.ask(path)
+        home, challenge = extension.answer["key"], {"challenge": extension.answer["challenge"]}
+        assert await extension.send(path, BEN, home, theirs | challenge) == refused
+        assert await extension.send(path, ANNA, home, ours | challenge) == ACCEPTED
+
+
+async def test_the_length_does_not_tell_what_is_in_an_answer():
+    shared = shared_key(ANNA, open_half(BEN))
+    long = {"name": "Maximiliana 😀", "outside": "https://home.example.org"}
+    boxes = [seal(shared, answer) for answer in ({}, {"name": "Al", "outside": None}, long)]
+    assert len({len(box) for box in boxes}) == 1
+    assert unseal(shared, boxes[2]) == long
+
+
 async def test_a_message_that_was_held_back_is_not_believed(hass, extension, code, freezer):
     """The laptop slept between question and answer, or somebody kept the message for later."""
     for wait, result in ((9, ACCEPTED), (11, TOO_LATE)):

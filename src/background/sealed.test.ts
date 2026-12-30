@@ -31,9 +31,10 @@ describe('a box', () => {
 
   test('is never the same twice, and does not tell by its length what is in it', async () => {
     const shared = await sharedKey(browser, home.open);
-    const messages = [{}, {}, { camera: true }, { phase: 'in_call', camera: false, mic: null }];
+    const call = { phase: 'in_call', camera: false, mic: null };
+    const messages = [{}, {}, { camera: true }, call, { name: 'Al' }, { name: 'Žofie 😀' }];
     const boxes = await Promise.all(messages.map((message) => seal(shared, message)));
-    expect(new Set(boxes).size).toBe(4);
+    expect(new Set(boxes).size).toBe(6);
     expect(new Set(boxes.map(({ length }) => length)).size).toBe(1);
   });
 });

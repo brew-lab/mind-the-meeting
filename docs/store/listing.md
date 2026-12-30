@@ -52,7 +52,7 @@ WHAT IT READS AND SENDS
 
 It reads nothing until you connect it or try it. Then it reads Meet's page, to see whether you are in a call or about to join one, and whether your camera and microphone are on.
 
-Once you have connected it, it sends that, and the name you typed, to the Home Assistant that you connected it to. It sends nothing to us. Everyone who can sign in there can see it, and a history of it is kept there. What it sends is encrypted, also when the address starts with http. Others on the same network can then still see when it sends, which is mostly during calls. You are told so before you connect.
+Once you have connected it, it sends that, and the name you typed, to the Home Assistant that you connected it to. It sends nothing to us. Everyone who can sign in there can see it, and a history of it is kept there. What it sends is encrypted, also when the address starts with http. Others on the same network can then still see when it sends, which is during calls and at every change. You are told so before you connect.
 
 It never sends or keeps meeting codes, other people's names, chat, sound or pictures. It has no analytics and no advertising. It stops reading when you disconnect.
 
@@ -202,7 +202,7 @@ ABOUT externally_connectable
 Each person's Home Assistant has its own address, often in the home network, so the addresses cannot be listed. The pattern is limited to one path, the invitation page. Such a page can only ask whether the extension is installed and open the extension's own window. Nothing is connected or sent before the user sees the address in that window, types a name and chooses "Connect".
 
 ABOUT http
-Many home servers have no certificate, so an http address is possible. The extension encrypts every message itself, with the browser's own Web Crypto (ECDH, HKDF, AES-GCM), so that only the server that the user chose can read it. On another network, a device with the same address only gets the question who is there. Over http, others on the network can still see when messages are sent. The extension says so before connecting, and so does the privacy policy.
+Many home servers have no certificate, so an http address is possible. The extension encrypts every message itself, with the browser's own Web Crypto (ECDH, HKDF, AES-GCM), so that only the server that the user chose can read it. On another network, a device with the same address gets the question who is there, but no status. Over http, others on the network can still see when messages are sent. The extension says so before connecting, and so does the privacy policy.
 ```
 
 **Short**
