@@ -66,9 +66,9 @@ anything that is not in its own list, it also asks you to connect a free GitHub 
 
 ### Connect them
 
-At the end of the set-up, Home Assistant opens a page in a new tab. Do this in the browser that you use for Meet: choose **Connect
-this computer** there, type a name for it and choose **Connect**. The name can be anything you like. If no tab opens, go to **Settings > Devices & services > Mind the
-Meeting** and choose **Connect a computer**.
+At the end of the set-up, Home Assistant opens a page in a new tab. Do this in the browser that you use for Meet: choose
+**Connect this computer** there, type a name for it and choose **Connect**. The name can be anything you like. If no tab opens,
+go to **Settings > Devices & services > Mind the Meeting** and choose **Connect a computer**.
 
 That page also has an invitation for the people you live with. They add the extension and connect their own computer. They need no
 account in your Home Assistant.

@@ -109,8 +109,8 @@ the steps that are left. Their buttons open the right page of that Home Assistan
 2. **Connect this computer** hands over the code. The address comes from the browser, not from the page, so a page cannot
    pretend to be another. Only a page of its own can do this, not a frame inside another website, and there is one window at
    most.
-3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name for the computer. That is
-   the consent: nothing is sent before, and nothing is read unless the user tries it first.
+3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name for the
+   computer. That is the consent: nothing is sent before, and nothing is read unless the user tries it first.
 4. The browser makes its own key. It sends the open half with the code and the name, and learns the open half of Home Assistant's
    key. See below.
 
