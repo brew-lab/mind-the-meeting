@@ -3,16 +3,17 @@ import type { Page } from '@playwright/test';
 import { FILES, HEADSET_NAME, type Delivery, type Invitation } from '../../src/shared/contract';
 import { INSTALL } from '../../src/ui/install';
 import { PSEUDO_LANGUAGES } from '../../scripts/pseudo';
-import { DRIVER_PAGE } from '../support/browser';
+import { DRIVER_PAGE, SIZES } from '../support/browser';
 import { Extension } from '../support/extension';
 import { expect, test } from '../support/test';
 
-/** As wide as each really is, or can be made: the settings are in a tab, and no window is narrower than 500. */
-const WIDTHS = {
-  [FILES.popup]: 320,
-  [FILES.options]: 500,
-  [FILES.connect]: 480,
-  [FILES.check]: 420,
+/** The settings are in a tab, and no window with tabs is narrower than 500. */
+const ROOM = { ...SIZES, [FILES.options]: { width: 500, height: 640 } };
+
+/** What has to be in sight without scrolling, however long the words are: the way on. */
+const IN_SIGHT: Partial<Record<string, string>> = {
+  [FILES.connect]: '#connect, #replace, #close',
+  [FILES.check]: '#start, #done, #save',
 };
 
 /** Everything that somebody can see or hear on a page now. */
@@ -20,7 +21,7 @@ function wordsOn(page: Page): Promise<string> {
   return page.evaluate(() => {
     const parts = [...document.querySelectorAll<HTMLElement>('body *')];
     const said = parts
-      .filter((part) => part.checkVisibility())
+      .filter((part) => part.checkVisibility({ visibilityProperty: true }))
       .flatMap((part) => [
         ...['aria-label', 'title', 'placeholder', 'alt'].map((name) => part.getAttribute(name)),
         part.matches('[type=text], textarea') && (part as HTMLInputElement).value,
@@ -35,7 +36,7 @@ function cutOffOn(page: Page): Promise<string[]> {
     [...document.querySelectorAll<HTMLElement>('body *')]
       .filter((part) => {
         const { left, right, width } = part.getBoundingClientRect();
-        if (!part.checkVisibility() || width === 0) return false;
+        if (!part.checkVisibility({ visibilityProperty: true }) || width === 0) return false;
         const { display, overflowY } = getComputedStyle(part);
         const isBox = display !== 'inline' && part.clientWidth > 0;
         const isLow = overflowY !== 'visible' && part.scrollHeight > part.clientHeight;
@@ -46,19 +47,59 @@ function cutOffOn(page: Page): Promise<string[]> {
   );
 }
 
+/** Names and addresses that are not kept apart from the sentence around them, which would turn them round in Hebrew. */
+function mixedInOn(page: Page, names: string[]): Promise<string[]> {
+  return page.evaluate((names) => {
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const mixed: string[] = [];
+    while (texts.nextNode()) {
+      const { data, parentElement } = texts.currentNode as Text;
+      const isApart = parentElement!.closest('bdi, strong, textarea, script');
+      if (!isApart && names.some((name) => data.includes(name))) mixed.push(data);
+    }
+    return mixed;
+  }, names);
+}
+
+/** Icons that can be seen, but have nothing drawn in them. */
+function emptyIconsOn(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('use')]
+      .filter((use) => use.checkVisibility({ visibilityProperty: true }) && !use.getBBox().width)
+      .map((use) => use.getAttribute('href') ?? 'none'),
+  );
+}
+
+/** What there is no room for: a popup that has to be scrolled, or a window that hides the way on. */
+async function outOfSightOn(page: Page, file: string): Promise<string[]> {
+  const { height } = page.viewportSize()!;
+  if (file === FILES.popup) {
+    const needed = await page.evaluate(() => document.documentElement.scrollHeight);
+    return needed > height ? [`a popup ${needed}px high`] : [];
+  }
+  const hidden = [];
+  for (const button of await page.locator(IN_SIGHT[file] ?? 'none').all()) {
+    const box = await button.boundingBox();
+    if (box && (box.y < 0 || box.y + box.height > height)) hidden.push(await button.innerText());
+  }
+  return hidden;
+}
+
 for (const language of PSEUDO_LANGUAGES)
   test(`nothing is left in English, and everything fits, in "${language}"`, async ({
     home,
   }, info) => {
     const extension = await Extension.start(info.outputPath('browser'), language);
     const exposed = 'http://home.example.com:8123';
-    const names = [home.homeUrl, home.url, exposed, INSTALL, HEADSET_NAME, 'Anna'];
+    // What Home Assistant makes of a name.
+    const made = [' Google Meet', 'Anna 2'];
+    const names = [home.homeUrl, home.url, exposed, INSTALL, HEADSET_NAME, ...made, 'Anna'];
     const driver = await extension.openPage(DRIVER_PAGE);
     const keep = (kept: { invitation?: Invitation; delivery?: Delivery }) =>
       driver.evaluate((items) => chrome.storage.session.set(items), kept);
-    const open = async (file: keyof typeof WIDTHS) => {
+    const open = async (file: keyof typeof ROOM) => {
       const page = await extension.openPage(file);
-      await page.setViewportSize({ width: WIDTHS[file], height: 640 });
+      await page.setViewportSize(ROOM[file]);
       return page;
     };
     const expectNoEnglish = (text: string) => {
@@ -75,7 +116,12 @@ for (const language of PSEUDO_LANGUAGES)
       await expect(page.locator('html')).toHaveAttribute('dir', dir);
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       expectNoEnglish(await wordsOn(page));
-      expect(await cutOffOn(page)).toEqual([]);
+      expect(await mixedInOn(page, names)).toEqual([]);
+      // Again, because a leaf may still be sliding, and a symbol be loading.
+      await expect.poll(() => cutOffOn(page)).toEqual([]);
+      await expect.poll(() => emptyIconsOn(page)).toEqual([]);
+      await page.evaluate(() => scrollTo(0, 0));
+      expect(await outOfSightOn(page, new URL(page.url()).pathname.slice(1))).toEqual([]);
     };
     const inspectButton = async () =>
       expectNoEnglish(await driver.evaluate(() => chrome.action.getTitle({})));
@@ -178,7 +224,7 @@ for (const language of PSEUDO_LANGUAGES)
     await extension.letIntoMeet(false);
     await meet.page.close();
     await popup.reload();
-    await inspect(popup, '#access');
+    await inspect(popup, '#allow');
     await inspectButton();
     await options.locator('#disconnect').click();
     await inspect(options, '#disconnected');

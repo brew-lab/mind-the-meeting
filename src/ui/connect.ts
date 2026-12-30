@@ -2,7 +2,7 @@
 import { KEYS, type Invitation, type NameChoice } from '../shared/contract';
 import { t } from '../shared/words';
 import { safetyOf } from './address';
-import { ask, busy, element, fillPage } from './page';
+import { apart, ask, busy, element, fillPage, say, write } from './page';
 import { loadSettings } from './settings';
 import { describeRefusal } from './wording';
 
@@ -12,16 +12,19 @@ const PARTS = ['nothing', 'ask', 'taken', 'done'] as const;
 function show(part: (typeof PARTS)[number]): void {
   for (const id of PARTS) element(id).hidden = id !== part;
   // Moves screen readers along. The first thing to do in the form is to type a name.
-  if (part === 'ask') name.focus();
-  else element(part).querySelector('h1')?.focus();
+  if (part !== 'ask') element(part).querySelector('h1')?.focus();
+  // Without scrolling, because the address and what is asked come first.
+  else name.focus({ preventScroll: true });
 }
 
 const chosenName = () => name.value.trim().replace(/\s+/g, ' ');
 
 function preview(): void {
   name.removeAttribute('aria-invalid');
-  element('result').textContent = '';
-  element('preview').textContent = t('connect_preview', chosenName() || t('connect_name_example'));
+  say('result', '');
+  // Home Assistant makes this name, which is the same in every language.
+  const example = `${chosenName() || t('connect_name_example')} Google Meet`;
+  write(element('preview'), t('connect_preview', apart(example)));
 }
 
 async function connect(
@@ -33,24 +36,22 @@ async function connect(
   if (!wanted) {
     name.setAttribute('aria-invalid', 'true');
     name.focus();
-    element('result').textContent = t('connect_name_missing');
+    say('result', t('connect_name_missing'), 'note');
     return;
   }
-  element(result).textContent = t('connect_connecting');
+  say(result, t('connect_connecting'));
   const answer = await ask({ type: 'join', name: wanted, choice }).catch(() => null);
-  element(result).textContent = '';
+  say(result, '');
   if (answer?.result === 'accepted') {
-    element('done-heading').textContent = t('connect_done', answer.name);
+    write(element('done-heading'), t('connect_done', apart(answer.name)));
     show('done');
   } else if (answer?.result === 'taken') {
-    element('taken-heading').textContent = t('connect_taken', wanted);
-    element('keep-both-as').textContent = t('connect_keep_both_about', wanted);
+    write(element('taken-heading'), t('connect_taken', apart(wanted)));
+    write(element('keep-both-as'), t('connect_keep_both_about', apart(`${wanted} 2`)));
     show('taken');
   } else {
     show('ask');
-    element('result').textContent = answer
-      ? describeRefusal(answer.result, origin)
-      : t('not_answering');
+    say('result', answer ? describeRefusal(answer.result, origin) : t('not_answering'), 'note');
   }
 }
 
@@ -72,8 +73,8 @@ async function start(): Promise<void> {
   element('origin').textContent = invitation.origin;
   element('plain').hidden = safety !== 'plain';
   element('exposed').hidden = safety !== 'exposed';
-  element('already').hidden = settings.haUrl === '';
-  element('already').textContent = t('connect_already', settings.haUrl, settings.name);
+  if (settings.haUrl)
+    say('already', t('connect_already', apart(settings.haUrl), apart(settings.name)), 'note');
   name.value = settings.name;
   name.addEventListener('input', preview);
   preview();

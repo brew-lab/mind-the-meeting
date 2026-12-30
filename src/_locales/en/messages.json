@@ -595,19 +595,19 @@
   },
   "connect_name_example": {
     "message": "Anna",
-    "description": "A first name that is common where your language is spoken. Shown in connect_preview until a name is typed."
+    "description": "A first name that is common where your language is spoken. Shown in connect_preview until a name is typed, as in \"Anna Google Meet\"."
   },
   "connect_name_missing": {
     "message": "Type a name, so that Home Assistant can tell people apart.",
     "description": "An error under the field \"Your name\"."
   },
   "connect_preview": {
-    "message": "Home Assistant will call it \"$NAME$ Google Meet\".",
-    "description": "Under the field \"Your name\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is.",
+    "message": "Home Assistant will call it \"$NAME$\".",
+    "description": "Under the field \"Your name\". Home Assistant makes this name itself, and it is the same in every language.",
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Anna Google Meet"
       }
     }
   },
@@ -650,12 +650,12 @@
     "description": "A button. This browser gets a name of its own."
   },
   "connect_keep_both_about": {
-    "message": "This is another computer. It gets a number, such as \"$NAME$ 2\".",
+    "message": "This is another computer. It gets a number, such as \"$NAME$\".",
     "description": "In the button \"Keep both\".",
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Anna 2"
       }
     }
   },

@@ -14,8 +14,6 @@ export function fillPage(): void {
   root.lang = locale.baseName;
   // Not @@bidi_dir, which is the direction of the browser: in Arabic, that would turn our English around.
   root.dir = locale.getTextInfo().direction ?? 'ltr';
-  // For style.css, where it is said before a warning.
-  root.style.setProperty('--note', JSON.stringify(t('note')));
   for (const part of document.querySelectorAll<HTMLElement>('[data-i18n]'))
     write(part, t(part.dataset.i18n as Plain));
   for (const name of ATTRIBUTES)
@@ -24,15 +22,52 @@ export function fillPage(): void {
   body.hidden = false;
 }
 
-/** Writes a text in which what is between ** and ** is strong. */
+/** Marks a name or an address, which has a direction of its own in the middle of a sentence. For `write`. */
+export const apart = (value: string) => `\u2068${value}\u2069`;
+
+/** Writes a text in which what is between ** and ** is strong, and what is `apart` keeps its direction. */
 export function write(into: Element, text: string): void {
-  const parts = text.split('**').map((part, index) => {
-    if (index % 2 === 0) return part;
-    const strong = document.createElement('strong');
-    strong.textContent = part;
-    return strong;
+  const parts = text.split(/\*\*(.*?)\*\*|\u2068(.*?)\u2069/s).flatMap((part, index) => {
+    if (!part || index % 3 === 0) return part || [];
+    const marked = document.createElement(index % 3 === 1 ? 'strong' : 'bdi');
+    marked.textContent = part;
+    return marked;
   });
   into.replaceChildren(...parts);
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** Puts one of Google's symbols into the `use` of an icon. */
+export function draw(icon: Element, symbol: string): void {
+  icon.querySelector('use')!.setAttribute('href', `symbols/rounded.svg#${symbol}`);
+}
+
+function newIcon(symbol: string): SVGElement {
+  const icon = document.createElementNS(SVG, 'svg');
+  icon.classList.add('icon');
+  icon.append(document.createElementNS(SVG, 'use'));
+  draw(icon, symbol);
+  return icon;
+}
+
+/** Whether a line is something to act on, or good news, or neither. The names are classes in style.css. */
+type Tone = 'note' | 'good' | 'small' | '';
+
+/** Says something in a line that has nothing else in it, or nothing at all. */
+export function say(id: string, text: string, tone: Tone = ''): void {
+  const line = element(id);
+  line.className = tone;
+  const words = document.createElement('span');
+  write(words, text);
+  if (!text) return line.replaceChildren();
+  if (tone !== 'note' && tone !== 'good') return line.replaceChildren(words);
+  const icon = newIcon(tone === 'note' ? 'error' : 'check_circle');
+  if (tone === 'note') {
+    icon.role = 'img';
+    icon.ariaLabel = t('note');
+  } else icon.ariaHidden = 'true';
+  line.replaceChildren(icon, words);
 }
 
 /** Finds an element that the page's HTML promises. */

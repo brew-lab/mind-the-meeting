@@ -7,6 +7,9 @@ export interface Badge {
   title: string;
 }
 
+/** Those of a note by night in style.css, which can be told from a light and a dark toolbar. Red would mean a camera. */
+export const BADGE_COLORS = { background: '#52452f', text: '#f3e0c3' };
+
 const FAILING_AFTER_MS = 60_000;
 
 /** `failingSince` is when sending began to fail, or null when it works. */

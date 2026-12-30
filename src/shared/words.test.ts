@@ -57,8 +57,9 @@ describe('the pages', () => {
       [...childNodes].filter(({ nodeType }) => nodeType === 3).map((node) => node.textContent),
     );
     expect(words.filter((text) => text.trim())).toEqual([]);
+    // An empty `alt` is right for a picture that says nothing.
     for (const name of ['aria-label', 'title', 'placeholder', 'alt'])
-      expect([name, all.filter((each) => each.hasAttribute(name)).length]).toEqual([name, 0]);
+      expect([name, all.filter((each) => each.getAttribute(name)).length]).toEqual([name, 0]);
     // Shown once the texts are in it. A text replaces whatever is inside its element.
     expect(document.body.hidden).toBe(true);
     expect(all.filter((each) => each.matches('[data-i18n] *')).map(String)).toEqual([]);

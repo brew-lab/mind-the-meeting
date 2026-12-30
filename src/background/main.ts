@@ -3,6 +3,7 @@ import type { Answers, Invitation, ToBackground, ToTab } from '../shared/contrac
 import { FILES, KEYS, MEET_MATCH } from '../shared/contract';
 import { LONGEST_MS } from '../diagnostics/events';
 import { createRecorder } from '../diagnostics/recorder';
+import { BADGE_COLORS } from './badge';
 import { createBackground, type Ports, type TabInfo } from './background';
 import { CANNOT_TELL, toReading } from './merge';
 import { fromPage, mayAsk } from './trust';
@@ -228,4 +229,11 @@ async function openInvitation(invitation: Invitation): Promise<void> {
   lastOpened = created?.tabs?.[0]?.id;
 }
 
+/** The browser forgets them when it closes. */
+async function colorBadge(): Promise<void> {
+  await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLORS.background });
+  await chrome.action.setBadgeTextColor({ color: BADGE_COLORS.text });
+}
+
+run(colorBadge());
 run(background.started());

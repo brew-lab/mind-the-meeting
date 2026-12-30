@@ -1,35 +1,67 @@
-/* Mind the Meeting is a studio lamp: quiet until the camera or microphone is live. --live is used for that and nothing else, not
-   for buttons, errors or links. No green anywhere: it reads as "come in". */
+/* Every page is a notice that somebody hung on a door: the black rule goes around the one thing to read. Sizes and states
+   are those of Material 3, the colours are our own. More in docs/design.md, under "The look". */
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  src: url('fonts/google-sans-flex.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: block; /* It comes with the extension, so there is nothing to wait for. */
+  unicode-range:
+    U+20-7E, U+A0-17F, U+218-21B, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+1E9E, U+2010-2015, U+2018-201E,
+    U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2212;
+}
 
 :root {
   color-scheme: light dark;
 
-  --page: #fff;
-  --ink: #1f1c1a;
-  --quiet: #655f5a;
-  --line: #d9d5d1;
-  --edge: #8a837d;
-  --unlit: #f3f1ef;
-  --live: #c22e1a;
+  --primary: light-dark(#1c4c5b, #a0cedf);
+  --on-primary: light-dark(#fff, #003543);
+  --secondary: light-dark(#6a5c45, #d7c4a8);
+  --secondary-container: light-dark(#f3e0c3, #52452f);
+  --on-secondary-container: light-dark(#52452f, #f3e0c3);
+  --surface: light-dark(#f9f9fa, #121415);
+  --surface-container-lowest: light-dark(#fff, #0c0e0f);
+  --surface-container: light-dark(#eeeeef, #1e2021);
+  --surface-container-highest: light-dark(#e2e2e3, #333536);
+  --on-surface: light-dark(#1a1c1d, #e2e2e3);
+  --on-surface-variant: light-dark(#42484a, #c2c7ca);
+  --outline: light-dark(#72787a, #8c9194);
+  --outline-variant: light-dark(#c2c7ca, #42484a);
+
+  /* Red is for a camera or microphone that is on in a call. Not for errors, and not for a setting in the lobby. */
+  --live: light-dark(#c22e1a, #d13a24);
   --on-live: #fff;
-  --small: 0.875rem;
-  --large: 1.25rem;
-  --title: 1.625rem;
+
+  /* An unlit window. By night it is darker than Material has it, so that a lit one beside it keeps 3:1. */
+  --window: light-dark(#e2e2e3, #1e2021);
+
+  /* 550 where Material has 500: a system font without a 500, such as Segoe UI, would show 400 for that. */
+  --font: 'Google Sans Flex', system-ui, sans-serif;
+  --headline-small: 550 1.5rem/2rem var(--font);
+  --title-large: 700 1.375rem/1.75rem var(--font);
+  --title-medium: 550 1rem/1.5rem var(--font);
+  --body-large: 400 1rem/1.5rem var(--font);
+  --body-medium: 400 0.875rem/1.25rem var(--font);
+  --body-small: 400 0.75rem/1rem var(--font);
+  --label-large: 550 0.875rem/1.25rem var(--font);
+  --corner-extra-small: 0.25rem;
+  --corner-small: 0.5rem;
+  --corner-medium: 0.75rem;
+  --corner-large: 1rem;
+  --effects-fast: 150ms cubic-bezier(0.31, 0.94, 0.34, 1);
+  --spatial-fast: 350ms cubic-bezier(0.27, 1.06, 0.18, 1);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-reduced-motion: reduce) {
   :root {
-    --page: #1b1918;
-    --ink: #f0edea;
-    --quiet: #aca59f;
-    --line: #3d3936;
-    --edge: #7d7670;
-    --unlit: #262321;
-    --live: #d13a24;
+    --effects-fast: 0s;
+    --spatial-fast: 0s;
   }
 }
 
-* {
+*,
+::before,
+::after {
   box-sizing: border-box;
 }
 
@@ -37,20 +69,30 @@
   display: none !important;
 }
 
-/* ---- Text ---- */
+/* ---- Text and layout ---- */
 
 body {
   margin: 0;
-  background: var(--page);
-  color: var(--ink);
-  font:
-    400 1rem/1.5 system-ui,
-    sans-serif;
-  overflow-wrap: break-word;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: var(--body-large);
+  overflow-wrap: anywhere;
+}
+
+main,
+section,
+form,
+.card,
+.lamp,
+.results li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 
 h1,
 h2,
+h3,
 p,
 ol,
 ul {
@@ -58,11 +100,13 @@ ul {
 }
 
 h1 {
-  font-size: var(--title);
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font: var(--headline-small);
   text-wrap: balance;
+}
+
+h2,
+h3 {
+  font: var(--title-medium);
 }
 
 h1:focus,
@@ -70,159 +114,354 @@ h2:focus {
   outline: none; /* Focused by script to move the reader along. It is not a control. */
 }
 
-h2 {
-  font-size: var(--large);
-  font-weight: 650;
-  line-height: 1.3;
+ul {
+  padding-inline-start: 1.25rem;
+  list-style: square;
+  font: var(--body-medium);
 }
 
-small,
+ul > li + li {
+  margin-block-start: 0.25rem;
+}
+
+strong {
+  font-weight: 700;
+  unicode-bidi: isolate; /* Names that other programs show, too. */
+}
+
 .quiet {
-  color: var(--quiet);
-  font-size: var(--small);
+  color: var(--on-surface-variant);
+  font: var(--body-medium);
 }
 
+.small {
+  color: var(--on-surface-variant);
+  font: var(--body-small);
+}
+
+/* Takes no room, but stays there: a screen reader only reads out what changes in a part that it knows. */
 p:empty {
-  display: none;
+  position: absolute;
 }
 
-/** Something to act on. Weight and a mark, not a colour. */
-.note {
-  display: flex;
-  gap: 0.625rem;
-  font-weight: 600;
-}
-
-.note::before {
-  content: '!' / var(--note);
+.icon {
   flex: none;
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
-  margin-block-start: 0.0625rem;
-  border: 1.5px solid;
-  border-radius: 50%;
-  font-size: var(--small);
-  line-height: 1.25rem;
-  text-align: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentcolor;
 }
 
-/* ---- Controls ---- */
+.directional:dir(rtl) {
+  scale: -1 1;
+}
 
-button,
-.button {
-  min-block-size: 2.5rem;
-  padding: 0.375rem 1rem;
-  border: 1px solid var(--edge);
-  border-radius: 0.5rem;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 550;
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.title img {
+  flex: none;
+}
+
+/* ---- The notice ---- */
+
+.notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin: 5px;
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--on-surface);
+  border-radius: 7px;
+  background: var(--surface-container-lowest);
+  box-shadow:
+    0 0 0 4px var(--surface-container-lowest),
+    0 0 0 5px var(--outline-variant);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.notice :is(h1, h2) {
+  font: var(--title-large);
+  letter-spacing: -0.01em;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  font: var(--title-medium);
+  font-size: 1.125rem;
+}
+
+/* ---- The two windows. Behind each, a red leaf slides like the one in the lock of a lavatory door. ---- */
+
+.windows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin-block-start: 0.5rem;
+  margin-inline: -0.375rem;
+  padding: 0;
+  list-style: none;
+}
+
+.lamp + .lamp {
+  margin-block-start: 0;
+}
+
+.lamp {
+  grid-template-rows: auto 1fr;
+  gap: 0.25rem;
+}
+
+.window {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-block-size: 5.25rem;
+  border-radius: var(--corner-extra-small);
+  background: var(--window);
+  transition: border-radius var(--spatial-fast);
+}
+
+.lamp:first-child .window {
+  border-start-start-radius: var(--corner-large);
+  border-end-start-radius: var(--corner-large);
+}
+
+.lamp:last-child .window {
+  border-start-end-radius: var(--corner-large);
+  border-end-end-radius: var(--corner-large);
+}
+
+.lamp[data-live] .window {
+  border-radius: var(--corner-large);
+}
+
+.face,
+.leaf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.25rem;
+  font: var(--title-medium);
+  line-height: 1.25rem;
+  hyphens: auto;
+}
+
+.window .icon {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+.face {
+  position: relative;
+  color: var(--on-surface-variant);
+}
+
+/* Not known is not off: dashes, hatching, a question mark and other words, so that no single sign has to do it. */
+.window:has([data-device='unknown'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--outline);
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--outline-variant) 0 1.5px,
+    var(--surface-container-lowest) 1.5px 8px
+  );
+}
+
+.face[data-device='unknown'] {
+  place-self: center;
+  margin: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--corner-small);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: var(--live);
+  color: var(--on-live);
+  translate: -101%;
+  transition:
+    translate var(--spatial-fast),
+    visibility var(--spatial-fast);
+}
+
+.leaf:dir(rtl) {
+  translate: 101%;
+}
+
+.lamp[data-live] .leaf {
+  visibility: visible;
+  translate: none;
+}
+
+/* Seen until the leaf has passed. After that, screen readers must not find it either. */
+.lamp[data-live] .face {
+  visibility: hidden;
+  transition: visibility var(--spatial-fast);
+}
+
+/* ---- Buttons ---- */
+
+.button,
+.answers button {
+  position: relative;
+  border: 1px solid transparent; /* Seen when somebody has colours of their own. */
+  background: none;
+  color: var(--primary);
+  font: var(--label-large);
   cursor: pointer;
 }
 
-button:hover,
-.button:hover {
-  background: var(--unlit);
-}
-
 .button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 1.25rem;
   text-decoration: none;
+  transition:
+    border-radius var(--spatial-fast),
+    background-color var(--effects-fast),
+    color var(--effects-fast);
 }
 
-.primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--page);
+.filled {
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
-.primary:hover {
-  background: color-mix(in srgb, var(--ink) 85%, var(--page));
+.outlined {
+  border-color: var(--outline-variant);
+  color: var(--on-surface-variant);
 }
 
-a {
-  color: inherit;
-  font-weight: 550;
-  text-decoration-color: var(--edge);
-  text-underline-offset: 0.2em;
+.button[aria-expanded='true'] {
+  border-color: transparent;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 
-a:hover {
-  text-decoration-color: currentcolor;
+.button:active {
+  border-radius: var(--corner-small);
 }
 
-.link {
-  min-block-size: 2rem;
-  padding: 0.25rem 0;
-  border: 0;
-  font-weight: 400;
-  text-decoration: underline;
-  text-decoration-color: var(--edge);
-  text-underline-offset: 0.2em;
+/* Hovered, focused and pressed: a layer in the colour of the words. */
+:is(.button, .answers button, summary)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentcolor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--effects-fast);
 }
 
-.link:hover {
-  background: none;
-  text-decoration-color: currentcolor;
+/* Over the border as well. */
+:is(.button, .answers button)::before {
+  box-shadow: 0 0 0 1px currentcolor;
 }
 
-button[aria-busy='true'] {
-  opacity: 0.6;
-  cursor: progress;
+:is(.button, .answers button, summary):hover::before {
+  opacity: 0.08;
+}
+
+:is(.button, .answers button, summary):is(:focus-visible, :active)::before {
+  opacity: 0.1;
+}
+
+/* 48px for a finger. */
+.button::after {
+  content: '';
+  position: absolute;
+  inset-block: -0.3125rem;
+  inset-inline: 0;
+}
+
+.button:is(:disabled, [aria-busy='true']) {
+  color: color-mix(in srgb, var(--on-surface) 38%, transparent);
+  cursor: default;
+}
+
+.filled:is(:disabled, [aria-busy='true']) {
+  background: color-mix(in srgb, var(--on-surface) 10%, transparent);
+}
+
+.button:is(:disabled, [aria-busy='true'])::before {
+  opacity: 0;
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 3px solid var(--secondary);
   outline-offset: 2px;
 }
 
-input[type='text'],
-textarea {
-  inline-size: 100%;
-  min-block-size: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--edge);
-  border-radius: 0.5rem;
-  background: var(--page);
-  color: inherit;
-  font: inherit;
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-input[type='text']::placeholder {
-  color: var(--quiet);
-  opacity: 1;
+.notice + .buttons > .button,
+.wide {
+  flex: 1 1 auto;
+  justify-self: stretch;
 }
 
-input[aria-invalid='true'] {
-  border-width: 2px;
-  border-color: var(--ink);
+/* ---- The other parts ---- */
+
+.card {
+  padding: 1rem;
+  border-radius: var(--corner-large);
+  background: var(--surface-container);
 }
 
-.choice {
+/* Something to act on. An icon, weight and brass, never red. */
+.note {
   display: flex;
   gap: 0.75rem;
-  cursor: pointer;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--corner-medium);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font: var(--label-large);
 }
 
-.choice small {
-  display: block;
+.good {
+  display: flex;
+  gap: 0.5rem;
+  font: var(--label-large);
 }
 
-.choice input {
-  flex: none;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  margin: 0.1875rem 0 0;
-  accent-color: var(--ink);
+.card > :is(h2, h3) + p {
+  margin-block-start: -0.75rem;
 }
 
 .switch {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  font-weight: 550;
+  gap: 0.75rem;
+  font: var(--title-medium);
   cursor: pointer;
 }
 
@@ -230,353 +469,368 @@ input[aria-invalid='true'] {
   appearance: none;
   position: relative;
   flex: none;
-  inline-size: 2.75rem;
-  block-size: 1.5rem;
+  inline-size: 3.25rem;
+  block-size: 2rem;
   margin: 0;
-  border: 1.5px solid var(--edge);
+  border: 2px solid var(--outline);
   border-radius: 1rem;
-  background: transparent;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.switch input::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 0.1875rem;
-  inline-size: 1rem;
-  block-size: 1rem;
-  border-radius: 50%;
-  background: var(--edge);
-  translate: 0 -50%;
-  transition: inset-inline-start 0.15s;
+  background: var(--surface-container-highest);
+  cursor: inherit;
+  transition:
+    background-color var(--effects-fast),
+    border-color var(--effects-fast);
 }
 
 .switch input:checked {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--primary);
+  background: var(--primary);
 }
 
-.switch input:checked::after {
-  inset-inline-start: 1.375rem;
-  background: var(--page);
+/* The handle. When hovered, focused or pressed, a ring around it makes it 40px wide. */
+.switch input::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(1rem - 2px);
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--outline);
+  translate: -50% -50%;
+  transition:
+    inset-inline-start var(--spatial-fast),
+    inline-size var(--effects-fast),
+    block-size var(--effects-fast),
+    box-shadow var(--effects-fast);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.switch input:dir(rtl)::before {
+  translate: 50% -50%;
 }
 
-textarea {
-  field-sizing: content;
-  resize: vertical;
+.switch input:checked::before {
+  inset-inline-start: calc(2.25rem - 2px);
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  background: var(--on-primary);
 }
 
-/** An address of Home Assistant, which has to be read and not just seen. */
-.address {
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--edge);
-  border-radius: 0.5rem;
-  font-weight: 650;
-  overflow-wrap: anywhere;
+.switch:active input::before {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
 }
 
-/* ---- The lamp ---- */
+.switch:is(:hover, :has(:focus-visible)) input::before {
+  box-shadow: 0 0 0 0.75rem color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
 
-.lamp {
+.switch:is(:hover, :has(:focus-visible)) input:checked::before {
+  box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.choice {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+.choice input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0.1875rem 0 0;
+  accent-color: var(--primary);
+}
+
+.choice .quiet {
+  grid-column: 2;
+}
+
+/* The label is in the box and has room to wrap. A click on either is a click on the field. */
+.field {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  margin-block-start: 1rem;
-  padding: 3px;
-  border-radius: 0.75rem;
-  background: var(--line);
-  list-style: none;
+  min-block-size: 3.5rem;
+  padding: calc(0.5rem - 1px) calc(1rem - 1px);
+  border: 1px solid var(--outline);
+  border-radius: var(--corner-large);
+  background: none;
+  color: var(--on-surface-variant);
+  font: var(--body-small);
+  cursor: text;
 }
 
-.pane {
+.field :is(input, textarea) {
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--on-surface);
+  font: var(--body-large);
+}
+
+.field textarea {
+  field-sizing: content;
+  padding-block: 0.25rem;
+  font: var(--body-medium);
+  resize: none;
+}
+
+.field:has([aria-invalid='true']) {
+  outline: 2px solid var(--on-surface);
+  outline-offset: -2px;
+}
+
+.field:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.field + .small {
+  margin-block-start: -0.875rem;
+  padding-inline: 1rem;
+}
+
+details {
+  border-radius: var(--corner-large);
+  background: var(--surface-container);
+}
+
+summary {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 1rem 0.5rem 0.875rem;
-  border-radius: 0.5625rem;
-  background: var(--unlit);
-  text-align: center;
-  transition: background 0.2s;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 3.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: var(--corner-large);
+  font: var(--title-medium);
+  cursor: pointer;
 }
 
-.pane-name {
-  margin-block-start: 0.5rem;
-  font-size: var(--small);
-  line-height: 1.3;
+summary:focus-visible {
+  outline-offset: -3px;
 }
 
-.pane-text {
-  font-weight: 650;
-  line-height: 1.3;
+summary .icon {
+  transition: rotate var(--spatial-fast);
 }
 
-.pane[data-device='unknown'] {
-  outline: 1.5px dashed var(--edge);
-  outline-offset: -5px;
+details[open] > summary .icon {
+  rotate: 180deg;
 }
 
-.pane[data-live] {
-  background: var(--live);
-  color: var(--on-live);
-}
-
-.glyph {
-  inline-size: 2rem;
-  block-size: 2rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.pane:not([data-live]) .glyph {
-  color: var(--quiet);
-}
-
-.pane[data-live] .body {
-  fill: currentcolor;
-}
-
-.slash,
-.gap {
-  display: none;
-}
-
-.pane[data-device='off'] :is(.slash, .gap) {
-  display: inline;
-}
-
-.pane[data-device='unknown'] .glyph {
-  stroke-dasharray: 1.5 2.75;
-}
-
-/** Cuts a gap beside the slash, so that it reads as crossed out at a small size. */
-.gap {
-  stroke: var(--unlit);
-  stroke-width: 2.5;
+details > :not(summary) {
+  margin: 0.25rem 1rem 1rem;
 }
 
 /* ---- Popup ---- */
 
 .popup {
+  display: flow-root; /* So that the margin of #broken stays inside. */
   inline-size: 20rem;
-  padding: 1.25rem;
+  font: var(--body-medium);
 }
 
-.popup section,
-.popup nav {
-  margin-block-start: 1rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--line);
+.popup main {
+  padding: 1rem;
 }
 
-.popup #delivery {
-  margin-block-start: 0.375rem;
-  font-size: var(--small);
+.popup #broken {
+  margin: 1rem;
 }
 
-.popup #detail {
-  margin-block-start: 0.25rem;
+.popup :is(main, section) {
+  gap: 0.75rem;
 }
 
-.popup section > .primary {
-  inline-size: 100%;
+.popup .card {
+  padding-block: 0.75rem;
 }
 
-.popup #setup .primary {
-  margin-block-start: 0.75rem;
+.popup #sending {
+  gap: 0.25rem;
 }
 
-.popup #try {
-  inline-size: 100%;
-  margin-block-start: 0.5rem;
+.popup #sending p {
+  text-wrap: balance;
+}
+
+/* The lower end of the card, because in a box within the box its words would have no room. */
+.popup #delivery.note {
+  text-wrap: pretty;
+  margin: 0.5rem -1rem -0.75rem;
+  border-radius: 0 0 var(--corner-large) var(--corner-large);
 }
 
 .popup #try-about {
-  margin-block-start: 0.375rem;
+  text-align: center;
 }
 
-.popup #trying .actions {
-  margin-block-start: 0.75rem;
+.popup .buttons > .button {
+  flex: 1 1 auto;
 }
 
 .popup nav {
   display: flex;
-  gap: 1.25rem;
-  margin-block-end: -0.375rem;
-  padding-block-start: 0.625rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: -0.25rem -0.5rem -0.5rem;
 }
 
-/* ---- Settings ---- */
+.popup nav .button {
+  padding-inline: 0.5rem;
+}
+
+/* ---- Starting and settings page ---- */
 
 .options main {
-  max-inline-size: 40rem;
-  margin: 0 auto;
-  padding: 3rem 1.5rem 5rem;
+  max-inline-size: 35rem;
+  margin-inline: auto;
+  padding: 2.5rem 1.5rem 4rem;
+  gap: 1.5rem;
 }
 
-.options header p {
-  margin-block-start: 0.75rem;
-}
-
-.options section {
-  display: flow-root;
-  margin-block-start: 2.5rem;
-  padding-block-start: 2rem;
-  border-block-start: 1px solid var(--line);
-}
-
-.options section > * + *,
-.options form > * + * {
-  margin-block-start: 1rem;
-}
-
-:is(.options, .connect) form label {
-  display: block;
-  font-weight: 550;
-}
-
-:is(.options, .connect) form label + input {
-  margin-block-start: 0.375rem;
-}
-
-:is(.options, .connect) form .quiet {
-  margin-block-start: 0.375rem;
-}
-
-.options button[aria-expanded='true'] {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+.options header {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .options ol {
-  padding-inline-start: 1.375rem;
+  display: grid;
+  gap: 1.5rem;
+  padding-inline-start: 1.5rem;
 }
 
-.options ol li + li {
-  margin-block-start: 1.5rem;
-}
-
-.options li > * + * {
+.options ol > li > * + * {
   margin-block-start: 0.75rem;
 }
 
-.options h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 650;
+.options ol > li::marker {
+  font-weight: 700;
 }
 
-.options #trying > * + * {
-  margin-block-start: 0.75rem;
-}
-
-.options #try-how {
-  font-weight: 400;
-}
-
-.options details form {
-  margin-block-start: 1rem;
-}
-
-:is(.options, .connect) [role='status'] {
-  font-weight: 550;
-}
-
-/* ---- Following an invitation ---- */
+/* ---- Connect window ---- */
 
 .connect main {
-  max-inline-size: 34rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem;
+  max-inline-size: 35rem;
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  padding-block-start: 1.25rem;
 }
 
-.connect section > * + *,
-.connect form > * + * {
-  margin-block-start: 0.875rem;
+.connect section {
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0 1.5rem 1.5rem;
 }
 
-.connect section > h2 {
-  margin-block-start: 1.25rem;
-  font-size: 1rem;
+.connect #ask {
+  display: flex;
+  flex-direction: column;
+  padding-block-end: 0;
 }
 
-.connect section > h2 + ul {
-  margin-block-start: 0.25rem;
-  padding-inline-start: 1.125rem;
-}
-
+/* Stays in sight while longer words are scrolled, which fade out above it. As wide as the window, to cover them all. */
 .connect form {
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--line);
+  position: sticky;
+  inset-block-end: 0;
+  margin: auto -1.5rem 0;
+  padding: 0 1.5rem 1.25rem;
+  background: var(--surface);
+}
+
+.connect form::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 0;
+  block-size: 0.75rem; /* No more than the gap, or it would lie over the last line. */
+  background: linear-gradient(transparent, var(--surface) 50%);
+}
+
+.connect .buttons {
+  justify-content: flex-end;
 }
 
 .answers {
   display: grid;
-  gap: 0.5rem;
+  gap: 2px;
 }
 
 .answers button {
+  display: grid;
+  gap: 0.125rem;
+  align-content: center;
+  min-block-size: 3.5rem;
   padding: 0.625rem 1rem;
+  border-radius: var(--corner-extra-small);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font: var(--title-medium);
   text-align: start;
 }
 
-.answers small {
-  display: block;
-  font-weight: 400;
+.answers button:first-child {
+  border-start-start-radius: var(--corner-large);
+  border-start-end-radius: var(--corner-large);
+}
+
+.answers button:last-child {
+  border-end-start-radius: var(--corner-large);
+  border-end-end-radius: var(--corner-large);
+}
+
+/* With large letters in a low window it would leave no room for what it asks about. */
+@media (height < 30rem) {
+  .connect form {
+    position: static;
+  }
 }
 
 /* ---- Guided check ---- */
 
 .check main {
-  padding: 1.5rem 1.25rem;
+  padding: 1rem;
 }
 
-.check section > * + * {
-  margin-block-start: 0.875rem;
+.check :is(main, section) {
+  gap: 0.875rem;
 }
 
-.check #steps h1 {
-  margin-block-start: 0.25rem;
-  font-size: var(--large);
-  line-height: 1.35;
+.check #stop {
+  margin-inline-start: -1rem;
+}
+
+.check #instruction {
+  font: var(--title-medium);
+  font-size: 1.125rem;
+  letter-spacing: 0;
 }
 
 .results {
-  margin-block-start: 1.5rem;
-  padding: 0.5rem 0 0;
-  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
   list-style: none;
 }
 
 .results li {
-  display: grid;
-  grid-template-columns: 1.125rem 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 0.625rem;
-  padding: 0.3125rem 0;
+  gap: 0 0.75rem;
+  font: var(--body-medium);
 }
 
 .results [data-mark='open'] {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 
-.results [data-mark='current'],
-.results [data-mark='unmatched'] {
-  font-weight: 600;
+.results :is([data-mark='current'], [data-mark='unmatched']) {
+  font: var(--label-large);
 }
 
 .result-text {
-  font-size: var(--small);
   text-align: end;
 }
 
@@ -585,72 +839,26 @@ textarea {
   font-weight: 400;
 }
 
-.result-detail:empty {
-  display: none;
-}
+/* ---- Colours of one's own, such as Windows' high contrast. They take away backgrounds, so lines have to do it. ---- */
 
-.mark {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mark > * {
-  display: none;
-}
-
-[data-mark='open'] .mark-open,
-[data-mark='current'] :is(.mark-open, .mark-current),
-[data-mark='matched'] .mark-matched,
-[data-mark='unmatched'] .mark-unmatched {
-  display: inline;
-}
-
-.mark-open {
-  stroke-width: 1.25;
-}
-
-.mark-current {
-  fill: currentcolor;
-}
-
-details > * {
-  margin-block-start: 0.5rem;
-  font-size: var(--small);
-}
-
-summary {
-  margin-block-start: 0;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-details ul {
-  padding-inline-start: 1.125rem;
-}
-
-#stop {
-  margin-block-start: 1rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
-}
-
-/** Windows high contrast mode drops backgrounds, so keep the lamp and the switch readable without them. */
 @media (forced-colors: active) {
-  .pane,
-  .switch input::after {
+  .window,
+  .card,
+  details,
+  .answers button {
     border: 1px solid;
   }
 
-  .pane[data-live] {
-    border-width: 4px;
+  .leaf {
+    border: 4px solid;
+    border-radius: inherit;
+  }
+
+  .switch input::before {
+    border: 0.5rem solid;
+  }
+
+  .button[aria-expanded='true'] {
+    border-width: 3px;
   }
 }

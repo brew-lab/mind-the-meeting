@@ -33,6 +33,10 @@ const copies: Record<string, string> = {
   'src/ui/check.html': 'check.html',
   'src/ui/style.css': 'style.css',
   'static/icons': 'icons',
+  'static/mark.svg': 'mark.svg',
+  // Each with its licence, which package.ts looks for.
+  'static/fonts': 'fonts',
+  'static/symbols': 'symbols',
 };
 
 export async function build({ pseudo = false } = {}): Promise<void> {
