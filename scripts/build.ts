@@ -69,9 +69,11 @@ if (import.meta.main) {
 
   if (process.argv.includes('--watch')) {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    watch(resolve(root, 'src'), { recursive: true }, () => {
+    const rebuild = () => {
       clearTimeout(timer);
       timer = setTimeout(() => void build(options).catch((error) => console.error(error)), 100);
-    });
+    };
+    for (const folder of ['src', 'static'])
+      watch(resolve(root, folder), { recursive: true }, rebuild);
   }
 }
