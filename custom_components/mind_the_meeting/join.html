@@ -6,26 +6,42 @@
     <meta name="robots" content="noindex" />
     <title>Mind the Meeting</title>
     <style>
-      /* The same colours as in the extension, see src/ui/style.css. Its font is not here: this page may load nothing. */
+      /* The look of the extension. A test compares what is in :root with src/ui/style.css: everything but the font is the same,
+         because this page may load nothing. */
       :root {
         color-scheme: light dark;
 
-        --primary: light-dark(#705a4c, #dec1b0);
-        --on-primary: light-dark(#ffffff, #3e2d21);
-        --secondary: light-dark(#6a5b52, #d7c3b7);
-        --secondary-container: light-dark(#f3ded3, #52443b);
-        --on-secondary-container: light-dark(#52443b, #f3ded3);
-        --surface: light-dark(#fff8f5, #161311);
-        --surface-container-low: light-dark(#faf2ef, #1e1b19);
-        --surface-container: light-dark(#f4ece9, #221f1d);
-        --surface-container-high: light-dark(#eee7e3, #2d2927);
-        --surface-container-highest: light-dark(#e9e1de, #383432);
-        --on-surface: light-dark(#1e1b19, #e9e1de);
-        --on-surface-variant: light-dark(#4a4644, #ccc5c2);
-        --outline: light-dark(#7b7673, #958f8d);
-        --outline-variant: light-dark(#ccc5c2, #4a4644);
-        --live: light-dark(#c22e1a, #d13a24); /* only for a camera or microphone that is on */
-        --on-live: #ffffff;
+        --primary: light-dark(#1c4c5b, #a0cedf);
+        --on-primary: light-dark(#fff, #003543);
+        --secondary: light-dark(#6a5c45, #d7c4a8);
+        --secondary-container: light-dark(#f3e0c3, #52452f);
+        --on-secondary-container: light-dark(#52452f, #f3e0c3);
+        --surface: light-dark(#f9f9fa, #121415);
+        --surface-container-lowest: light-dark(#fff, #0c0e0f);
+        --surface-container: light-dark(#eeeeef, #1e2021);
+        --on-surface: light-dark(#1a1c1d, #e2e2e3);
+        --on-surface-variant: light-dark(#42484a, #c2c7ca);
+        --outline: light-dark(#72787a, #8c9194);
+        --outline-variant: light-dark(#c2c7ca, #42484a);
+
+        --font: system-ui, sans-serif;
+        --title-large: 700 1.375rem/1.75rem var(--font);
+        --title-medium: 550 1rem/1.5rem var(--font);
+        --body-large: 400 1rem/1.5rem var(--font);
+        --label-large: 550 0.875rem/1.25rem var(--font);
+
+        --corner-small: 0.5rem;
+        --corner-medium: 0.75rem;
+        --corner-large: 1rem;
+
+        --effects-fast: 150ms cubic-bezier(0.31, 0.94, 0.34, 1);
+        --spatial-fast: 350ms cubic-bezier(0.27, 1.06, 0.18, 1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        :root {
+          --effects-fast: 0s;
+          --spatial-fast: 0s;
+        }
       }
       * {
         box-sizing: border-box;
@@ -34,15 +50,13 @@
         margin: 0;
         background: var(--surface);
         color: var(--on-surface);
-        font:
-          400 1rem/1.5rem system-ui,
-          sans-serif;
+        font: var(--body-large);
         overflow-wrap: anywhere; /* and not break-word, or a long word makes its card wider than the page */
       }
       main {
         max-inline-size: 35rem;
         margin-inline: auto;
-        padding: clamp(1.5rem, 8vw, 3rem) clamp(1rem, 5vw, 1.5rem);
+        padding: clamp(1rem, 8vw, 2.5rem) clamp(1rem, 5vw, 1.5rem);
       }
       h1,
       h2,
@@ -50,60 +64,74 @@
         margin: 0;
       }
       h1 {
-        font-size: 1.5rem;
-        font-weight: 400;
-        line-height: 2rem;
-        text-wrap: balance;
+        font: var(--title-large);
       }
-      /* Material asks for 500, but Segoe UI, the system font of Windows, has no 500 and would show 400. */
-      h2,
-      strong,
-      .button,
-      [role='status'] {
+      /* 550 and not 500, which Segoe UI, the system font of Windows, does not have and would show as 400. */
+      h2 {
+        font: var(--title-medium);
+      }
+      strong {
         font-weight: 550;
       }
-      h2 {
-        font-size: 1rem;
-      }
-      h1 + p {
-        margin-block-start: 0.5rem;
-        color: var(--on-surface-variant);
+      .notice {
+        margin: 5px;
+        margin-block-end: calc(1rem + 5px);
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--on-surface);
+        border-radius: 7px;
+        background: var(--surface-container-lowest);
+        box-shadow:
+          0 0 0 4px var(--surface-container-lowest),
+          0 0 0 5px var(--outline-variant);
+        text-align: center;
+        text-wrap: balance;
       }
       section {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
         justify-items: start;
-        margin-block-start: 1.5rem;
+        margin-block-start: 1rem;
         padding: clamp(1rem, 5vw, 1.5rem);
-        border: 1px solid transparent;
-        border-radius: 1.75rem;
+        border: 1px solid transparent; /* seen when somebody has colours of their own */
+        border-radius: var(--corner-large);
         background: var(--surface-container);
       }
-      #others {
-        border-color: var(--outline-variant);
+      /* One button is all there is, so it needs no card around it. */
+      section[data-state='ready'] {
+        justify-items: stretch;
+        padding: 0;
         background: none;
       }
       #invite {
         display: contents;
       }
+      /* Something to act on. An icon, weight and brass, never red. */
       .note {
-        padding: 1rem;
-        border-radius: 0.75rem;
-        background: var(--surface-container);
-      }
-      .with-icon {
         display: flex;
         gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid transparent;
+        border-radius: var(--corner-medium);
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+      .good {
+        display: flex;
+        gap: 0.5rem;
       }
       .icon {
         flex: none;
         inline-size: 1.25rem;
         block-size: 1.25rem;
+        margin-block: 0.125rem;
         fill: currentcolor;
       }
-      .with-icon .icon {
-        margin-block: 0.125rem;
+      .directional:dir(rtl) {
+        scale: -1 1;
+      }
+      [role='status'] {
+        font-weight: 550;
       }
       #status:not(:empty) {
         margin-block-start: 1rem;
@@ -121,33 +149,37 @@
         gap: 0.5rem;
         min-block-size: 2.5rem;
         padding: 0.5rem 1rem;
-        border: 1px solid transparent; /* seen when somebody has colours of their own */
+        border: 1px solid var(--outline-variant);
         border-radius: 1.25rem;
-        background: var(--secondary-container);
-        color: var(--on-secondary-container);
-        font-family: inherit;
-        font-size: 0.875rem;
-        line-height: 1.25rem;
-        text-align: start;
+        background: none;
+        color: var(--on-surface-variant);
+        font: var(--label-large);
+        text-align: center;
         text-decoration: none;
         cursor: pointer;
-        transition: border-radius 150ms;
+        transition: border-radius var(--spatial-fast);
       }
-      .button.primary {
+      .button .icon {
+        margin: 0;
+      }
+      .filled {
+        border-color: transparent;
         background: var(--primary);
         color: var(--on-primary);
       }
       .button:active {
-        border-radius: 0.5rem;
+        border-radius: var(--corner-small);
       }
       /* Hovered, focused and pressed: a layer in the colour of the words. */
       .button::before {
         position: absolute;
-        inset: -1px;
+        inset: 0;
         border-radius: inherit;
         background: currentcolor;
+        box-shadow: 0 0 0 1px currentcolor; /* Over the border as well. */
         content: '';
         opacity: 0;
+        transition: opacity var(--effects-fast);
       }
       .button:hover::before {
         opacity: 0.08;
@@ -168,13 +200,13 @@
         display: block;
         inline-size: 100%;
         field-sizing: content; /* as high as what is in it; other browsers go by its rows */
-        padding: 1rem;
+        padding: 0.75rem 1rem;
         border: 1px solid var(--outline);
-        border-radius: 1rem;
+        border-radius: var(--corner-large);
         background: none;
         color: inherit;
         font: inherit;
-        resize: vertical;
+        resize: none;
       }
       :focus-visible {
         outline: 3px solid var(--secondary);
@@ -187,11 +219,6 @@
 
       [hidden] {
         display: none !important;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .button {
-          transition: none;
-        }
       }
     </style>
   </head>
@@ -227,26 +254,28 @@
 
     <!-- The words here are those of invitation_texts/en.json, and what everybody reads whose language has no file. -->
     <main>
-      <h1 data-text="title">Connect Mind the Meeting to this Home Assistant</h1>
-      <p data-text="what_it_does">
-        Mind the Meeting is a browser extension. It tells Home Assistant when you're in a Google
-        Meet call, and whether your camera and microphone are on, so that a light by your door can
-        warn people before they open it.
-      </p>
+      <header>
+        <div class="notice">
+          <h1 data-text="title">Connect Mind the Meeting to this Home Assistant</h1>
+        </div>
+        <p data-text="what_it_does">
+          Mind the Meeting is a browser extension. It tells Home Assistant when you're in a Google
+          Meet call, and whether your camera and microphone are on, so that a light by your door can
+          warn people before they open it.
+        </p>
+      </header>
 
       <noscript>
         <section><p>This page needs JavaScript.</p></section>
       </noscript>
 
-      <section data-state="incomplete" hidden>
-        <div class="with-icon">
-          <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
-          <div>
-            <p><strong data-text="incomplete">Part of the link is missing.</strong></p>
-            <p data-text="incomplete_help">
-              Copy all of it, up to the last character, or ask for it again.
-            </p>
-          </div>
+      <section class="note" data-state="incomplete" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
+        <div>
+          <p><strong data-text="incomplete">Part of the link is missing.</strong></p>
+          <p data-text="incomplete_help">
+            Copy all of it, up to the last character, or ask for it again.
+          </p>
         </div>
       </section>
 
@@ -265,14 +294,14 @@
           data-label="link"
           aria-label="Link"
         ></textarea>
-        <button id="copy-phone-link" class="button primary" type="button">
+        <button id="copy-phone-link" class="button filled" type="button">
           <svg class="icon" aria-hidden="true"><use href="#content_copy" /></svg>
           <span data-text="copy_link">Copy the link</span>
         </button>
       </section>
 
       <section data-state="other-browser" hidden>
-        <div class="with-icon">
+        <div class="note">
           <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
           <div>
             <p>
@@ -293,7 +322,7 @@
           data-label="link"
           aria-label="Link"
         ></textarea>
-        <button id="copy-browser-link" class="button primary" type="button">
+        <button id="copy-browser-link" class="button filled" type="button">
           <svg class="icon" aria-hidden="true"><use href="#content_copy" /></svg>
           <span data-text="copy_link">Copy the link</span>
         </button>
@@ -303,14 +332,14 @@
         <p data-text="missing">
           First add the extension to this browser. Then come back to this page.
         </p>
-        <a id="store" class="button primary" target="_blank" rel="noreferrer">
-          <svg class="icon" aria-hidden="true"><use href="#open_in_new" /></svg>
+        <a id="store" class="button filled" target="_blank" rel="noreferrer">
+          <svg class="icon directional" aria-hidden="true"><use href="#open_in_new" /></svg>
           <span data-text="add_extension">Add the Mind the Meeting extension</span>
         </a>
       </section>
 
       <section data-state="ready" hidden>
-        <button id="connect" class="button primary" type="button">
+        <button id="connect" class="button filled" type="button">
           <svg class="icon" aria-hidden="true"><use href="#link" /></svg>
           <span data-text="connect">Connect this computer</span>
         </button>
@@ -320,10 +349,13 @@
 
       <section id="others" hidden>
         <h2 data-text="others">For the people you live with</h2>
-        <p id="only-here" class="note" data-text="only_here" hidden>
-          This address only works on this computer. To invite others, open Home Assistant at the
-          address they would use, such as http://homeassistant.local:8123, and get the invitation
-          there.
+        <p id="only-here" class="note" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
+          <span data-text="only_here">
+            This address only works on this computer. To invite others, open Home Assistant at the
+            address they would use, such as http://homeassistant.local:8123, and get the invitation
+            there.
+          </span>
         </p>
         <div id="invite">
           <p data-text="others_help">
@@ -349,11 +381,11 @@
     <!-- What the script says later. -->
     <template>
       <p data-text="go_on">Go on in the Mind the Meeting window that opened.</p>
-      <p class="with-icon">
+      <p class="good">
         <svg class="icon" aria-hidden="true"><use href="#check_circle" /></svg>
         <span data-text="copied">Copied. Paste it into a message.</span>
       </p>
-      <p class="with-icon">
+      <p class="note">
         <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
         <span data-text="not_copied">
           Your browser didn't allow copying. Select the text above and copy it yourself.
