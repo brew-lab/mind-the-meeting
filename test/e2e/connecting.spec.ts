@@ -58,6 +58,7 @@ test('the starting page finds Home Assistant, and shows only what is left to do'
   extension,
   home,
 }) => {
+  const errors = await extension.watchErrors();
   home.mood = { kind: 'absent' };
   const start = await extension.openPage(FILES.options);
   await start.getByRole('button', { name: 'I do' }).click();
@@ -69,13 +70,13 @@ test('the starting page finds Home Assistant, and shows only what is left to do'
 
   await address.fill('http://127.0.0.1:1');
   await goOn.click();
-  await expect(start.getByText('Nothing answers at this address.')).toBeVisible();
+  await expect(start.getByText("Home Assistant isn't at this address.")).toBeVisible();
   await expect(install).toBeHidden();
 
   await address.fill(`${home.homeUrl.replace('http://', '')}/lovelace/0`);
-  await expect(start.getByText('Nothing answers')).toBeHidden();
+  await expect(start.getByText("isn't at this address")).toBeHidden();
   await address.press('Enter');
-  await expect(start.getByText(`${home.homeUrl} answers, and`)).toBeVisible();
+  await expect(start.getByText(`Home Assistant is at ${home.homeUrl}.`)).toBeVisible();
   await expect(goOn).toBeHidden();
   await expect(start.getByText('free GitHub account')).toBeVisible();
   // Straight there, without a website in between that asks for the address again.
@@ -102,8 +103,9 @@ test('the starting page finds Home Assistant, and shows only what is left to do'
   await expect(open).toBeHidden();
   await address.fill(home.invitation);
   await goOn.click();
-  // So far it has only asked who is there.
-  expect(home.payloads).toEqual([]);
+  // So far it has only looked who is there, and the browser has nothing to complain about.
+  expect(home.arrivals).toEqual([]);
+  expect(await errors()).toEqual([]);
   await connectAs(start, 'Anna');
   await expect(start.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
 });
@@ -113,7 +115,7 @@ test('the page works in the tab that Home Assistant opens by itself', async ({
   home,
 }) => {
   const page = await extension.newPage();
-  await page.goto(`${home.homeUrl}/manifest.json`);
+  await page.goto(`${home.homeUrl}/static/icons/favicon-192x192.png`);
   const opened = page.waitForEvent('popup');
   await page.evaluate((link) => void window.open(link), home.invitation);
   const join = await opened;

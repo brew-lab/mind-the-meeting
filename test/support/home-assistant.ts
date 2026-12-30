@@ -37,6 +37,9 @@ export type Mood =
   | { kind: 'redirect' };
 
 /** The real page behind the invitation. */
+export const ICON = readFileSync(
+  new URL('../../custom_components/mind_the_meeting/brand/icon.png', import.meta.url),
+);
 const PAGE = readFileSync(
   new URL('../../custom_components/mind_the_meeting/join.html', import.meta.url),
   'utf8',
@@ -114,10 +117,11 @@ export class PretendHomeAssistant {
       return; // The sender went away halfway, so nothing arrived.
     }
     const path = request.url ?? '/';
-    if (path === '/manifest.json') {
-      // Home Assistant lets everybody read this.
-      response.writeHead(200, { 'access-control-allow-origin': '*' });
-      response.end(JSON.stringify({ name: 'Home Assistant' }));
+    if (path.includes('.png')) {
+      // Its own icon is always there, and ours only with Mind the Meeting.
+      const isThere = path.startsWith('/static/icons/') || this.mood.kind !== 'absent';
+      response.writeHead(isThere ? 200 : 404, { 'content-type': 'image/png' });
+      response.end(isThere ? ICON : undefined);
       return;
     }
     if (request.method === 'GET') {

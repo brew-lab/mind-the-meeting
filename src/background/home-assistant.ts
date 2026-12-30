@@ -181,7 +181,7 @@ function unproven(reply: HaReply | null): HaReply | null {
  * Null when it is not Mind the Meeting that answered. An integration that does not know the `version` refuses the request, so
  * after raising it people have to update both.
  */
-export async function request(url: string, body: object, fetch: Fetch): Promise<HaReply | null> {
+async function request(url: string, body: object, fetch: Fetch): Promise<HaReply | null> {
   const response = await fetch(url, {
     method: 'POST',
     // Sent as plain text, which spares the browser a request beforehand to ask whether it may send JSON.

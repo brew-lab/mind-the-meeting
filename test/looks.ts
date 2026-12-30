@@ -14,7 +14,6 @@ import type {
   Answers,
   Delivery,
   DiagStatus,
-  Found,
   Invitation,
   MeetingState,
   Settings,
@@ -26,7 +25,7 @@ import { STEPS } from '../src/ui/check-steps';
 import { build } from '../scripts/build';
 import { addPseudoLanguages } from '../scripts/pseudo';
 import { copyExtension, DRIVER_PAGE, HOME_NAME, launch, SIZES } from './support/browser';
-import { PretendHomeAssistant } from './support/home-assistant';
+import { ICON, PretendHomeAssistant } from './support/home-assistant';
 
 interface Look {
   name: string;
@@ -109,30 +108,32 @@ const options = (
   settings: Partial<Settings>,
   after?: Look['after'],
   test?: Delivery,
-  found?: Found,
 ): Look => ({
   name,
   file: FILES.options,
-  answers: { 'get-status': state, 'send-test': test, 'find-home': found },
+  answers: { 'get-status': state, 'send-test': test },
   settings,
   after,
 });
 const click = (selector: string) => (page: Page) => page.locator(selector).click();
 
-const looked = (name: string, found: Found): Look => {
-  const look = async (page: Page) => {
+/** With the pictures that load from the home. */
+const looked = (name: string, icons: string): Look =>
+  options(name, NOT_CONNECTED, {}, async (page) => {
+    await page.route(`${HOME}/${icons}?*`, (route) =>
+      route.fulfill({ contentType: 'image/png', body: ICON }),
+    );
     await click('#me')(page);
     await click('#find')(page);
-  };
-  return options(name, NOT_CONNECTED, {}, look, undefined, found);
-};
+    await page.locator('#home-result:is(.note, .good), #not-ready:visible').first().waitFor();
+  });
 
 const SETTINGS: Look[] = [
   options('start', NOT_CONNECTED, {}),
   options('for me', NOT_CONNECTED, {}, click('#me')),
-  looked('nothing there', { at: null }),
-  looked('two steps left', { at: HOME, ready: false }),
-  looked('ready', { at: HOME, ready: true }),
+  looked('nothing there', 'nothing'),
+  looked('two steps left', 'static/**'),
+  looked('ready', '**'),
   options('for someone', NOT_CONNECTED, {}, async (page) => {
     await click('#someone')(page);
     await click('#copy')(page);

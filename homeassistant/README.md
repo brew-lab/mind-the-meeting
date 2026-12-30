@@ -104,6 +104,9 @@ without a login, and check something else:
 - **Nothing else in Home Assistant can be read or controlled there.** A message can be 4 KB at most. The answer says whether it
   worked and, after joining, the name and your `https` address for outside.
 
+There is also an icon at `/api/mind_the_meeting/icon.png`. The extension's starting page looks for it, to see whether Mind the
+Meeting is there.
+
 The messages are encrypted, also over plain `http`. Others on the same network can still see when a browser sends, which is
 during calls and at every change. An invitation is safer from an `https` address: over plain `http`, somebody who can change
 the traffic while a browser connects could take the place of your Home Assistant.

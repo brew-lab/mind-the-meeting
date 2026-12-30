@@ -8,7 +8,7 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
-from aiohttp.web import Request, Response
+from aiohttp.web import FileResponse, HTTPNotFound, Request, Response, StreamResponse
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -37,6 +37,7 @@ STATUS = {
 }
 
 PAGE = Path(__file__).parent / "join.html"
+ICON = Path(__file__).parent / "brand" / "icon.png"
 # The words of the page, with a file for each language, named as in translations: de.json, pt-BR.json, zh-Hans.json. A new
 # language needs nothing else.
 TEXTS = Path(__file__).parent / "invitation_texts"
@@ -50,6 +51,7 @@ async def async_register_views(hass: HomeAssistant) -> None:
     page = await hass.async_add_executor_job(read_page)
     hass.http.register_view(JoinView(hass, page))
     hass.http.register_view(ReportView(hass))
+    hass.http.register_view(IconView(hass))
 
 
 def read_page() -> str:
@@ -71,6 +73,24 @@ def read_page() -> str:
 
 class Refusal(Exception):
     """Something is not done. The text is a result that the extension knows."""
+
+
+class IconView(HomeAssistantView):
+    """Tells the extension's starting page that Mind the Meeting is here, by being a picture that loads."""
+
+    url = "/api/mind_the_meeting/icon.png"
+    name = "api:mind_the_meeting:icon"
+    requires_auth = False
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        """Belong to this Home Assistant."""
+        self._hass = hass
+
+    async def get(self, request: Request) -> StreamResponse:
+        """Show our icon, but not after Mind the Meeting was removed."""
+        if not household_entry(self._hass):
+            raise HTTPNotFound
+        return FileResponse(ICON, headers={"Cache-Control": "no-store"})
 
 
 class MeetingView(HomeAssistantView):

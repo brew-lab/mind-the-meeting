@@ -66,7 +66,8 @@ class ConnectFlow(ConfigSubentryFlow):
             return self.async_external_step_done(next_step_id="connected")
         entry = self._get_entry()
         extend_invitation(self.hass, entry)
-        return self.async_external_step(url=invitation_link(self.hass, entry.data[CONF_CODE]))
+        link = invitation_link(self.hass, entry.data[CONF_CODE])
+        return self.async_external_step(step_id="user", url=link)
 
     async def async_step_connected(
         self, user_input: dict[str, Any] | None = None

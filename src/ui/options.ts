@@ -3,6 +3,7 @@ import { FILES, KEYS, type Delivery, type Invitation, type Settings } from '../s
 import { readLink } from '../shared/invitation';
 import { DISCONNECTED } from '../shared/settings';
 import { t } from '../shared/words';
+import { findHome } from './find-home';
 import { INSTALL, pagesOf } from './install';
 import { apart, ask, busy, element, fillPage, openCheck, say, write } from './page';
 import { loadSettings, saveSettings } from './settings';
@@ -46,17 +47,16 @@ function forgetHome(): void {
 }
 
 /** Shows only the steps that are left to do in this Home Assistant. */
-async function findHome(): Promise<void> {
+async function look(): Promise<void> {
   // People also have the link at hand, which says more.
   const invitation = readLink(home.value);
   if (invitation) return follow(invitation);
   const typed = home.value;
   say('home-result', t('start_home_looking'));
-  const found = await ask({ type: 'find-home', typed }).catch(() => null);
+  const found = await findHome(typed);
   // Somebody went on typing.
   if (home.value !== typed) return;
   forgetHome();
-  if (!found) return say('home-result', t('not_answering'), 'note');
   if (found.at === null) {
     home.setAttribute('aria-invalid', 'true');
     home.focus();
@@ -72,7 +72,7 @@ async function findHome(): Promise<void> {
 
 /** People come back from Home Assistant when they have done a step there. */
 async function lookAgain(): Promise<void> {
-  if (!document.hidden && !element('not-ready').hidden) await findHome();
+  if (!document.hidden && !element('not-ready').hidden) await look();
 }
 
 async function copyRequest(): Promise<void> {
@@ -141,7 +141,7 @@ async function start(): Promise<void> {
   home.addEventListener('input', forgetHome);
   element('home-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    void busy('find', findHome);
+    void busy('find', look);
   });
   document.addEventListener('visibilitychange', () => void lookAgain());
   link.addEventListener('input', () => {
