@@ -1,49 +1,59 @@
 # The website
 
-One page and `404.html`, in plain HTML and CSS. There is no build step and no script, and nothing is loaded from anywhere else.
-GitHub Pages serves this folder as it is, at <https://brew-lab.github.io/mind-the-meeting/>.
+One page and an error page, built with [Astro](https://docs.astro.build) into plain HTML and CSS. They have no script, and load nothing
+from anywhere else. When they change on `main`, the workflow **Website** publishes them at
+<https://brew-lab.github.io/mind-the-meeting/>.
 
-To look at it, serve it under the same path, because `404.html` depends on that path:
+## Look at it
 
 ```sh
-mkdir -p /tmp/pages && ln -sfn "$PWD/site" /tmp/pages/mind-the-meeting
-python3 -m http.server -d /tmp/pages 8000   # http://localhost:8000/mind-the-meeting/
+cd site
+bun install
+bun run dev   # http://localhost:4321/mind-the-meeting/
 ```
+
+The error page is at every address that does not exist. `bun run build` and `bun run preview` show what is published. In the folder
+above, `bun run test:site` runs every check of the website, and `bun run check` includes it.
+
+## Change a sentence
+
+Every word is in `src/texts/en.json`, also those for screen readers and search engines. `**bold**` and names such as `$NAME$` work as
+they do in the extension's texts. A no-break space (`\u00a0`) keeps two words on one line.
+
+The extension's window on the page is a drawing, but its words are those in `src/_locales` of the extension. Compare its look with the
+popup after a change there.
+
+These sentences get old:
+
+- **`setting_up.home_assistant.account`** says that the Marketplace asks for a free GitHub account. That ends when the integration is in
+  the Marketplace's own list. HACS goes on asking.
+- **"checked in one real call, in Brave"**, under `questions`, has to say the same as `docs/limits.md`.
+- **The numbers of the versions**, in `setting_up`.
+
+## Add a language
+
+1. Copy `src/texts/en.json` to a file with the code that Chrome has for the language, such as `de.json` or `pt-BR.json`. The extension has
+   the same code with `_`, as in `src/_locales/pt_BR`.
+2. Translate it. `language` has the name of the language in that language, and its code with the country, such as `de_DE`. Keep every
+   `$NAME$`, wherever your language needs it. The headline finds its own lines and sizes. A soft hyphen (`\u00ad`) shows where a word of
+   more than 12 letters may be cut. In a language from right to left, `\u200e` after Google Meet™ keeps the ™ in its place.
+   What is bold is the name of a button. Write it as the extension and the integration show it in your language, or in English if they
+   do not have your language yet. The drawn window does the same by itself.
+3. `bun run build` says what is missing or wrong, and `bun run test` looks at the pages that come out.
+4. The social image has the headline in it. Copy `brand/images/social.html` to `social.de.html`, translate it, run
+   `bun scripts/images.ts` in the folder above, and write `social.de.png` into `language.social_image`. This needs the set-up in
+   `CONTRIBUTING.md`. Keep only `social.de.png`, and undo what else changed.
+
+The page is then at `/mind-the-meeting/de/`. The links between the languages, in the footer and for search engines, appear by themselves.
+The font has Latin letters only, from Icelandic to Turkish. Other scripts are shown in the font of the reader's system. GitHub Pages has
+one error page for all languages, and it is in English, so leave the texts under `not_found` as they are.
 
 ## When the extension is in the Chrome Web Store
 
-Search for `THE STORE` in `index.html`. It is there three times: the first button and the note below it, step 1, and the last button.
-Each place has the words for now, and the words for later in a comment. Put the later ones in place of the others, and the address of the
-store page in place of `{{STORE_URL}}`, all on the same day.
-
-## Sentences that get old
-
-- **Step 2** says that the Marketplace asks for a free GitHub account. That ends when the integration is in the Marketplace's own list. HACS
-  goes on asking.
-- **"Checked in one real call, in Brave"**, under the questions, has to say the same as `docs/limits.md`.
-- **The numbers of the versions**, in the section with the three steps.
-- **The extension's window**, in the same section, is drawn in HTML. Its words are those of `src/_locales/en/messages.json`, and its look
-  is that of the popup. Compare them after a change there.
-
-## Another language
-
-All words are in the HTML, also the descriptions of pictures (`aria-label`, `alt`). `style.css` has none, and is shared.
-
-1. Copy `index.html` to a folder with the code of the language, such as `de/index.html`. Put `../` before the files that are shared:
-   `style.css`, `mark.svg`, `lockup.svg`, `favicon.svg`, `material-symbols-LICENSE.txt` and everything in `fonts/`.
-2. Change `lang`, and `dir` to `rtl` where people read from right to left. The door and the lamp then change sides.
-3. Translate. The headline finds its own lines and sizes. A no-break space (`&nbsp;`) keeps two words on one line, and a soft hyphen
-   (`&shy;`) shows where a word of more than 12 letters may be cut. For the extension's window, use the words of the extension in that
-   language.
-4. In the head, change `canonical`, `og:url` and `og:locale`. `social.png` has the headline in it, so it needs a version for each
-   language: `og:image` and `og:image:alt`.
-5. On the page of every language, use the `hreflang` lines that wait in a comment in the head, and add links to the other languages
-   in the footer. Look for `LANGUAGES`.
-
-The font has Latin letters only, from Icelandic to Turkish. Other scripts are shown in the font of the reader's system. GitHub Pages
-has one `404.html` for all languages.
+Put the address of the store page into `IN_STORE` in `src/site.ts`. The two buttons, the note and step 1 then say so. The words for both
+cases are in the texts, as `not_in_store` and `in_store`.
 
 ## When the address changes
 
-Change `canonical` and the `og:` addresses in `index.html`, and `<base>` in `404.html`. There is no `robots.txt`, because search
-engines only read the one at the top of `brew-lab.github.io`. With a domain of its own, the site can have one.
+Change `ADDRESS` in `astro.config.ts`. There is no `robots.txt`, because search engines only read the one at the top of
+`brew-lab.github.io`. With a domain of its own, the site can have one.

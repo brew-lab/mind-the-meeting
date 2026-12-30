@@ -13,7 +13,7 @@ type Messages = Record<string, { message: string }>;
 const PLAIN = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const ACCENTED = 'åƀçđéƒĝĥîĵķļɱñöþǫŕšţûṽŵẋýžÅƁÇĐÉƑĜĤÎĴĶĻṀÑÖÞǪŔŠŢÛṼŴẊÝŽ';
 
-function disguise(text: string): string {
+export function disguise(text: string): string {
   // What stands for a value or for bold must stay as it is.
   const parts = text.split(/(\$\w+\$|\*\*)/).map((part, index) => {
     if (index % 2 === 1) return part;

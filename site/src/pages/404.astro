@@ -1,0 +1,24 @@
+---
+/** GitHub Pages shows this one page for every address that does not exist, at any depth and in any language. */
+import Scene from '../components/Scene.astro';
+import Top from '../components/Top.astro';
+import Layout from '../layouts/Layout.astro';
+import { ENGLISH } from '../languages';
+import { path } from '../site';
+
+const { texts } = ENGLISH;
+const words = texts.not_found;
+---
+
+<Layout language={ENGLISH} title={words.title}>
+  <meta slot="head" name="robots" content="noindex" />
+  <Top name={texts.name} home={path()} />
+  <main>
+    <Scene headline={words.headline}>
+      <p>{words.text}</p>
+      <a class="button" href={path()}>
+        {words.button}
+      </a>
+    </Scene>
+  </main>
+</Layout>

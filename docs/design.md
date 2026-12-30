@@ -27,6 +27,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 | `static/`                            | Pictures, font and symbols, with the licences of the last two        |
 | `custom_components/mind_the_meeting` | The Home Assistant integration                                       |
 | `homeassistant/`                     | What to do in Home Assistant, and a blueprint for a light            |
+| `site/`                              | The website, a package of its own                                    |
 | `test/`                              | Pretend Meet page, pretend Home Assistant, browser tests, hook check |
 
 ## Reading the page
@@ -250,3 +251,16 @@ symbols, `symbols-license.txt`. Nothing is loaded from the web.
 
 `bun run looks` takes a picture of every page in every state, light and dark, into `test-results/looks/`. `bun run looks he` and
 `bun run looks ru` do that in the made-up translations. Nothing compares the pictures: look at them.
+
+## The website
+
+One page and an error page in `site/`, which Astro turns into plain HTML and CSS. [`site/README.md`](../site/README.md) says how to
+work on it.
+
+- **Astro**, because each language needs a page of its own, with its own address, that is complete before it is sent. Pages written
+  by hand would repeat everything but the words.
+- **A package of its own**, so that nothing it needs is installed to build the extension.
+- **No script, no cookies, nothing from other servers.** `PRIVACY.md` says that the website has no cookies and no trackers, and a test
+  looks at the built pages.
+- **Words** are in one file for each language, with the marks that the extension's texts have. A mistake in a translation stops the
+  build. The extension's window on the page takes its words from the extension, so it cannot say something else.

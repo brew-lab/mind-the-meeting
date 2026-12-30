@@ -1,0 +1,73 @@
+---
+import { LANGUAGES, type Language } from '../languages';
+import { path, REPOSITORY } from '../site';
+import Marked from './Marked.astro';
+
+interface Props {
+  language: Language;
+}
+
+const { code, texts } = Astro.props.language;
+const words = texts.footer;
+const others = LANGUAGES.filter((language) => language.code !== code);
+---
+
+<footer class="bottom">
+  <div class="wide">
+    <picture>
+      <source srcset={path('lockup-dark.svg')} media="(prefers-color-scheme: dark)" />
+      <img class="lockup" src={path('lockup.svg')} width="152" height="50" alt={texts.name} />
+    </picture>
+    {others.length > 0 && (
+      <ul>
+        {others.map((other) => (
+          <li>
+            <a class="link" href={path(other.folder)} lang={other.code} hreflang={other.code}>
+              {other.texts.language.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <ul>
+      <li>
+        <a class="link" href={REPOSITORY}>
+          {words.github}
+        </a>
+      </li>
+      <li>
+        <a class="link" href={`${REPOSITORY}/blob/main/homeassistant/README.md#troubleshooting`}>
+          {words.help}
+        </a>
+      </li>
+      <li>
+        <a class="link" href={`${REPOSITORY}/issues`}>
+          {words.report}
+        </a>
+      </li>
+      <li>
+        <a class="link" href={`${REPOSITORY}/blob/main/PRIVACY.md`}>
+          {words.privacy}
+        </a>
+      </li>
+      <li>
+        <a class="link" href={`${REPOSITORY}/blob/main/LICENSE`}>
+          {words.licence}
+        </a>
+      </li>
+      <li>
+        <a class="link" href="https://thisisbrew.com/">
+          {words.makers}
+        </a>
+      </li>
+    </ul>
+    <p>
+      <Marked text={words.made_by}>
+        <span slot="NAME" translate="no">
+          {texts.name}
+        </span>
+      </Marked>
+    </p>
+    <p>{words.trademarks}</p>
+  </div>
+</footer>

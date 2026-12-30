@@ -1,0 +1,19 @@
+---
+/** Above the door: the name, and links if there are any. */
+import { path } from '../site';
+
+interface Props {
+  name: string;
+  home: string;
+}
+
+const { name, home } = Astro.props;
+---
+
+<header class="top">
+  <a class="home" href={home} translate="no">
+    <img src={path('mark.svg')} width="44" height="44" alt="" />
+    <span>{name}</span>
+  </a>
+  <slot />
+</header>

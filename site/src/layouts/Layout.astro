@@ -1,0 +1,37 @@
+---
+/** What the page and the error page have in common. The slot `head` is for what only one of them says about itself. */
+import type { Language } from '../languages';
+import { path } from '../site';
+import '../styles/style.css';
+
+interface Props {
+  language: Language;
+  title: string;
+}
+
+const { language, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang={language.code} dir={language.direction}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <slot name="head" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e8e8e9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e2021" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={path('favicon.svg')} type="image/svg+xml" />
+    <link
+      rel="preload"
+      href={path('fonts/google-sans-flex.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

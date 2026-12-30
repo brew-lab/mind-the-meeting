@@ -1,0 +1,61 @@
+---
+import type { Language } from '../languages';
+import { REPOSITORY, STORE } from '../site';
+import Marked from './Marked.astro';
+import Popup from './Popup.astro';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const texts = language.texts.setting_up;
+const { in_store, not_in_store } = texts.extension;
+---
+
+<section class="setting-up" id="set-it-up" aria-labelledby="steps">
+  <div class="wide">
+    <h2 id="steps">{texts.title}</h2>
+    <p>{texts.needs}</p>
+    <ol class="steps">
+      <li>
+        <h3>{texts.extension.title}</h3>
+        <p>{texts.extension.text}</p>
+        {STORE ? (
+          <a class="link" href={STORE}>
+            {in_store.link}
+          </a>
+        ) : (
+          <>
+            <p>{not_in_store.note}</p>
+            <a class="link" href={`${REPOSITORY}#add-the-extension`}>
+              {not_in_store.link}
+            </a>
+          </>
+        )}
+      </li>
+      <li>
+        <h3>{texts.home_assistant.title}</h3>
+        <p>{texts.home_assistant.who}</p>
+        <p>{texts.home_assistant.how}</p>
+        <p class="aside">{texts.home_assistant.account}</p>
+      </li>
+      <li>
+        <h3>{texts.connect.title}</h3>
+        <p>
+          <Marked text={texts.connect.text} />
+        </p>
+      </li>
+    </ol>
+    <div class="then">
+      <div>
+        <h3>{texts.then.title}</h3>
+        <p>{texts.then.text}</p>
+        <a class="link" href={`${REPOSITORY}#set-it-up`}>
+          {texts.then.link}
+        </a>
+      </div>
+      <Popup {language} caption={texts.popup} />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+---
+/**
+ * A text with the marks that the extension has too. What is between ** and ** is bold. $NAME$ stands for the slot with that
+ * name, such as a link, so that each language can put it where it belongs.
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+let html = text
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+if (html.includes('**')) throw new Error(`There is a ** without its partner in "${text}"`);
+
+const places = [...text.matchAll(/\$(\w+)\$/g)].map(([, name]) => name!);
+for (const name of new Set([...places, ...Object.keys(Astro.slots)])) {
+  if (!places.includes(name)) throw new Error(`There is no $${name}$ in "${text}"`);
+  if (!Astro.slots.has(name)) throw new Error(`There is nothing for $${name}$ in "${text}"`);
+  const part = await Astro.slots.render(name);
+  html = html.replace(`$${name}$`, () => part.trim());
+}
+---
+
+<Fragment set:html={html} />

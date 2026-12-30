@@ -1,0 +1,51 @@
+---
+import type { Texts } from '../languages';
+
+interface Props {
+  texts: Texts['hallway'];
+}
+
+const { texts } = Astro.props;
+---
+
+<section aria-labelledby="hallway">
+  <div class="wide hallway">
+    <h2 id="hallway">{texts.title}</h2>
+    <p>{texts.problem}</p>
+    <figure class="doors">
+      <svg viewBox="0 0 180 320" role="img" aria-label={texts.door}>
+        <g id="closed-door">
+          <path
+            d="M1 321V1h178v320"
+            fill="var(--frame)"
+            stroke="var(--frame-edge)"
+            stroke-width="2"
+          ></path>
+          <path
+            d="M13 321V13h154v308"
+            fill="var(--door)"
+            stroke="var(--door-dark)"
+            stroke-width="2"
+          ></path>
+          <g fill="none" stroke-width="2">
+            <path
+              d="M29 142V31h48M89 142V31h48M29 296V188h48M89 296V188h48"
+              stroke="var(--door-dark)"
+            ></path>
+            <path
+              d="M77 31v111H29M137 31v111H89M77 188v108H29M137 188v108H89"
+              stroke="var(--door-light)"
+            ></path>
+          </g>
+          <use href="#handle" transform="translate(112 146) scale(.27)"></use>
+        </g>
+      </svg>
+      <p>{texts.camera_on}</p>
+      <svg viewBox="0 0 180 320" role="img" aria-label={texts.door}>
+        <use href="#closed-door"></use>
+      </svg>
+      <p>{texts.camera_off}</p>
+    </figure>
+    <p>{texts.lamp}</p>
+  </div>
+</section>

@@ -1,11 +1,12 @@
 name: Website
 
-# Publishes the folder site/ as it is on GitHub Pages. There is nothing to build.
-# Optional until the folder is there and Pages is on (Settings > Pages > Source: GitHub Actions).
+# Builds and tests site/, and publishes it on GitHub Pages. The page shows words of the extension, so it also runs when
+# those change. Nothing is published while the repository is private, because it has no Pages then. Pages has to be turned on
+# once, with GitHub Actions as the source (Settings > Pages).
 on:
   push:
     branches: [main]
-    paths: ['site/**']
+    paths: ['site/**', 'src/_locales/**']
   workflow_dispatch:
 
 permissions: {}
@@ -15,28 +16,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish
+  # On its own, because the packages run their own code here. Nothing in this job may publish.
+  build:
+    name: Build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun and install the packages
+        uses: ./.github/actions/bun-setup
+        with:
+          folder: site
+
+      - name: Build the website
+        working-directory: site
+        run: bun run build
+
+      - name: Test the built pages
+        working-directory: site
+        run: bun run test
+
+      - name: Pack it
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+
+  publish:
+    name: Publish
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Pack the folder
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: site
-
       - name: Publish it
         id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

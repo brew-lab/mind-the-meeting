@@ -7,10 +7,12 @@ If Mind the Meeting reads a call wrongly, you do not have to know any code to he
 
 ## Set up
 
-You need [Bun](https://bun.sh) and [uv](https://docs.astral.sh/uv/). uv gets Python and Home Assistant by itself.
+You need [Bun](https://bun.sh) and [uv](https://docs.astral.sh/uv/). uv gets Python and Home Assistant by itself. You do
+not need Node, but if you have it, the website wants 22.23.4 or newer.
 
 ```sh
 bun install
+bun install --cwd site
 bunx playwright install chromium
 bun run check
 ```
@@ -37,6 +39,7 @@ With the code in WSL and the browser on Windows, copy `dist` to a folder of Wind
 | `bun run test:e2e`  | Browser tests, with a pretend Meet and a pretend Home Assistant |
 | `bun run test:hook` | Proves that the guided check changes nothing for Meet's page    |
 | `bun run test:ha`   | The integration, in a Home Assistant that exists only in memory |
+| `bun run test:site` | The website: its types, and the pages that are built from it    |
 | `bun run looks`     | Pictures of every page in every state, in `test-results/looks/` |
 | `bun run package`   | The zip for the store, see [Releasing](docs/release.md)         |
 
@@ -64,6 +67,9 @@ words, for a browser in Russian or Hebrew, and a browser test looks at every pag
 The integration's texts are in `custom_components/mind_the_meeting/translations`, and those of the invitation's page in
 `custom_components/mind_the_meeting/invitation_texts`. A new language needs one file in each, with Home Assistant's code for it, such as
 `de.json` or `zh-Hans.json`.
+
+The website's texts are in `site/src/texts`, also one file for each language. [`site/README.md`](site/README.md) says how to look at the
+website and what a new language needs.
 
 ## Commits and pull requests
 

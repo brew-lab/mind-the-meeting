@@ -19,7 +19,7 @@ const icons = [
   { file: 'static/icons/128.png', from: 'mark.svg', size: 128, edge: 16 },
   { file: `${INTEGRATION}/icon.png`, from: 'mark.svg', size: 256 },
   { file: `${INTEGRATION}/icon@2x.png`, from: 'mark.svg', size: 512 },
-  { file: 'site/touch-icon.png', from: 'touch-icon.svg', size: 180, solid: true },
+  { file: 'site/public/touch-icon.png', from: 'touch-icon.svg', size: 180, solid: true },
 ];
 
 const pictures = [
@@ -28,7 +28,7 @@ const pictures = [
   ...(await readdir(resolve(brand, 'images')))
     .filter((name) => /^social.*\.html$/.test(name))
     .map((from) => ({
-      file: `site/${from.replace('.html', '.png')}`,
+      file: `site/public/${from.replace('.html', '.png')}`,
       from,
       width: 1280,
       height: 640,
@@ -40,11 +40,11 @@ const screens = ['popup', 'start', 'connect', 'sensors', 'automation'];
 
 /** Used as they are. */
 const copies = {
-  'brand/mark.svg': 'site/mark.svg',
-  'brand/mark-32.svg': 'site/favicon.svg',
-  'brand/lockup.svg': 'site/lockup.svg',
-  'brand/lockup-dark.svg': 'site/lockup-dark.svg',
-  'site/social.png': 'docs/images/social.png',
+  'brand/mark.svg': 'site/public/mark.svg',
+  'brand/mark-32.svg': 'site/public/favicon.svg',
+  'brand/lockup.svg': 'site/public/lockup.svg',
+  'brand/lockup-dark.svg': 'site/public/lockup-dark.svg',
+  'site/public/social.png': 'docs/images/social.png',
 };
 
 const browser = await chromium.launch();

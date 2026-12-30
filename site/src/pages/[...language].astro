@@ -1,0 +1,50 @@
+---
+/** The page, once for each language: English at the address of the website, and German at `de/`. */
+import Footer from '../components/Footer.astro';
+import Hallway from '../components/Hallway.astro';
+import Head from '../components/Head.astro';
+import Knowing from '../components/Knowing.astro';
+import Last from '../components/Last.astro';
+import Opening from '../components/Opening.astro';
+import Questions from '../components/Questions.astro';
+import SettingUp from '../components/SettingUp.astro';
+import Top from '../components/Top.astro';
+import Layout from '../layouts/Layout.astro';
+import { LANGUAGES, type Language } from '../languages';
+import { path, REPOSITORY } from '../site';
+
+export function getStaticPaths() {
+  return LANGUAGES.map((language) => ({
+    params: { language: language.folder.replace('/', '') || undefined },
+    props: { language },
+  }));
+}
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const { texts } = language;
+---
+
+<Layout {language} title={texts.head.title}>
+  <Head slot="head" {language} />
+  <a class="skip" href="#main">
+    {texts.top.skip}
+  </a>
+  <Top name={texts.name} home={path(language.folder)}>
+    <nav aria-label={texts.top.navigation}>
+      <a href="#set-it-up">{texts.top.set_it_up}</a> <a href={REPOSITORY}>{texts.top.github}</a>
+    </nav>
+  </Top>
+  <main id="main">
+    <Opening texts={texts.opening} />
+    <Hallway texts={texts.hallway} />
+    <SettingUp {language} />
+    <Knowing texts={texts.knowing} />
+    <Questions texts={texts.questions} />
+    <Last texts={texts.last} />
+  </main>
+  <Footer {language} />
+</Layout>
