@@ -22,6 +22,7 @@ export const SETTINGS: Settings = {
   name: 'Anna',
   key: 'a1'.repeat(32),
   enabled: true,
+  trying: false,
 };
 
 /** What the integration answers. */

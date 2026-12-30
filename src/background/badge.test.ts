@@ -9,6 +9,7 @@ const status = (state: OnAirState, more: Partial<Status> = {}): Status => ({
   delivery: { status: 'failed', at: 0, problem: 'no-answer' },
   enabled: true,
   configured: true,
+  trying: false,
   meetAllowed: true,
   ...more,
 });
@@ -38,5 +39,8 @@ test('the title says the state in words', () => {
   expect(toBadge(status(CALL), null, 0).title).toBe('OnAir: in a call, camera on, microphone off');
   expect(toBadge(status(NONE, { configured: false }), null, 0).title).toBe(
     'OnAir: not connected to Home Assistant yet',
+  );
+  expect(toBadge(status(CALL, { configured: false, trying: true }), null, 0).title).toBe(
+    'OnAir: in a call, camera on, microphone off. Only shown here, not sent',
   );
 });

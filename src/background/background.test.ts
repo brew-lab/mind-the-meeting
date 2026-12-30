@@ -265,6 +265,7 @@ describe('following an invitation', () => {
       name: 'Anna 2',
       key,
       enabled: true,
+      trying: false,
     });
     expect(world.reads).toBe(true);
     expect(world.last).toMatchObject({ ...shown(CALL), key });
@@ -331,6 +332,65 @@ describe('following an invitation', () => {
       ['homeassistant.local', 'in_call'],
     ]);
     expect(world.settings.key).toBe(SETTINGS.key);
+  });
+});
+
+describe('trying it without Home Assistant', () => {
+  const TRYING = { ...SETTINGS, haUrl: '', trying: true };
+
+  async function trying() {
+    const world = new World();
+    world.local.clear();
+    world.tabs = [meetTab('no script', { hidden: CALL })];
+    const { bg } = await started(world);
+    world.dismissed = [];
+    world.settings = TRYING;
+    await bg.setupChanged();
+    await settled();
+    return { world, bg };
+  }
+
+  test('the call is shown here and sent nowhere', async () => {
+    const { world, bg } = await trying();
+    expect(world.reads).toBe(true);
+    expect(await bg.status()).toMatchObject({ configured: false, trying: true, state: CALL });
+    expect(world.badge.title).toEndWith('Only shown here, not sent');
+    await show(world, bg, MUTED);
+    await tick(world, bg);
+    expect(await bg.status()).toMatchObject({ state: MUTED, delivery: { status: 'never' } });
+    expect([world.received, world.joins]).toEqual([[], []]);
+  });
+
+  test('stopping it stops the reading and forgets what was seen', async () => {
+    const { world, bg } = await trying();
+    world.settings = { ...TRYING, trying: false };
+    await bg.setupChanged();
+    expect([world.reads, world.dismissed]).toEqual([false, [world.tabs[0]!.id]]);
+    expect(await bg.status()).toMatchObject({ trying: false, state: NONE });
+    expect(world.alarm).toBeNull();
+  });
+
+  test('it is over when the browser closes', async () => {
+    const { world } = await trying();
+    world.session.clear();
+    const { bg } = await started(world);
+    expect(world.reads).toBe(false);
+    expect(world.settings).toEqual({ ...TRYING, trying: false });
+    expect(await bg.status()).toMatchObject({ trying: false, state: NONE });
+  });
+
+  test('connecting ends it, so that disconnecting stops the reading', async () => {
+    const { world, bg } = await trying();
+    world.session.set('invitation', { origin: SETTINGS.haUrl, code: 'ABCDEFGHJK' });
+    world.reply = answers({ result: 'accepted', name: 'Anna' });
+    await bg.join('Anna', null);
+    await settled();
+    expect(await bg.status()).toMatchObject({ configured: true, trying: false, state: CALL });
+    expect(world.last).toMatchObject(shown(CALL));
+    world.settings = { ...world.settings, haUrl: '' };
+    await bg.setupChanged();
+    expect(world.reads).toBe(false);
+    expect(await bg.status()).toMatchObject({ trying: false, state: NONE });
   });
 });
 

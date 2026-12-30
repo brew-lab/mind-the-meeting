@@ -126,9 +126,10 @@ export function createBackground(
     return toSettings(await ports.local.get(KEYS.settings));
   }
 
-  /** Until then nothing may be read from Meet: nobody has been told yet what happens with it. */
-  async function isConnected(): Promise<boolean> {
-    return toTarget(await loadSettings()) !== null;
+  /** Until the user connects it, or asks to try it, nothing may be read from Meet. */
+  async function mayRead(): Promise<boolean> {
+    const settings = await loadSettings();
+    return settings.trying || toTarget(settings) !== null;
   }
 
   async function send(target: Target, payload: HaPayload): Promise<Delivery> {
@@ -167,20 +168,20 @@ export function createBackground(
     });
   }
 
-  /** How often tabs were ignored because nothing was connected. */
+  /** How often tabs were ignored because nothing may be read. */
   let ignored = 0;
 
   function changeTabs(change: (tabs: Tabs) => Tabs): Promise<void> {
     return locked(async () => {
       const before = await loadTabs();
-      const connected = await isConnected();
-      if (!connected) {
+      const allowed = await mayRead();
+      if (!allowed) {
         // What is ignored now has to be read again after connecting, even if that happens a moment later.
         ignored++;
         await ports.session.set(KEYS.reads, null);
       }
-      const after = connected ? change(before) : NO_TABS;
-      if (after === before || (!connected && Object.keys(before).length === 0)) return;
+      const after = allowed ? change(before) : NO_TABS;
+      if (after === before || (!allowed && Object.keys(before).length === 0)) return;
       if (needsWatching(after)) await ports.setTick(HEARTBEAT_MINUTES);
       await ports.session.set(KEYS.tabs, after);
       const [was, is] = [mergeReadings(before), mergeReadings(after)];
@@ -253,7 +254,11 @@ export function createBackground(
 
   /** Reads every Meet tab again and forgets the ones that are gone. */
   async function refreshTabs(): Promise<void> {
-    if (!(await isConnected())) return changeTabs(() => NO_TABS);
+    if (!(await mayRead())) {
+      // Forgets them, unless it is allowed again by then. In that case they have to be looked at again.
+      ignored++;
+      return changeTabs((tabs) => tabs);
+    }
     const listed = await ports.meetTabs();
     // A known tab can be missing from the list when access to Meet was withdrawn while its page runs on.
     const missing = Object.keys(await loadTabs())
@@ -267,10 +272,10 @@ export function createBackground(
 
   let updating: Promise<unknown> = Promise.resolve();
 
-  /** Starts or stops reading Meet, when connecting or disconnecting made that necessary. One after the other. */
+  /** Starts or stops reading Meet, when a change of the settings made that necessary. One after the other. */
   function updateReader(): Promise<void> {
     const update = updating.then(async () => {
-      const on = await isConnected();
+      const on = await mayRead();
       if ((await ports.session.get(KEYS.reads)) === on) return;
       const before = ignored;
       await ports.setReader(on);
@@ -307,6 +312,9 @@ export function createBackground(
     starting ??= (async () => {
       // Empties when the browser starts and when the extension is updated or enabled, but not when the worker sleeps.
       if (await ports.session.get(KEYS.ready)) return { fresh: false };
+      // Trying it was for that time only. Nobody should be read for weeks because of it.
+      const settings = await loadSettings();
+      if (settings.trying) await ports.local.set(KEYS.settings, { ...settings, trying: false });
       await updateReader();
       await updateTick();
       await ports.session.set(KEYS.ready, true);
@@ -355,12 +363,14 @@ export function createBackground(
 
   async function loadStatus(): Promise<Status> {
     const settings = await loadSettings();
+    const configured = toTarget(settings) !== null;
     const delivery = (await ports.session.get(KEYS.delivery)) as Delivery | undefined;
     return {
       state: await loadState(),
       delivery: delivery ?? { status: 'never', at: null },
       enabled: settings.enabled,
-      configured: toTarget(settings) !== null,
+      configured,
+      trying: settings.trying && !configured,
       meetAllowed: await ports.allowed(MEET_MATCH),
     };
   }
@@ -395,7 +405,7 @@ export function createBackground(
     /** Something about any tab in the browser changed. */
     async tabChanged(tab: TabInfo, what: { page: boolean }): Promise<void> {
       if (!isMeetUrl(tab.url) && !(await loadTabs())[tab.id]) return;
-      if (!(await isConnected())) return;
+      if (!(await mayRead())) return;
       if (what.page) await refreshTab(tab);
       else await changeTabs((tabs) => withFacts(tabs, tab.id, factsOf(tab), ports.now()));
       await settle();
@@ -441,7 +451,12 @@ export function createBackground(
       const { answer, outside } = await join(invitation, { key, name, choice }, ports.fetch);
       if (answer.result !== 'accepted') return answer;
       const connected = { haUrl: invitation.origin, outsideUrl: outside, name: answer.name };
-      await ports.local.set(KEYS.settings, { ...settings, ...connected, enabled: true });
+      await ports.local.set(KEYS.settings, {
+        ...settings,
+        ...connected,
+        enabled: true,
+        trying: false,
+      });
       await ports.session.set(KEYS.invitation, null);
       await setupChanged();
       // Also when nothing is on, so that the sensors do not start as "unknown".

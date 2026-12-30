@@ -11,7 +11,8 @@ const FAILING_AFTER_MS = 60_000;
 /** `failingSince` is when sending began to fail, or null when it works. */
 export function toBadge(status: Status, failingSince: number | null, now: number): Badge {
   const { state } = status;
-  if (!status.configured) return { text: '', title: 'OnAir: not connected to Home Assistant yet' };
+  if (!status.configured && !status.trying)
+    return { text: '', title: 'OnAir: not connected to Home Assistant yet' };
   const unreadable = state.health === 'degraded';
   const kept = !status.meetAllowed;
   const failing =
@@ -27,7 +28,8 @@ export function toBadge(status: Status, failingSince: number | null, now: number
       kept && 'Your browser does not let it read Google Meet',
       unreadable && "Meet's page can no longer be read properly",
       failing && 'Home Assistant is not getting this',
-      !status.enabled && 'Sending is paused',
+      status.trying && 'Only shown here, not sent',
+      status.configured && !status.enabled && 'Sending is paused',
     ]
       .filter(Boolean)
       .join('. '),

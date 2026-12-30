@@ -29,7 +29,7 @@ export async function changeSettings(page: Page, settings: Partial<Settings>): P
     async ([where, change, key, reader]) => {
       const stored = (await chrome.storage.local.get(where))[where] as
         Partial<Settings> | undefined;
-      const next = { haUrl: '', outsideUrl: '', name: 'Anna', key, enabled: true };
+      const next = { haUrl: '', outsideUrl: '', name: 'Anna', key, enabled: true, trying: false };
       Object.assign(next, stored, change);
       await chrome.storage.local.set({ [where]: next });
       // From here on, pages that load are read, or no longer are.

@@ -35,6 +35,8 @@ export interface Settings {
   key: string;
   /** Sending can be paused without losing the setup. */
   enabled: boolean;
+  /** The user wants to see here what it would tell, without Home Assistant. Over when the browser closes or it connects. */
+  trying: boolean;
 }
 
 /** What the link from Home Assistant holds. */
@@ -108,8 +110,10 @@ export interface Status {
   state: OnAirState;
   delivery: Delivery;
   enabled: boolean;
-  /** Whether it is connected to a Home Assistant. Until then nothing is read from Meet. */
+  /** Whether it is connected to a Home Assistant. */
   configured: boolean;
+  /** Not connected, but the user asked to see here what it would tell. Without either, nothing is read from Meet. */
+  trying: boolean;
   /** False when the user or the browser keeps the extension out of Meet. Then `state` says nothing about new tabs. */
   meetAllowed: boolean;
 }

@@ -35,13 +35,18 @@ async function live(seed: number): Promise<void> {
   let bg = world.start();
   void bg.started();
 
-  /** What each page last got an answer to: the content script repeats the rest. */
-  const taken = new Map<number, unknown>();
+  /** What each page said last, and whether it got an answer: the content script repeats it otherwise. */
+  const said = new Map<number, { page: unknown; answered: boolean }>();
+  const isHeard = ({ id, page }: { id: number; page: unknown }) => {
+    const last = said.get(id);
+    return last !== undefined && last.page === page && last.answered;
+  };
   const report = (id: number) => {
     const tab = world.tabs.find((t) => t.id === id);
-    if (!tab || taken.get(id) === tab.page) return;
-    const { page } = tab;
-    void bg.read({ ...tab }, page as Reading).then(() => taken.set(id, page));
+    if (!tab || isHeard(tab)) return;
+    const last = { page: tab.page, answered: false };
+    said.set(id, last);
+    void bg.read({ ...tab }, tab.page as Reading).then(() => (last.answered = true));
   };
   const revive = () => {
     if (world.stepsLeft > 0) return;
@@ -88,7 +93,8 @@ async function live(seed: number): Promise<void> {
       notice();
     },
     () => {
-      world.settings = { ...SETTINGS, haUrl: random(2) > 0 ? SETTINGS.haUrl : '' };
+      const haUrl = random(2) > 0 ? SETTINGS.haUrl : '';
+      world.settings = { ...SETTINGS, haUrl, trying: random(2) > 0 };
       notice();
     },
     () => {
@@ -114,7 +120,7 @@ async function live(seed: number): Promise<void> {
   // From here on everything works, but a dead worker is only started for a message or by the alarm.
   world.reply = accepted;
   await settled();
-  const unheard = world.tabs.filter(({ id, page }) => taken.get(id) !== page);
+  const unheard = world.tabs.filter((tab) => !isHeard(tab));
   const ready = world.session.has('ready');
   if (world.stepsLeft <= 0 && (unheard.length > 0 || world.alarm !== null || !ready || unnoticed))
     revive();
@@ -130,10 +136,10 @@ async function live(seed: number): Promise<void> {
       withReading(tabs, id, page as Reading, { meeting: true, audible: false }, 0),
     {},
   );
-  const { enabled, haUrl } = world.settings;
-  const truth = haUrl ? mergeReadings(pages) : NONE;
+  const { enabled, haUrl, trying } = world.settings;
+  const truth = haUrl || trying ? mergeReadings(pages) : NONE;
   expect({ seed, ...(await world.start().status()).state }).toMatchObject({ seed, ...truth });
-  const wanted = enabled ? truth : NONE;
+  const wanted = enabled && haUrl ? truth : NONE;
   const told = world.last && world.last !== forgotten ? toReading(world.last) : NONE;
   expect({ seed, ...told }).toEqual({ seed, ...wanted });
   expect({ seed, alarm: world.alarm }).toEqual({
@@ -148,5 +154,6 @@ function toReading({ phase, mic, camera }: NonNullable<World['last']>): Reading 
 
 test('Home Assistant always ends up with the truth', async () => {
   // `SEEDS=20000` looks further.
-  for (let seed = 1; seed <= Number(process.env.SEEDS ?? 300); seed++) await live(seed);
+  const from = Number(process.env.FROM ?? 1);
+  for (let seed = from; seed < from + Number(process.env.SEEDS ?? 300); seed++) await live(seed);
 }, 600_000);

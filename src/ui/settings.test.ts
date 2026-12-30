@@ -21,6 +21,7 @@ test('changing one setting keeps the others', async () => {
     name: 'Anna',
     key: 'a1',
     enabled: false,
+    trying: false,
   });
 });
 
@@ -32,5 +33,6 @@ test('damaged settings are repaired rather than passed on', async () => {
     name: '',
     key: '',
     enabled: true,
+    trying: false,
   });
 });

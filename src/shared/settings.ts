@@ -10,6 +10,7 @@ export function toSettings(value: unknown): Settings {
     name: text(stored.name),
     key: text(stored.key),
     enabled: stored.enabled !== false,
+    trying: stored.trying === true,
   };
 }
 
