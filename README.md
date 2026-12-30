@@ -8,16 +8,14 @@ Home Assistant can tell a lamp by the door, and the lamp can tell everybody else
 It has two parts: a browser extension for each person who takes calls, and an integration that is added to Home Assistant once.
 Both are free and open source.
 
-**The extension is not in the Chrome Web Store yet.** Until it is, you can [load it by hand](#add-the-extension).
-
-[Website](https://brew-lab.github.io/mind-the-meeting/) ·
+**[Add the extension]({{STORE_URL}})** · [Website](https://brew-lab.github.io/mind-the-meeting/) ·
 [Sensors and automations](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md)
 
 ## Try it first, without Home Assistant
 
 You can see whether it reads your calls before you set anything up.
 
-1. [Add the extension by hand](#add-the-extension). Its starting page opens by itself.
+1. [Add the extension]({{STORE_URL}}). Its starting page opens by itself.
 2. Choose **Try it here first**.
 3. Start a call in Google Meet.
 4. Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Pin it there too, so
@@ -38,15 +36,7 @@ It shows whether you are in a call, and whether your camera and microphone are o
 
 ### Add the extension
 
-It is not in the Chrome Web Store yet. Until it is, build it yourself with [Bun](https://bun.sh) and load it by hand:
-
-1. Get the code, and run `bun install` and `bun run build` in its folder.
-2. Open your browser's extensions page, `chrome://extensions`, and turn on **Developer mode**. Leave it on: without it, the browser
-   switches the extension off.
-3. Choose **Load unpacked** and pick the folder `dist`. The starting page opens, and leads you through the rest.
-
-The browser does not update an extension that was loaded by hand. When it is in the store, remove yours, add that one, open the
-invitation again, type the same name and choose **Replace it**.
+Get it from the [Chrome Web Store]({{STORE_URL}}). Its starting page leads you through the rest.
 
 <!-- ha-marketplace:exclude-start -->
 

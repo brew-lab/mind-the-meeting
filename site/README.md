@@ -10,12 +10,6 @@ mkdir -p /tmp/pages && ln -sfn "$PWD/site" /tmp/pages/mind-the-meeting
 python3 -m http.server -d /tmp/pages 8000   # http://localhost:8000/mind-the-meeting/
 ```
 
-## When the extension is in the Chrome Web Store
-
-Search for `THE STORE` in `index.html`. It is there three times: the first button and the note below it, step 1, and the last button.
-Each place has the words for now, and the words for later in a comment. Put the later ones in place of the others, and the address of the
-store page in place of `{{STORE_URL}}`, all on the same day.
-
 ## Sentences that get old
 
 - **Step 2** says that the Marketplace asks for a free GitHub account. That ends when the integration is in the Marketplace's own list. HACS
