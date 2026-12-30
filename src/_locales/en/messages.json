@@ -251,7 +251,7 @@
       },
       "name": {
         "content": "$2",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -300,8 +300,8 @@
     "description": "Follows problem_no_answer when the address starts with https."
   },
   "problem_invitation": {
-    "message": "This invitation no longer works. Ask whoever looks after Home Assistant for a new one: they find it there under Devices & services, Mind the Meeting, \"Connect or invite\".",
-    "description": "An error. \"Devices & services\" and \"Connect or invite\" must be as Home Assistant shows them in your language."
+    "message": "This invitation no longer works. Ask whoever looks after Home Assistant for a new one: they find it there under Devices & services, Mind the Meeting, \"Connect a computer\".",
+    "description": "An error. \"Devices & services\" and \"Connect a computer\" must be as Home Assistant shows them in your language."
   },
   "test_works": {
     "message": "It works. Home Assistant got the test.",
@@ -407,32 +407,76 @@
     "message": "Someone else, or I'm not sure",
     "description": "A button: the answer to \"Who looks after it in yours?\""
   },
+  "start_home": {
+    "message": "Address of your Home Assistant",
+    "description": "The label of the field for the address."
+  },
+  "start_home_help": {
+    "message": "It's in the address bar when you have Home Assistant open.",
+    "description": "Under the field for the address. The address bar is the browser's."
+  },
+  "start_home_looking": {
+    "message": "Looking…",
+    "description": "After typing the address and pressing \"Go on\", until there is an answer."
+  },
+  "start_home_nothing": {
+    "message": "Nothing answers at this address. Open Home Assistant in this browser, and copy the address from there.",
+    "description": "An error under the field for the address."
+  },
+  "start_home_not_ready": {
+    "message": "$ADDRESS$ answers, and Mind the Meeting isn't in it yet. That takes two steps.",
+    "description": "After typing the address and pressing \"Go on\". The two steps are below it.",
+    "placeholders": {
+      "address": {
+        "content": "$1",
+        "example": "http://homeassistant.local:8123"
+      }
+    }
+  },
+  "start_home_ready": {
+    "message": "Mind the Meeting is in your Home Assistant at $ADDRESS$.",
+    "description": "After typing the address and pressing \"Go on\". What to do is below it.",
+    "placeholders": {
+      "address": {
+        "content": "$1",
+        "example": "http://homeassistant.local:8123"
+      }
+    }
+  },
   "start_install": {
-    "message": "Install Mind the Meeting in Home Assistant.",
-    "description": "The first of two steps."
+    "message": "Install it, and restart Home Assistant if it asks you to.",
+    "description": "The first of two steps. \"It\" is Mind the Meeting."
   },
   "start_install_link": {
-    "message": "Add Mind the Meeting to Home Assistant",
+    "message": "Install in Home Assistant",
     "description": "A button that opens Home Assistant."
   },
   "start_install_needs": {
     "message": "Needs Home Assistant 2026.3 or newer. Before 2026.11, you also need HACS. Home Assistant can ask you to connect a free GitHub account. Come back and press this button again after that.",
-    "description": "Under the button \"Add Mind the Meeting to Home Assistant\". HACS and GitHub are names."
+    "description": "Under the button \"Install in Home Assistant\". HACS and GitHub are names."
   },
-  "start_open_link": {
-    "message": "At the end, Home Assistant shows **Connect a computer or invite someone**. Open that in this browser.",
-    "description": "The second of two steps. The part between ** and ** is bold: a link in Home Assistant, which must be as Home Assistant shows it in your language."
+  "start_add": {
+    "message": "Add it. Home Assistant then opens a page for connecting, where you choose **Connect this computer**.",
+    "description": "The second of two steps. The part between ** and ** is bold: a button, which must be as in custom_components/mind_the_meeting/invitation_texts in your language."
   },
-  "start_installed": {
-    "message": "Already installed? Connect a computer",
-    "description": "A link that opens Home Assistant."
+  "start_add_link": {
+    "message": "Add to Home Assistant",
+    "description": "A button that opens Home Assistant."
+  },
+  "start_ready": {
+    "message": "Choose **Connect a computer** there. It opens a page for connecting, where you choose **Connect this computer**.",
+    "description": "The parts between ** and ** are bold: buttons. The first must be as in custom_components/mind_the_meeting/translations in your language, and the second as in invitation_texts beside it."
+  },
+  "start_ready_link": {
+    "message": "Open Home Assistant",
+    "description": "A button."
   },
   "start_send": {
     "message": "Send them this message.",
     "description": "The first of two steps, and the label of the message below it."
   },
   "start_message": {
-    "message": "Could you add Mind the Meeting to our Home Assistant? It shows at home when I'm in a Google Meet call, and whether my camera and microphone are on, so that a light by the door can warn people before they open it.\n\n1. Open this link and install Mind the Meeting:\n$LINK$\n\n2. At the end, Home Assistant shows an invitation. Please send it to me.",
+    "message": "Could you add Mind the Meeting to our Home Assistant? It shows at home when I'm in a Google Meet call, and whether my camera and microphone are on, so that a light by the door can warn people before they open it.\n\n1. Open this link and install Mind the Meeting:\n$LINK$\n\n2. Add it. A page opens where you can copy an invitation. Please send me that.",
     "description": "A message that people send to somebody they live with, under their own name. Write it the way people write to each other.",
     "placeholders": {
       "link": {
@@ -465,9 +509,9 @@
     "message": "Link from Home Assistant",
     "description": "The label of the field for the link."
   },
-  "start_link_go_on": {
+  "start_go_on": {
     "message": "Go on",
-    "description": "The button beside the field for the link."
+    "description": "The button under the field for the address, and the one under the field for the link."
   },
   "start_link_wrong": {
     "message": "That isn't the whole link. Copy it again, from http to the last character.",
@@ -495,7 +539,7 @@
       },
       "name": {
         "content": "$2",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -595,29 +639,29 @@
       },
       "name": {
         "content": "$2",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
   "connect_name": {
-    "message": "Your name",
-    "description": "The label of a field."
+    "message": "Name for this computer",
+    "description": "The label of a field. People can type whatever they like, so do not make it sound like a question about who they are."
   },
   "connect_name_example": {
-    "message": "Anna",
-    "description": "A first name that is common where your language is spoken. Shown in connect_preview until a name is typed."
+    "message": "Desk",
+    "description": "An example of a name for a computer, shown in connect_preview until something is typed. A short word for a place or a thing, and never the name of a person."
   },
   "connect_name_missing": {
-    "message": "Type a name, so that Home Assistant can tell people apart.",
-    "description": "An error under the field \"Your name\"."
+    "message": "Type a name. It can be anything you like.",
+    "description": "An error under the field \"Name for this computer\"."
   },
   "connect_preview": {
-    "message": "Home Assistant will call it \"⁨$NAME$ Google Meet⁩\".",
-    "description": "Under the field \"Your name\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is. The invisible characters around it, \\u2068 and \\u2069, keep it together in languages from right to left.",
+    "message": "Anything you like. Home Assistant will call it \"⁨$NAME$ Google Meet⁩\".",
+    "description": "Under the field \"Name for this computer\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is. The invisible characters around it, \\u2068 and \\u2069, keep it together in languages from right to left.",
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -634,17 +678,17 @@
     "description": "After pressing \"Connect\", until there is an answer."
   },
   "connect_taken": {
-    "message": "Home Assistant already knows $NAME$",
-    "description": "A heading, when somebody has this name already.",
+    "message": "The name $NAME$ is taken",
+    "description": "A heading, when another computer in this home has the name already.",
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
   "connect_taken_you": {
-    "message": "Is that you?",
+    "message": "Is that one yours?",
     "description": "The three buttons below it are the answers."
   },
   "connect_replace": {
@@ -652,7 +696,7 @@
     "description": "A button. This browser takes the place of the one with the same name."
   },
   "connect_replace_about": {
-    "message": "I reinstalled Mind the Meeting, or have a new computer. Automations go on working.",
+    "message": "I reinstalled Mind the Meeting, or have a new computer. This one takes over, and automations go on working.",
     "description": "In the button \"Replace it\". \"Automations\" must be as Home Assistant shows it in your language."
   },
   "connect_keep_both": {
@@ -665,7 +709,7 @@
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
@@ -679,13 +723,13 @@
     "placeholders": {
       "name": {
         "content": "$1",
-        "example": "Anna"
+        "example": "Desk"
       }
     }
   },
   "connect_done_about": {
     "message": "That's all. Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use the Mind the Meeting button, in the toolbar or in the extensions menu.",
-    "description": "Under \"Connected as Anna\"."
+    "description": "Under \"Connected as Desk\"."
   },
   "connect_close": {
     "message": "Close",

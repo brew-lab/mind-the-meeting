@@ -23,7 +23,7 @@ async function follow(extension: Extension, link: string): Promise<{ page: Page;
 }
 
 async function connectAs(asking: Page, name: string): Promise<void> {
-  await asking.getByLabel('Your name').fill(name);
+  await asking.getByLabel('Name for this computer').fill(name);
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
 }
 
@@ -34,19 +34,12 @@ test('the starting page opens by itself, and knows a way for everybody', async (
   await expect(start.getByRole('button', { name: 'Open the guided check' })).toBeHidden();
 
   await start.getByRole('button', { name: 'I do' }).click();
-  const install = start.getByRole('link', { name: 'Add Mind the Meeting to Home Assistant' });
-  await expect(install).toHaveAttribute('href', /\/redirect\/hacs_repository\/.*integration$/);
-  await expect(start.getByText('free GitHub account')).toBeVisible();
-  // Before the integration is there, this one makes Home Assistant ask for an update. So it comes second.
-  await expect(start.getByRole('link', { name: 'Already installed?' })).toHaveAttribute(
-    'href',
-    /config_flow_start\/\?domain=mind_the_meeting$/,
-  );
-
+  // Selected, so that typing takes its place.
+  await expect(start.getByLabel('Address of your Home Assistant')).toBeFocused();
   await start.getByRole('button', { name: 'Someone else' }).click();
-  await expect(install).toBeHidden();
+  await expect(start.getByLabel('Address of your Home Assistant')).toBeHidden();
   await expect(start.getByLabel('Send them this message.')).toHaveValue(
-    /redirect\/hacs_repository[^]*send it to me/,
+    /redirect\/hacs_repository[^]*send me that/,
   );
   await start.getByRole('button', { name: 'Copy the message' }).click();
   await expect(start.getByText(/^Cop(ied|y the marked)/)).toBeVisible();
@@ -59,6 +52,73 @@ test('the starting page opens by itself, and knows a way for everybody', async (
   await extension.restart();
   await pause(1500);
   expect(extension.pagesOf(FILES.options)).toEqual([]);
+});
+
+test('the starting page finds Home Assistant, and shows only what is left to do', async ({
+  extension,
+  home,
+}) => {
+  home.mood = { kind: 'absent' };
+  const start = await extension.openPage(FILES.options);
+  await start.getByRole('button', { name: 'I do' }).click();
+  const address = start.getByLabel('Address of your Home Assistant');
+  const goOn = start.getByRole('button', { name: 'Go on' });
+  const install = start.getByRole('link', { name: 'Install in Home Assistant' });
+  const add = start.getByRole('link', { name: 'Add to Home Assistant' });
+  const open = start.getByRole('link', { name: 'Open Home Assistant' });
+
+  await address.fill('http://127.0.0.1:1');
+  await goOn.click();
+  await expect(start.getByText('Nothing answers at this address.')).toBeVisible();
+  await expect(install).toBeHidden();
+
+  await address.fill(`${home.homeUrl.replace('http://', '')}/lovelace/0`);
+  await expect(start.getByText('Nothing answers')).toBeHidden();
+  await address.press('Enter');
+  await expect(start.getByText(`${home.homeUrl} answers, and`)).toBeVisible();
+  await expect(goOn).toBeHidden();
+  await expect(start.getByText('free GitHub account')).toBeVisible();
+  // Straight there, without a website in between that asks for the address again.
+  await expect(install).toHaveAttribute(
+    'href',
+    `${home.homeUrl}/_my_redirect/hacs_repository?owner=brew-lab&repository=mind-the-meeting&category=integration`,
+  );
+  await expect(add).toHaveAttribute(
+    'href',
+    `${home.homeUrl}/_my_redirect/config_flow_start?domain=mind_the_meeting`,
+  );
+
+  // Installed and added in the meantime, in another tab.
+  home.mood = { kind: 'fine' };
+  await start.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(open).toHaveAttribute(
+    'href',
+    `${home.homeUrl}/_my_redirect/integration?domain=mind_the_meeting`,
+  );
+  await expect(install).toBeHidden();
+
+  // Another address starts over. The invitation works here too.
+  await address.fill('http://');
+  await expect(open).toBeHidden();
+  await address.fill(home.invitation);
+  await goOn.click();
+  // So far it has only asked who is there.
+  expect(home.payloads).toEqual([]);
+  await connectAs(start, 'Anna');
+  await expect(start.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
+});
+
+test('the page works in the tab that Home Assistant opens by itself', async ({
+  extension,
+  home,
+}) => {
+  const page = await extension.newPage();
+  await page.goto(`${home.homeUrl}/manifest.json`);
+  const opened = page.waitForEvent('popup');
+  await page.evaluate((link) => void window.open(link), home.invitation);
+  const join = await opened;
+  await expect(join.getByRole('button', { name: 'Connect this computer' })).toBeVisible();
+  expect(join.url()).toBe(home.invitation);
 });
 
 test('a click, a name and a click, and a call that is going on shows', async ({
@@ -80,7 +140,7 @@ test('a click, a name and a click, and a call that is going on shows', async ({
   await pause(500);
   expect(home.arrivals).toEqual([]);
 
-  await asking.getByLabel('Your name').fill('Anna');
+  await asking.getByLabel('Name for this computer').fill('Anna');
   await expect(asking.getByText('"Anna Google Meet"')).toBeVisible();
   await asking.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(asking.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
@@ -100,9 +160,7 @@ test('a taken name can be replaced, kept twice or changed', async ({ extension, 
   home.browsers.set('b'.repeat(64), 'Anna').set('c'.repeat(64), 'Ben');
   const { asking } = await follow(extension, home.invitation);
   await connectAs(asking, 'Anna');
-  await expect(
-    asking.getByRole('heading', { name: 'Home Assistant already knows Anna' }),
-  ).toBeVisible();
+  await expect(asking.getByRole('heading', { name: 'The name Anna is taken' })).toBeVisible();
   expect((await extension.status()).configured).toBe(false);
 
   await asking.getByRole('button', { name: 'Choose another name' }).click();
@@ -176,7 +234,7 @@ test('another home takes the place of this one, after saying so', async ({ exten
   await expect(
     asking.getByText(`Mind the Meeting already tells ${home.url}, as Anna.`),
   ).toBeVisible();
-  await expect(asking.getByLabel('Your name')).toHaveValue('Anna');
+  await expect(asking.getByLabel('Name for this computer')).toHaveValue('Anna');
 });
 
 test.describe("somebody's website", () => {

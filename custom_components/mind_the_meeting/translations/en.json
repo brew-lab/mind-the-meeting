@@ -1,36 +1,23 @@
 {
   "config": {
-    "initiate_flow": {
-      "user": "Show the invitation"
-    },
-    "step": {
-      "invite": {
-        "title": "Connect or invite",
-        "description": "{link_start}Connect a computer or invite someone{link_end}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
-      }
-    },
     "create_entry": {
-      "invite": "No computer is connected yet.\n\n{link_start}Connect a computer or invite someone{link_end}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
-    },
-    "abort": {
-      "invited": "You can close this window. Computers appear here as soon as they connect.",
-      "removed": "Mind the Meeting was removed in the meantime. Add it again."
+      "default": "No computer is connected yet. Open **Mind the Meeting** here, and choose **Connect a computer**."
     }
   },
   "config_subentries": {
     "browser": {
       "entry_type": "Browser",
       "initiate_flow": {
-        "user": "Connect or invite"
+        "user": "Connect a computer"
       },
       "step": {
         "user": {
-          "title": "Connect or invite",
-          "description": "{link_start}Connect a computer or invite someone{link_end}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
+          "title": "Connect a computer",
+          "description": "The website is a page of your own Home Assistant, and should be open in a new tab by now. If it isn't, choose **Open website**.\n\nConnect this computer there, or copy an invitation for someone you live with. This window tells you when a computer has connected."
         }
       },
       "abort": {
-        "invited": "You can close this window. Computers appear here as soon as they connect."
+        "connected": "**{name}** is connected.\n\nTo connect or invite someone else, open **Mind the Meeting** here and choose **Connect a computer**."
       }
     }
   },

@@ -51,7 +51,27 @@
         </div>
 
         <div id="for-me" class="card" hidden>
-          <ol>
+          <form id="home-form" novalidate>
+            <label class="field">
+              <span data-i18n="start_home"></span>
+              <input
+                id="home"
+                type="text"
+                value="http://homeassistant.local:8123"
+                dir="ltr"
+                inputmode="url"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="home-help home-result"
+              />
+            </label>
+            <p id="home-help" class="small" data-i18n="start_home_help"></p>
+            <p id="home-result" role="status"></p>
+            <button id="find" class="button filled" type="submit" data-i18n="start_go_on"></button>
+          </form>
+
+          <ol id="not-ready" hidden>
             <li>
               <p data-i18n="start_install"></p>
               <a id="install" class="button filled" target="_blank" rel="noreferrer">
@@ -63,15 +83,25 @@
               <p class="quiet" data-i18n="start_install_needs"></p>
             </li>
             <li>
-              <p data-i18n="start_open_link"></p>
-              <a id="connect" class="button outlined" target="_blank" rel="noreferrer">
+              <p data-i18n="start_add"></p>
+              <a id="add" class="button outlined" target="_blank" rel="noreferrer">
                 <svg class="icon directional" aria-hidden="true">
                   <use href="#symbol-open_in_new" />
                 </svg>
-                <span data-i18n="start_installed"></span>
+                <span data-i18n="start_add_link"></span>
               </a>
             </li>
           </ol>
+
+          <div id="ready" hidden>
+            <p data-i18n="start_ready"></p>
+            <a id="open" class="button filled" target="_blank" rel="noreferrer">
+              <svg class="icon directional" aria-hidden="true">
+                <use href="#symbol-open_in_new" />
+              </svg>
+              <span data-i18n="start_ready_link"></span>
+            </a>
+          </div>
         </div>
 
         <div id="for-someone" class="card" hidden>
@@ -155,7 +185,7 @@
             />
           </label>
           <p id="link-result" role="status"></p>
-          <button class="button filled" type="submit" data-i18n="start_link_go_on"></button>
+          <button class="button filled" type="submit" data-i18n="start_go_on"></button>
         </form>
       </details>
     </main>

@@ -97,16 +97,19 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 
 ## Connecting
 
-The administrator adds the integration, and it shows one link for the whole household:
+The administrator adds the integration, and Home Assistant opens one link for the whole household:
 `<address>/api/mind_the_meeting/join#<code>`. The page behind it is the same for everyone and holds nothing secret. The code
 comes after the `#`, so it is not sent when the page is opened and does not end up in logs.
+
+Most people have the extension first. Its starting page asks for the address of Home Assistant, looks what is there, and shows only
+the steps that are left. Their buttons open the right page of that Home Assistant.
 
 1. The page asks the extension whether it is there (`externally_connectable`, only for this path). If not, it links to the
    store and waits.
 2. **Connect this computer** hands over the code. The address comes from the browser, not from the page, so a page cannot
    pretend to be another. Only a page of its own can do this, not a frame inside another website, and there is one window at
    most.
-3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name. That is
+3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name for the computer. That is
    the consent: nothing is sent before, and nothing is read unless the user tries it first.
 4. The browser makes its own key. It sends the open half with the code and the name, and learns the open half of Home Assistant's
    key. See below.
@@ -125,9 +128,19 @@ Choices that follow:
   the family out.
 - Removing a browser makes a new code. Otherwise whoever was removed could come straight back.
 - A browser that is in already is recognised by its key, also when the invitation is over.
-- A name that is taken is a question: replace it (the same sensors, for a reinstall), or keep both ("Anna 2").
+- A name that is taken is a question: replace it (the same sensors, for a reinstall), or keep both ("Desk 2").
 - Nothing is kept in the extension until Home Assistant has said yes.
-- The link opens in a new tab. In place of the window it would leave the administrator on the dashboard with nothing connected.
+- Home Assistant opens the link by itself (`async_external_step`), and its window waits until somebody has connected. Before, the
+  link was a line of text above a **Submit** button that did nothing, and the first person to try it did not see it.
+- There is one button in Home Assistant, **Connect a computer**, which is why the manifest says `single_config_entry`. There were two
+  that did the same.
+- The household is added before the window opens, so an invitation also works when nobody waits for it.
+- A tab that a script opens goes on with the window of the empty page before it, and Chrome shows no extensions in there. So the
+  page loads once more.
+- The starting page does not go through `my.home-assistant.io`. That website asks for the address too, shows a page of its own in
+  between, and tells the extension nothing. It is only in the message for somebody else, whose address nobody knows.
+- Looking for Home Assistant needs no access to the address. Our own path and, in newer versions, `manifest.json` may be read by
+  everybody. In older ones, all there is to see is that something answers.
 - The answers carry `Access-Control-Allow-Origin`, so the extension needs no access to the address and the browser asks nothing.
   The page has a strict content security policy, because it shares its address with Home Assistant.
 

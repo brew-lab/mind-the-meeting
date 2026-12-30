@@ -1,13 +1,14 @@
 /** The starting page, which opens by itself after installing, and the settings once connected. */
-import { FILES, KEYS, type Delivery, type Settings } from '../shared/contract';
+import { FILES, KEYS, type Delivery, type Invitation, type Settings } from '../shared/contract';
 import { readLink } from '../shared/invitation';
 import { DISCONNECTED } from '../shared/settings';
 import { t } from '../shared/words';
-import { CONNECT, INSTALL } from './install';
+import { INSTALL, pagesOf } from './install';
 import { apart, ask, busy, element, fillPage, openCheck, say, write } from './page';
 import { loadSettings, saveSettings } from './settings';
 import { describeTest } from './wording';
 
+const home = element<HTMLInputElement>('home');
 const link = element<HTMLInputElement>('link');
 const request = element<HTMLTextAreaElement>('request');
 
@@ -32,6 +33,46 @@ function choose(chosen: keyof typeof ANSWERS): void {
     element(button).ariaExpanded = String(button === chosen);
     element(steps).hidden = button !== chosen;
   }
+  // Most people have another address, and can type over this one.
+  if (chosen === 'me') home.select();
+}
+
+/** Back to the question, when the address changes. */
+function forgetHome(): void {
+  home.removeAttribute('aria-invalid');
+  say('home-result', '');
+  element('find').hidden = false;
+  for (const id of ['not-ready', 'ready']) element(id).hidden = true;
+}
+
+/** Shows only the steps that are left to do in this Home Assistant. */
+async function findHome(): Promise<void> {
+  // People also have the link at hand, which says more.
+  const invitation = readLink(home.value);
+  if (invitation) return follow(invitation);
+  const typed = home.value;
+  say('home-result', t('start_home_looking'));
+  const found = await ask({ type: 'find-home', typed }).catch(() => null);
+  // Somebody went on typing.
+  if (home.value !== typed) return;
+  forgetHome();
+  if (!found) return say('home-result', t('not_answering'), 'note');
+  if (found.at === null) {
+    home.setAttribute('aria-invalid', 'true');
+    home.focus();
+    return say('home-result', t('start_home_nothing'), 'note');
+  }
+  for (const [id, page] of Object.entries(pagesOf(found.at)))
+    element<HTMLAnchorElement>(id).href = page;
+  element('find').hidden = true;
+  element(found.ready ? 'ready' : 'not-ready').hidden = false;
+  const text = found.ready ? 'start_home_ready' : 'start_home_not_ready';
+  say('home-result', t(text, apart(found.at)), found.ready ? 'good' : '');
+}
+
+/** People come back from Home Assistant when they have done a step there. */
+async function lookAgain(): Promise<void> {
+  if (!document.hidden && !element('not-ready').hidden) await findHome();
 }
 
 async function copyRequest(): Promise<void> {
@@ -52,6 +93,10 @@ async function followLink(): Promise<void> {
     say('link-result', t('start_link_wrong'), 'note');
     return;
   }
+  await follow(invitation);
+}
+
+async function follow(invitation: Invitation): Promise<void> {
   await chrome.storage.session.set({ [KEYS.invitation]: invitation });
   location.href = FILES.connect;
 }
@@ -89,12 +134,16 @@ async function warnWhenBroken(): Promise<void> {
 
 async function start(): Promise<void> {
   fillPage();
-  element<HTMLAnchorElement>('install').href = INSTALL;
-  element<HTMLAnchorElement>('connect').href = CONNECT;
   request.value = t('start_message', INSTALL);
   for (const answer of ['me', 'someone'] as const)
     element(answer).addEventListener('click', () => choose(answer));
   element('copy').addEventListener('click', () => void copyRequest());
+  home.addEventListener('input', forgetHome);
+  element('home-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    void busy('find', findHome);
+  });
+  document.addEventListener('visibilitychange', () => void lookAgain());
   link.addEventListener('input', () => {
     link.removeAttribute('aria-invalid');
     say('link-result', '');

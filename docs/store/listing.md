@@ -43,7 +43,7 @@ You need Home Assistant 2026.3 or newer, and the free Mind the Meeting integrati
 
 1. Add the extension. Its starting page opens.
 2. Follow that page to add the integration, or to ask whoever looks after Home Assistant in your home.
-3. Open the link that is shown at the end and choose "Connect this computer". In the window that opens, type your name and choose "Connect".
+3. At the end, Home Assistant opens a page in a new tab. Choose "Connect this computer" there. In the window that opens, type a name for the computer, which can be anything, and choose "Connect".
 
 Each person connects their own computer, and gets sensors of their own. They need no account for that.
 
@@ -140,7 +140,7 @@ that the user chose, so tick:
 
 | Box                                 | Tick    | Why                                                                             |
 | ----------------------------------- | ------- | ------------------------------------------------------------------------------- |
-| Personally identifiable information | **Yes** | The name that the user types                                                    |
+| Personally identifiable information | **Yes** | The name that the user types, which can be anything                             |
 | Website content                     | **Yes** | The state that is read from Meet's page                                         |
 | Other user data, from January 2027  | **Yes** | The call status. Use the text below                                             |
 | Authentication information          | No      | The key is made by the extension. It is not a password or a sign-in of the user |
@@ -193,7 +193,7 @@ WITHOUT HOME ASSISTANT
 Optional, while trying: "Guided check" in the popup goes through the same steps one by one.
 
 WITH HOME ASSISTANT (2026.3 or newer)
-Add the integration from https://github.com/brew-lab/mind-the-meeting. Home Assistant then shows a link. Open it, choose "Connect this computer", type a name and choose "Connect". The sensors follow the call.
+Add the integration from https://github.com/brew-lab/mind-the-meeting. Home Assistant then opens a page in a new tab. Choose "Connect this computer", type a name and choose "Connect". The sensors follow the call.
 
 ABOUT externally_connectable
 Each person's Home Assistant has its own address, often in the home network, so the addresses cannot be listed. The pattern is limited to one path, the invitation page. Such a page can only ask whether the extension is installed and open the extension's own window. Nothing is connected or sent before the user sees the address in that window, types a name and chooses "Connect".

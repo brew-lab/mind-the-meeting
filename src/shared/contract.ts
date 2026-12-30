@@ -121,6 +121,9 @@ export interface Delivery {
 export type Problem = 'no-answer' | 'starting' | 'removed' | 'version';
 
 /** How a request to be let in went. */
+/** What answers at an address, and whether Mind the Meeting is in it. */
+export type Found = { at: string; ready: boolean } | { at: null };
+
 export type JoinAnswer =
   | { result: 'accepted'; name: string }
   | { result: 'taken' | 'no-invitation' | Exclude<Problem, 'removed'> };
@@ -242,6 +245,7 @@ export type ToBackground =
   | { type: 'send-test' }
   /** Uses the invitation in `KEYS.invitation`. */
   | { type: 'join'; name: string; choice: NameChoice | null }
+  | { type: 'find-home'; typed: string }
   | { type: 'diag-start' }
   | { type: 'diag-step'; step: CheckStep }
   | { type: 'diag-stop' }
@@ -256,6 +260,7 @@ export interface Answers {
   'get-status': Status;
   'send-test': Delivery;
   join: JoinAnswer;
+  'find-home': Found;
   'diag-start': DiagStatus;
   'diag-step': StepResult;
   'diag-stop': DiagStatus;

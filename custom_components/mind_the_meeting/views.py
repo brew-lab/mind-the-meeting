@@ -16,6 +16,7 @@ from homeassistant.helpers.http import HomeAssistantView
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util.json import load_json_object
 
+from .config_flow import async_tell_windows
 from .const import DOMAIN
 from .household import Household, MeetingConfigEntry
 from .invitation import JOIN_PATH, lets_in
@@ -168,6 +169,7 @@ class JoinView(MeetingView):
         name = household.join(key, join.name, join.choice)
         if name is None:
             raise Refusal("taken")
+        async_tell_windows(self._hass, entry, name)
         return {"name": name, "outside": outside_address(self._hass)}
 
 

@@ -698,7 +698,7 @@ details > :not(summary) {
   padding-inline-start: 1.5rem;
 }
 
-.options ol > li > * + * {
+.options :is(ol > li, #ready) > * + * {
   margin-block-start: 0.75rem;
 }
 

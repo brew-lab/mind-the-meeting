@@ -2,7 +2,6 @@
 
 from collections.abc import Mapping
 from hmac import compare_digest
-from html import escape
 from secrets import choice
 from time import time
 from typing import Any
@@ -40,17 +39,9 @@ def lets_in(data: Mapping[str, Any], code: str) -> bool:
     return compare_digest(code.encode(), data[CONF_CODE].encode()) and time() < data[CONF_UNTIL]
 
 
-def link_placeholders(hass: HomeAssistant, code: str) -> dict[str, str]:
-    """Return what goes around the words of the link, which are in the translations.
-
-    As HTML, because it must open a new tab: Home Assistant opens an ordinary link in place of the window, and the person
-    ends up on the dashboard with nothing connected.
-    """
-    link = escape(f"{_address(hass)}{JOIN_PATH}#{code}")
-    return {
-        "link_start": f'<a href="{link}" target="_blank" rel="noreferrer">',
-        "link_end": "</a>",
-    }
+def invitation_link(hass: HomeAssistant, code: str) -> str:
+    """Return the link. The code comes after the "#", which browsers do not send, so it does not end up in logs."""
+    return f"{_address(hass)}{JOIN_PATH}#{code}"
 
 
 def _address(hass: HomeAssistant) -> str:

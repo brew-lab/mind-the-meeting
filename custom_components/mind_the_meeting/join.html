@@ -507,6 +507,15 @@
         say(status, copied ? 'copied' : 'not_copied');
       }
 
+      /**
+       * Home Assistant opens this page with a script. Chrome then goes on with the window of the empty page that comes first,
+       * in which no extension can be seen, also when it is there. Loading once more gets a window of our own.
+       */
+      function hasBorrowedWindow() {
+        const [{ type }] = performance.getEntriesByType('navigation');
+        return opener && !globalThis.chrome?.runtime && type === 'navigate';
+      }
+
       async function waitForExtension() {
         while (!(await tell({ type: 'hello' }))) {
           show('missing');
@@ -552,6 +561,7 @@
       if (!code) show('incomplete');
       else if (phone) show('phone');
       else if (!/Chrom(e|ium)\//.test(navigator.userAgent)) show('other-browser');
+      else if (hasBorrowedWindow()) location.reload();
       else void waitForExtension();
     </script>
   </body>

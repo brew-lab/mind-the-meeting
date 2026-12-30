@@ -5,7 +5,8 @@ import { LONGEST_MS } from '../diagnostics/events';
 import { createRecorder } from '../diagnostics/recorder';
 import { BADGE_COLORS } from './badge';
 import { createBackground, type Ports, type TabInfo } from './background';
-import { createSay } from './home-assistant';
+import { findHome } from './find-home';
+import { createSay, type Fetch } from './home-assistant';
 import { CANNOT_TELL, toReading } from './merge';
 import { fromPage, mayAsk } from './trust';
 
@@ -46,6 +47,8 @@ function complain(what: string): void {
 
 let wakeTimer: ReturnType<typeof setTimeout> | undefined;
 
+const request: Fetch = (url, init) => fetch(url, init);
+
 const ports: Ports = {
   now: Date.now,
   local: store(chrome.storage.local),
@@ -73,7 +76,7 @@ const ports: Ports = {
     await chrome.scripting.executeScript({ target: { tabId: id }, files: [FILES.content] });
   },
   allowed: (pattern) => chrome.permissions.contains({ origins: [pattern] }),
-  say: createSay((url, init) => fetch(url, init)),
+  say: createSay(request),
   async setTick(minutes) {
     const alarm = await chrome.alarms.get(TICK);
     if ((alarm?.periodInMinutes ?? null) === minutes) return;
@@ -154,6 +157,7 @@ const handlers: Handlers = {
   'get-status': () => background.status(),
   'send-test': () => background.test(),
   join: ({ name, choice }) => background.join(name, choice),
+  'find-home': ({ typed }) => findHome(typed, request),
   'diag-start': async () => {
     // Someone can close the window and forget the check. A minute more than the limit, or it could look too early.
     await chrome.alarms.create(CHECK_OVER, { delayInMinutes: LONGEST_MS / 60_000 + 1 });

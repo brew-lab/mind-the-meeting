@@ -173,7 +173,7 @@ describe('translations', () => {
           message: 'Home Assistant użyje nazwy „$NAME$ Google Meet”.',
           placeholders: english.connect_preview.placeholders,
         },
-        start_open_link: { message: 'Otwórz ten link.' },
+        start_add: { message: 'Dodaj to.' },
         extension_description: { message: 'o'.repeat(133) },
       }),
     ).toEqual([
@@ -181,7 +181,7 @@ describe('translations', () => {
       'check_matched_other does not use its placeholders',
       'connect_done has other placeholders',
       'connect_preview lost the marks that keep a name together',
-      'start_open_link has other marks for bold',
+      'start_add has other marks for bold',
       'language is another one',
       'extension_description is too long for the store',
     ]);
