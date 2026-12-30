@@ -95,7 +95,6 @@ The headline may be everywhere. Every other line has one home. Look here before 
 | …which has never once asked whether this is a good time.          | Website, after the steps             |
 | Google moves buttons, and does not tell us first.                 | Website, questions                   |
 | …somebody in a towel ends up in a meeting.                        | Website, questions                   |
-| If it is off, knock anyway.                                       | Website, questions                   |
 | This page is not here. It may be in a meeting.                    | Website, page not found              |
 | The light above the stairs has a job.                             | `homeassistant/README.md`, the light |
 | As meetings go, it was a short one.                               | Guided check, at the end             |
