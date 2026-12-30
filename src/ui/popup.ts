@@ -66,10 +66,11 @@ function deliveryText({ delivery, enabled }: Status): string {
 
 async function refresh(): Promise<void> {
   try {
-    // Both before anything is shown, or the popup would grow while it opens.
+    // All of it before anything is shown, or the popup would change its height while it opens.
     const [status, { haUrl, name }] = await Promise.all([
       ask({ type: 'get-status' }),
       loadSettings(),
+      document.fonts.load('1rem "Google Sans Flex"').catch(() => []),
     ]);
     write(element('connection'), t('popup_sends_to', apart(haUrl), apart(name)));
     render(status);

@@ -61,7 +61,8 @@ test('sends exactly what the contract says, and nothing that identifies you', as
   expect(rest).toEqual({ reason: 'change', ...lobby(true, true) });
   expect(sent_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/);
   expect(Math.abs(Date.parse(sent_at) - (arrival?.at ?? 0))).toBeLessThan(2000);
-  expect((await extension.status()).delivery.status).toBe('delivered');
+  // It arrived there a moment before the extension hears so.
+  await expect.poll(async () => (await extension.status()).delivery.status).toBe('delivered');
 });
 
 test('repeats the same state at every heartbeat until the call is over', async ({
