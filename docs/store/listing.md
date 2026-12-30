@@ -89,13 +89,10 @@ Google Meet is a trademark of Google LLC. Use of this trademark is subject to Go
 | Icon        | 128 x 128                  | In the package. `static/icons/128.png`                                         |
 | Small tile  | 440 x 280                  | `docs/store/tile-440x280.png`. Extensions without one are shown after the rest |
 | Marquee     | 1400 x 560                 | `docs/store/marquee-1400x560.png`. Optional                                    |
-| Screenshots | 1280 x 800, square corners | **Still to be made**, one to five, in this order                               |
+| Screenshots | 1280 x 800, square corners | The five `docs/store/screenshot-*.png`, in the order of their numbers          |
 
-1. The popup in a call: "In a call", camera on, microphone off. Next to it one line: "Tells your own Home Assistant."
-2. The starting page with **Try it here first**.
-3. The window that asks before it connects, with the address and what Home Assistant will know.
-4. The sensors in Home Assistant.
-5. The automation for a light.
+`bun scripts/images.ts` draws all of them. The screens in `brand/images/screens/` are photographs of the extension and of a real Home
+Assistant, at double size. After a change that shows, take them again.
 
 Real screens of the product. If Google Meet is in a picture, it is a plain and unaltered screenshot of an empty meeting of your own, without
 names, faces or a meeting code. No logo of Google, Meet or Home Assistant, and "Google Meet" never larger than our own name.

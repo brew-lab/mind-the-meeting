@@ -52,8 +52,8 @@ invitation again, type the same name and choose **Replace it**.
 
 ### Add the integration to Home Assistant
 
-The administrator does this, once:
-[**Add Mind the Meeting to Home Assistant**](https://my.home-assistant.io/redirect/hacs_repository/?owner=brew-lab&repository=mind-the-meeting&category=integration).
+The administrator does this, once: [**Add Mind the Meeting to Home
+Assistant**](https://my.home-assistant.io/redirect/hacs_repository/?owner=brew-lab&repository=mind-the-meeting&category=integration).
 
 - **Home Assistant 2026.11 or newer** opens its Marketplace. Choose **Install**, and the set-up starts.
 - **An older one** needs [HACS](https://hacs.xyz/). Choose **Download** there and restart Home Assistant. Then go to
@@ -110,11 +110,12 @@ explains the guided check: eight steps in a call of your own that show whether y
 - It sends your call status and the name you typed to the Home Assistant that you connect it to. It sends nothing to us, and we have
   no server that it could go to. There are no accounts, no analytics and no advertising.
 - It never sends or keeps meeting codes, other people's names, chat, sound or pictures.
-- Everyone who can sign in to that Home Assistant can see when you are in a call, and it keeps a history. You can
-  [keep calls out of the history](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
-- It encrypts what it sends, also when the address of your Home Assistant starts with `http`. Others on the same network can then still
-  see when it sends, which is during calls and at every change. Connect on a network that you trust: somebody who can change the traffic at that
-  moment could take the place of your Home Assistant.
+- Everyone who can sign in to that Home Assistant can see when you are in a call, and it keeps a history. You can [keep calls
+  out of the
+  history](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
+- It encrypts what it sends, also when the address of your Home Assistant starts with `http`. Others on the same network can
+  then still see when it sends, which is during calls and at every change. Connect on a network that you trust: somebody who
+  can change the traffic at that moment could take the place of your Home Assistant.
 
 The [privacy policy](https://github.com/brew-lab/mind-the-meeting/blob/main/PRIVACY.md) has every detail.
 

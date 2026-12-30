@@ -68,8 +68,8 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
   about yet and that does not answer is `unknown` at once. Nobody waits longer than 3 s for a tab, neither for an answer nor
   for the script to get in. A tab that the browser has put to sleep counts as one without a page: nothing runs in it, and
   browsers do not do that to a tab with a call.
-- POST to `<address>/api/mind_the_meeting/report` on every change; heartbeat every 30 s by `chrome.alarms` while phase is not `none`. On
-  each heartbeat ask every known Meet tab to read again, and drop tabs that are gone.
+- POST to `<address>/api/mind_the_meeting/report` on every change; heartbeat every 30 s by `chrome.alarms` while phase is not
+  `none`. On each heartbeat ask every known Meet tab to read again, and drop tabs that are gone.
 - There can be two addresses: the one in the invitation, and Home Assistant's `https` address for outside. The one that worked
   last goes first. The other is tried even after a refusal, because away from home somebody else's Home Assistant can have the
   same address.
@@ -81,8 +81,9 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
   start. When the disk is full only that is lost, and everything is sent as usual.
 - After an install, update or browser start nothing is sent until the Meet tabs already open have been read. Otherwise an
   update during a call would say that the call is over.
-- Only `accepted` from the Home Assistant that it connected to counts as delivered. Anything else is a failure, shown as such and tried again, so nothing
-  is lost while Home Assistant restarts. That includes `removed`, because away from home another one can say it.
+- Only `accepted` from the Home Assistant that it connected to counts as delivered. Anything else is a failure, shown as such
+  and tried again, so nothing is lost while Home Assistant restarts. That includes `removed`, because away from home another
+  one can say it.
 - The extension's pages change settings by writing them to storage, and the background reacts to that. Storage is closed to
   content scripts, because the key is in it.
 - The script that reads Meet is registered when a browser is connected or the user tries it first, and unregistered when
@@ -96,8 +97,8 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 ## Connecting
 
 The administrator adds the integration, and it shows one link for the whole household:
-`<address>/api/mind_the_meeting/join#<code>`. The page behind it is the same for everyone and holds nothing secret. The code comes after
-the `#`, so it is not sent when the page is opened and does not end up in logs.
+`<address>/api/mind_the_meeting/join#<code>`. The page behind it is the same for everyone and holds nothing secret. The code
+comes after the `#`, so it is not sent when the page is opened and does not end up in logs.
 
 1. The page asks the extension whether it is there (`externally_connectable`, only for this path). If not, it links to the
    store and waits.
@@ -168,19 +169,20 @@ A body may be 4 KB at most. The extension sends it as plain text, which spares a
   home, or this one after Mind the Meeting was added anew. A device that has the address by chance hears
   `{"version":1}`, and sees what every request shows: the path, the network address and the version of the browser. Anybody who can
   reach Home Assistant can ask for its open half and say it elsewhere. They get boxes that they cannot open.
-- **Not again, and not later.** A challenge is random, works once and for 10 seconds, and only the browser itself can use it up. So a message that somebody recorded is not
-  believed, nor one from before the laptop slept, nor one that was overtaken. It needs no clock that is right and no number that
-  goes up, so neither a wrong clock nor a restored backup locks anybody out. Home Assistant keeps challenges only in memory.
+- **Not again, and not later.** A challenge is random, works once and for 10 seconds, and only the browser itself can use it
+  up. So a message that somebody recorded is not believed, nor one from before the laptop slept, nor one that was overtaken.
+  It needs no clock that is right and no number that goes up, so neither a wrong clock nor a restored backup locks anybody
+  out. Home Assistant keeps challenges only in memory.
 - **The answer** is sealed about the box that it answers. So nobody else can say that a message arrived.
-- **The length.** Every box is filled up to a multiple of 512 bytes, because `true` is shorter than `false`. A challenge of any other
-  form than ours is refused, because a long one would push a box over that edge.
-- **Not encrypted:** the open halves, the refusals, and when something is sent. Heartbeats come only during a lobby or call, and a change
-  is sent at once, so whoever sees the traffic can tell that there is probably a call, and when something was switched. A refusal can be
-  faked, so none is believed for good.
-- **Not solved:** somebody who can change the traffic while a browser joins over `http` can give it a key of their own. The page
-  behind the invitation comes over the same line, so a key in the link would not help either. Whoever has one of the two secret halves, from
-  the files of Home Assistant, a backup or the browser, can read what they recorded and fake that side. And Home Assistant's own pages
-  stay as they are: over `http`, the window with the invitation and the login can be read.
+- **The length.** Every box is filled up to a multiple of 512 bytes, because `true` is shorter than `false`. A challenge of
+  any other form than ours is refused, because a long one would push a box over that edge.
+- **Not encrypted:** the open halves, the refusals, and when something is sent. Heartbeats come only during a lobby or call,
+  and a change is sent at once, so whoever sees the traffic can tell that there is probably a call, and when something was
+  switched. A refusal can be faked, so none is believed for good.
+- **Not solved:** somebody who can change the traffic while a browser joins over `http` can give it a key of their own. The
+  page behind the invitation comes over the same line, so a key in the link would not help either. Whoever has one of the two
+  secret halves, from the files of Home Assistant, a backup or the browser, can read what they recorded and fake that side.
+  And Home Assistant's own pages stay as they are: over `http`, the window with the invitation and the login can be read.
 
 Considered and left out: trying the `http` address only at home (an extension cannot tell which network it is on), using only
 `https` (many homes have none), and signing the messages without hiding them (the same code, and the call is still readable).
@@ -211,9 +213,10 @@ it holds what each Meet tab and its floating window showed: how many of each sig
 what each toggle had to go by. That is made of a fixed list of words, booleans and small numbers too. So a report from a
 renamed Meet says which sign was not found, but not its new name: that can be looked up in Meet's public code.
 
-While it runs, a page hook also records how Meet's tracks and connections behave, so we learn whether better signals exist. The window sums that up under "What else changed in Meet". The report can
-be saved as a file, contains no meeting codes, names or page words, and never leaves the browser by itself. The page could
-forge what the hook says, so only events made of a fixed list of words and small numbers are kept.
+While it runs, a page hook also records how Meet's tracks and connections behave, so we learn whether better signals exist.
+The window sums that up under "What else changed in Meet". The report can be saved as a file, contains no meeting codes, names
+or page words, and never leaves the browser by itself. The page could forge what the hook says, so only events made of a fixed
+list of words and small numbers are kept.
 
 The hook goes into pages that load while a check runs, and is out of them after a reload. When no page has loaded
 with it, the window says so before the first step, and the summary says "not recorded" instead of "no sign". A check ends by

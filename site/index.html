@@ -460,7 +460,10 @@
 
     <footer class="bottom">
       <div class="wide">
-        <img class="lockup" src="lockup.svg" width="152" height="50" alt="Mind the Meeting" />
+        <picture>
+          <source srcset="lockup-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img class="lockup" src="lockup.svg" width="152" height="50" alt="Mind the Meeting" />
+        </picture>
         <!-- LANGUAGES. A list of links to the other languages goes here, each in its own words: Deutsch, Français. -->
         <ul>
           <li><a class="link" href="https://github.com/brew-lab/mind-the-meeting">GitHub</a></li>

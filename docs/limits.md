@@ -23,15 +23,15 @@ When it notices that something cannot be read, it says "unknown", and not "off".
 
 ## When it can be wrong
 
-- **Google can change Meet at any time.** When a call can no longer be recognised, it says "unknown" and shows a `!` on its button, which you only see if you have pinned it.
-  It notices this by sound: a meeting tab makes sound for 20 seconds in all, no call is found in it, and there is no quiet
-  minute in between. A silent call that it cannot recognise can go unnoticed.
-- **It can only read what Meet has drawn.** While the Meet tab is hidden and Meet's floating window is closed, a change of microphone
-  or camera that was made elsewhere may show only when you return to the tab.
+- **Google can change Meet at any time.** When a call can no longer be recognised, it says "unknown" and shows a `!` on its
+  button, which you only see if you have pinned it. It notices this by sound: a meeting tab makes sound for 20 seconds in all,
+  no call is found in it, and there is no quiet minute in between. A silent call that it cannot recognise can go unnoticed.
+- **It can only read what Meet has drawn.** While the Meet tab is hidden and Meet's floating window is closed, a change of
+  microphone or camera that was made elsewhere may show only when you return to the tab.
 - **When the connection is lost for about ten seconds**, Meet takes the call off its page until it is back. Meanwhile the answer is
   "unknown". This comes from Meet's code. We have not seen it in a real call.
-- **When the browser closes or the laptop sleeps**, nobody is left to say that the call is over. Home Assistant clears the sensors by
-  itself after two minutes without a message, whatever the camera does.
+- **When the browser closes or the laptop sleeps**, nobody is left to say that the call is over. Home Assistant clears the
+  sensors by itself after two minutes without a message, whatever the camera does.
 - **When Home Assistant cannot be reached**, for example away from home, it hears nothing until it can be.
 - **Leaving a call** is reported after about two seconds, because Meet's page sometimes redraws itself. Other changes are usually
   reported within a second.
@@ -58,9 +58,10 @@ and again when a status looks wrong. You do not need Home Assistant: **Try it he
 4. At the end, choose **Save report**. If a step did not match, attach the file to
    [an issue about a wrong status](https://github.com/brew-lab/mind-the-meeting/issues/new?template=wrong_status.yml).
 
-The report has times, what was on or off, which of Meet's known buttons were found, how many people Meet showed, how wide its window
-was and your browser's version. It also has when Meet opened, switched or stopped cameras, microphones and screen sharing, and how
-its sound volumes and connections behaved, but not what anybody said or showed. It has no meeting codes, names or words from the page. It stays in your
-browser unless you save it and give it to somebody. Issues on GitHub are public.
+The report has times, what was on or off, which of Meet's known buttons were found, how many people Meet showed, how wide its
+window was and your browser's version. It also has when Meet opened, switched or stopped cameras, microphones and screen
+sharing, and how its sound volumes and connections behaved, but not what anybody said or showed. It has no meeting codes,
+names or words from the page. It stays in your browser unless you save it and give it to somebody. Issues on GitHub are
+public.
 
 The check ends by itself after an hour, and also when you disconnect, stop trying or restart the browser.

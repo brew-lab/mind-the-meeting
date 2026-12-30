@@ -953,15 +953,6 @@ h1 {
   block-size: auto;
 }
 
-/* It has dark letters, so at night it needs a plate. The corners are square: it is a nameplate and not a button. */
-@media (prefers-color-scheme: dark) {
-  .lockup {
-    padding: 12px 18px 12px 14px;
-    border-radius: 2px;
-    background: var(--enamel);
-  }
-}
-
 @media (width >= 704px) {
   .last .door {
     /* In line with the text of the other sections. */
@@ -1075,10 +1066,6 @@ h1 {
 
   .then {
     padding-block-start: 1rem;
-  }
-
-  .lockup {
-    padding: 0;
   }
 
   .setting-up,

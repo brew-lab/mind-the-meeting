@@ -75,8 +75,8 @@ neither reads nor sends.
 **If your Home Assistant has an `https` address for use away from home,** the extension learns it when you connect, and shows it
 in its settings. It then uses whichever of the two addresses answers.
 
-**The extension encrypts what it sends,** also when the address starts with `http`. Only the Home Assistant that you connected to can
-read it, and nobody who listens can send messages in your name. The secret half of the key stays in your browser.
+**The extension encrypts what it sends,** also when the address starts with `http`. Only the Home Assistant that you connected
+to can read it, and nobody who listens can send messages in your name. The secret half of the key stays in your browser.
 
 **If the address starts with `http`,** some things still show:
 
@@ -90,8 +90,8 @@ read it, and nobody who listens can send messages in your name. The secret half 
   cannot read.
 - While you connect, somebody who can change what goes over the network could take the place of your Home Assistant, and would then
   receive everything. So connect on a network that you trust, or with an invitation from an `https` address.
-- This is about our messages only. When you open Home Assistant itself at an `http` address, others on the network can read its pages
-  and your login. That includes the window that shows the invitation.
+- This is about our messages only. When you open Home Assistant itself at an `http` address, others on the network can read
+  its pages and your login. That includes the window that shows the invitation.
 
 ## What stays in your browser, and until when
 
@@ -120,9 +120,9 @@ The integration runs inside your Home Assistant. It answers the extension, and s
 - the code of the invitation, and until when it works;
 - the last state of each browser.
 
-It shows the state as sensors. Everyone who can sign in to that Home Assistant can see them. Home Assistant also keeps a history of
-its sensors, normally for ten days, which shows when you were in calls. You can
-[keep your calls out of it](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
+It shows the state as sensors. Everyone who can sign in to that Home Assistant can see them. Home Assistant also keeps a
+history of its sensors, normally for ten days, which shows when you were in calls. You can [keep your calls out of
+it](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md#keep-call-times-out-of-the-history).
 
 **Disconnect** in the extension does not delete anything there. When somebody deletes a browser in Home Assistant, the integration
 deletes its name, key and last state. When the integration is removed, it deletes everything that it keeps.
@@ -169,8 +169,9 @@ system. It does not show us who.
 If you write to us or send us a report, we use it to answer you and to repair Mind the Meeting.
 
 [Our website](https://brew-lab.github.io/mind-the-meeting/) sets no cookies and has no trackers. It is on GitHub Pages, and
-[GitHub notes the network address of every visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)
-for security.
+[GitHub notes the network address of every
+visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) for
+security.
 
 Two links on the extension's starting page open `my.home-assistant.io`, which belongs to Home Assistant. The invitation page in your
 Home Assistant links to the Chrome Web Store. They open only when you choose them, and those websites have policies of their own.

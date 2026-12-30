@@ -8,8 +8,8 @@ their own. It needs Home Assistant 2026.3 or newer.
 An administrator does this, once.
 
 1. [**Add Mind the Meeting to Home Assistant**](https://my.home-assistant.io/redirect/hacs_repository/?owner=brew-lab&repository=mind-the-meeting&category=integration).
-   - Home Assistant 2026.11 or newer opens its Marketplace. Choose **Install**, and the set-up starts. Until Mind the Meeting is in the
-     Marketplace's own list, you are asked to connect a free GitHub account first.
+   - Home Assistant 2026.11 or newer opens its Marketplace. Choose **Install**, and the set-up starts. Until Mind the Meeting
+     is in the Marketplace's own list, you are asked to connect a free GitHub account first.
    - An older one needs [HACS](https://hacs.xyz/). Choose **Download** there and restart Home Assistant. Then go to
      **Settings > Devices & services > Add integration** and choose **Mind the Meeting**.
 2. Open the link that Home Assistant shows at the end, **Connect a computer or invite someone**. There you connect the computer
@@ -18,21 +18,22 @@ An administrator does this, once.
 ### Copy it by hand
 
 Without the Marketplace or HACS, nothing tells you about new versions. Copy the folder
-[`custom_components/mind_the_meeting`](../custom_components/mind_the_meeting) into the `custom_components` folder next to your `configuration.yaml`, and
-make that folder if it is not there. Restart Home Assistant and add the integration as above.
+[`custom_components/mind_the_meeting`](../custom_components/mind_the_meeting) into the `custom_components` folder next to your
+`configuration.yaml`, and make that folder if it is not there. Restart Home Assistant and add the integration as above.
 
 ## A light that warns when a camera is on
 
 This automation turns a light red while a camera is on in a call, and off afterwards.
 
-1. [**Import it into Home Assistant**](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fbrew-lab%2Fmind-the-meeting%2Fblob%2Fmain%2Fhomeassistant%2Fmeeting-light.yaml),
+1. [**Import it into Home
+   Assistant**](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fbrew-lab%2Fmind-the-meeting%2Fblob%2Fmain%2Fhomeassistant%2Fmeeting-light.yaml),
    or copy [`meeting-light.yaml`](meeting-light.yaml) to `config/blueprints/automation/mind_the_meeting/`.
 2. Go to **Settings > Automations & scenes > Blueprints** and choose **Mind the Meeting light**.
 3. Choose whose camera it follows, and a light with no other job. The automation also turns it off, and the light above the
    stairs has a job.
 
-When the connection is lost or Mind the Meeting cannot tell, the light stays as it was for five more minutes and then turns off. You can
-change that time. A light that is off promises nothing, so it never turns green.
+When the connection is lost or Mind the Meeting cannot tell, the light stays as it was for five more minutes and then turns
+off. You can change that time. A light that is off promises nothing, so it never turns green.
 
 ## The sensors
 
@@ -91,8 +92,8 @@ Without such an address or a VPN, Home Assistant hears nothing about calls elsew
 
 ## Is it safe that these addresses need no login?
 
-The extension has no account in your Home Assistant. So `/api/mind_the_meeting/join` and `/api/mind_the_meeting/report` answer without a login, and
-check something else:
+The extension has no account in your Home Assistant. So `/api/mind_the_meeting/join` and `/api/mind_the_meeting/report` answer
+without a login, and check something else:
 
 - **To report, a browser needs its own key.** It can change its own sensors with it, and nothing else. The secret half of the key
   never leaves the browser. Home Assistant keeps the open half.
@@ -101,9 +102,9 @@ check something else:
 - **Nothing else in Home Assistant can be read or controlled there.** A message can be 4 KB at most. The answer says whether it
   worked and, after joining, the name and your `https` address for outside.
 
-The messages are encrypted, also over plain `http`. Others on the same network can still see when a browser sends, which is during
-calls and at every change. An invitation is safer from an `https` address: over plain `http`, somebody who can change the traffic while a browser
-connects could take the place of your Home Assistant.
+The messages are encrypted, also over plain `http`. Others on the same network can still see when a browser sends, which is
+during calls and at every change. An invitation is safer from an `https` address: over plain `http`, somebody who can change
+the traffic while a browser connects could take the place of your Home Assistant.
 
 For this, the integration has a key of its own. It is in the configuration of Home Assistant, and so in every backup. Whoever has it
 can fake these sensors, and read messages that they recorded. To get a new one, remove Mind the Meeting, add it again, and connect
@@ -148,8 +149,9 @@ Others who sign in still see the current state, and backups made earlier still c
 **Home Assistant cannot find "Mind the Meeting".** Restart it. If you copied the folder by hand, there should be a file
 `custom_components/mind_the_meeting/manifest.json` next to your `configuration.yaml`.
 
-**The invitation does not notice the extension.** Open it in the same browser and the same profile. If it still asks you to add
-the extension, copy the link, open Mind the Meeting's settings, and paste it under **I have a link, but it doesn't open Mind the Meeting**.
+**The invitation does not notice the extension.** Open it in the same browser and the same profile. If it still asks you to
+add the extension, copy the link, open Mind the Meeting's settings, and paste it under **I have a link, but it doesn't open
+Mind the Meeting**.
 
 **The extension cannot reach Home Assistant, but your browser can.** If your browser warns about the certificate of an `https`
 address, the extension cannot use that address, even after you accepted the warning. Open Home Assistant at another one, and use

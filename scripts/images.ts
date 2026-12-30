@@ -35,11 +35,15 @@ const pictures = [
     })),
 ];
 
+/** Real screens, photographed by hand, with a line of ours. The store shows them in this order. */
+const screens = ['popup', 'start', 'connect', 'sensors', 'automation'];
+
 /** Used as they are. */
 const copies = {
   'brand/mark.svg': 'site/mark.svg',
   'brand/mark-32.svg': 'site/favicon.svg',
   'brand/lockup.svg': 'site/lockup.svg',
+  'brand/lockup-dark.svg': 'site/lockup-dark.svg',
   'site/social.png': 'docs/images/social.png',
 };
 
@@ -72,6 +76,11 @@ for (const { file, from, size, edge = 0, solid = false } of icons) {
 }
 for (const { file, from, width, height } of pictures)
   await shoot(file, pathToFileURL(resolve(brand, 'images', from)).href, width, height, true);
+
+for (const [index, name] of screens.entries()) {
+  const url = `${pathToFileURL(resolve(brand, 'images/store.html')).href}#${name}`;
+  await shoot(`docs/store/screenshot-${index + 1}-${name}.png`, url, 1280, 800, true);
+}
 
 await browser.close();
 for (const [from, to] of Object.entries(copies))
