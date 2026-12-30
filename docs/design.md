@@ -188,14 +188,15 @@ itself after an hour, by an alarm, and when the browser restarts.
 Every page is a notice that somebody hung on a door. The black rule goes around the one thing to read, and there is one notice
 on a page. Sizes and states are those of Material 3. The colours are our own, so that nobody takes this for something by Google.
 
-- **Tokens.** All colours, letters and corners are custom properties in `src/ui/style.css`, each with its value for light and
-  dark. The invitation's page may load nothing, so `join.html` repeats those that it uses, with the system's font. A unit test
-  compares the two.
+- **Tokens.** All colours are custom properties in `src/ui/style.css`, each with its value for light and dark. So are the styles
+  of letters and most corners. The invitation's page may load nothing, so `join.html` repeats the tokens, parts and symbols that it
+  uses, with the system's font. A unit test compares the two.
 - **Red** means one thing: a camera or microphone that is on in a call. Not an error, and not a setting in the lobby. Something to
   act on is brass, with an icon and heavier letters, and so is the `!` on the toolbar button.
 - **The two windows** in the popup are lit by a red leaf that slides in. It moves only when something changes while the popup is
-  open, and not for people who have turned movement off. `unknown` must never look like off, so it differs in outline, pattern,
-  icon and word.
+  open, and not for people who have turned movement off. Screen readers get the word from an element of its own, because both
+  sides are in the page while the leaf slides. `unknown` must never look like off, so it differs in outline, pattern, icon and
+  word.
 - **Font.** Google Sans Flex, under the SIL Open Font License, in `static/fonts/`. It is cut down to weights 400 to 700 and to
   Latin letters, and every other script gets the system's font. Its ligatures are left out, because some of them draw Google's
   logo.
@@ -203,7 +204,8 @@ on a page. Sizes and states are those of Material 3. The colours are our own, so
   somewhere have the class `directional`, which turns them round in languages from right to left.
 - **Names and addresses** keep their own direction inside a sentence: `apart()` marks them, and `write()` puts them into a `bdi`.
 
-Both licences have to be in the extension, and `bun run package` fails without them. Nothing is loaded from the web.
+Both licences have to be in the extension, and `bun run package` fails without them. The integration has a copy of the one for the
+symbols, `symbols-license.txt`. Nothing is loaded from the web.
 
 `bun run looks` takes a picture of every page in every state, light and dark, into `test-results/looks/`. `bun run looks he` and
 `bun run looks ru` do that in the made-up translations. Nothing compares the pictures: look at them.
