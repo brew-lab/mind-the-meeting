@@ -13,20 +13,59 @@ const pages = readdirSync(new URL('src/ui', root)).filter((name) =>
 );
 const ui = pages.map((name) => read(`src/ui/${name}`)).join('\n');
 
-/** The custom properties by name. The first of each, because the later ones are for those who want no movement. */
-function tokens(css: string): Map<string, string> {
+/** The values of each custom property by its name. A second one is for those who want no movement. */
+function tokens(css: string): Map<string, string[]> {
   const found = [...css.matchAll(/^\s*(--[\w-]+): ([^;]+);/gm)];
-  return new Map(found.reverse().map(([, name, value]) => [name!, value!]));
+  const named = Map.groupBy(found, ([, name]) => name!);
+  return new Map([...named].map(([name, all]) => [name, all.map(([, , value]) => value!)]));
+}
+
+/** All declarations outside `:root` as [selector, property, value], without those that depend on something. */
+function declarations(css: string): [string, string, string][] {
+  const plain = css
+    .replace(/^[^]*<style>|<\/style>[^]*$/g, '')
+    .replace(/\/\*[^]*?\*\//g, '')
+    .replace(/@[^{}]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+    .replace(/:root \{[^}]*\}/g, '');
+  const rules = [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  return rules.flatMap(([, selectors, body]) =>
+    selectors!
+      .split(/,(?![^(]*\))/)
+      .flatMap((selector) =>
+        [...body!.matchAll(/([\w-]+):\s*([^;]+);/g)].map(
+          ([, property, value]): [string, string, string] => [
+            selector.trim(),
+            property!,
+            value!.replace(/\s+/g, ' '),
+          ],
+        ),
+      ),
+  );
+}
+
+/** What a part looks like, by the rules that name it alone. */
+function part(css: string, name: string): Record<string, string> {
+  const own = declarations(css).filter(([selector]) => selector === name);
+  return Object.fromEntries(own.map(([, property, value]) => [property, value]));
 }
 
 test("the invitation's page looks like the extension, but for the font", () => {
   const ours = tokens(style);
   const theirs = tokens(joinPage);
   expect(theirs.size).toBeGreaterThan(15);
-  expect(theirs.get('--font')).toBe('system-ui, sans-serif');
+  expect(theirs.get('--font')).toEqual(['system-ui, sans-serif']);
   theirs.delete('--font');
-  for (const [name, value] of theirs) expect([name, value]).toEqual([name, ours.get(name)!]);
+  for (const [name, values] of theirs) expect([name, values]).toEqual([name, ours.get(name)!]);
 });
+
+test.each(['.card', '.note', '.good', '.button', '.filled', '.outlined', '.icon', 'h2'])(
+  "%s is the same on the invitation's page",
+  (name) => {
+    const ours = part(style, name);
+    expect(ours).not.toEqual({});
+    expect(part(joinPage, name)).toEqual(ours);
+  },
+);
 
 test('every token is used, and every name of one exists', () => {
   for (const css of [style, joinPage]) {
@@ -36,17 +75,33 @@ test('every token is used, and every name of one exists', () => {
 });
 
 test('red is only for a camera or microphone that is on in a call', () => {
-  const rules = style.matchAll(/([^{}]+)\{([^{}]*)\}/g);
-  const red = [...rules].filter(([, , body]) => /var\(--live\)/.test(body!));
+  const red = [...style.matchAll(/([^{}]+)\{[^{}]*var\(--live\)[^{}]*\}/g)];
   expect(red.map(([, selector]) => selector!.trim())).toEqual(['.leaf']);
   expect(joinPage).not.toContain('--live');
+});
+
+/** What a value may say beside tokens and numbers. */
+const NO_COLOR =
+  /^(none|transparent|currentcolor|inherit|solid|dashed|inset|in|srgb|color-mix|repeating-linear-gradient)$/;
+
+test.each(Object.entries({ style, joinPage }))('every colour in %s is a token', (_, css) => {
+  const colored = declarations(css).filter(([, property]) =>
+    /^(color|fill|background|border|outline|box-shadow)/.test(property),
+  );
+  expect(colored.length).toBeGreaterThan(20);
+  const written = colored.flatMap(([selector, property, value]) =>
+    (value.replace(/var\([^)]*\)/g, '').match(/(?<![\w.])[#a-z][\w-]*/gi) ?? [])
+      .filter((word) => !NO_COLOR.test(word))
+      .map((word) => `${selector} { ${property}: ${word} }`),
+  );
+  expect(written).toEqual([]);
 });
 
 test('the badge has the colours of a note', () => {
   const { background, text } = BADGE_COLORS;
   const byNight = (name: string) =>
     tokens(style)
-      .get(name)
+      .get(name)?.[0]
       ?.match(/, (#\w+)\)/)?.[1];
   expect([background, text]).toEqual([
     byNight('--secondary-container')!,
@@ -62,4 +117,18 @@ test('every symbol is there once, and none for nothing', () => {
   const inPages = [...ui.matchAll(/rounded\.svg#([\w-]+)/g)].map(([, name]) => name!);
   expect(inPages.filter((name) => !names.includes(name))).toEqual([]);
   expect(names.filter((name) => !inPages.includes(name) && !ui.includes(`'${name}'`))).toEqual([]);
+});
+
+test("the invitation's page has the same symbols, and passes on their licence", () => {
+  const symbols = (text: string) => {
+    const all = text.matchAll(/<symbol id="([\w-]+)"[^]*?\sd="([^"]+)"/g);
+    return new Map([...all].map(([, id, path]) => [id!, path!]));
+  };
+  const ours = symbols(read('static/symbols/rounded.svg'));
+  const both = [...symbols(joinPage)].filter(([id]) => ours.has(id));
+  expect(both.length).toBeGreaterThan(3);
+  for (const [id, path] of both) expect([id, path]).toEqual([id, ours.get(id)!]);
+  expect(read('custom_components/mind_the_meeting/symbols-license.txt')).toBe(
+    read('static/symbols/LICENSE.txt'),
+  );
 });

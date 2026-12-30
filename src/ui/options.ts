@@ -13,7 +13,7 @@ const request = element<HTMLTextAreaElement>('request');
 
 function render({ haUrl, name, enabled, trying }: Settings): void {
   const connected = haUrl !== '';
-  element('start').hidden = connected;
+  for (const id of ['about', 'start', 'have-link']) element(id).hidden = connected;
   element('connected').hidden = !connected;
   element('check').hidden = !connected && !trying;
   write(element('origin'), t('start_sends_to', apart(haUrl), apart(name)));

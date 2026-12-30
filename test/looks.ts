@@ -43,6 +43,7 @@ interface Look {
 // ---- The states ---------------------------------------------------------------------------------------------------
 
 const HOME = `http://${HOME_NAME}:8123`;
+const EXPOSED = 'http://home.example.org:8123';
 const LONG_ADDRESS = 'https://home-assistant.the-longest-street-in-the-village.example.org:8443';
 const LONG_NAME = 'Maximiliane-Charlotte von Hohenfeld-Lang';
 const ANNA = { haUrl: HOME, name: 'Anna' };
@@ -156,10 +157,13 @@ const connect = (
 const CONNECTING: Look[] = [
   connect('encrypted', undefined, { origin: 'https://home.example.org' }),
   connect('at home', undefined),
-  connect('exposed', undefined, { origin: 'http://home.example.org:8123' }),
-  connect('already', undefined, { origin: LONG_ADDRESS, settings: LONG, typed: LONG_NAME }),
+  connect('exposed', undefined, { origin: EXPOSED }),
+  connect('already', undefined, { settings: ANNA }),
+  connect('exposed, already', undefined, { origin: EXPOSED, settings: ANNA }),
+  connect('long', undefined, { origin: LONG_ADDRESS, settings: LONG, typed: LONG_NAME }),
   connect('no name', { result: 'accepted', name: '' }, { typed: '' }),
   connect('refused', { result: 'no-invitation' }),
+  connect('refused, already', { result: 'no-invitation' }, { origin: EXPOSED, settings: ANNA }),
   connect('no answer', { result: 'no-answer' }, { origin: 'https://home.example.org' }),
   connect('taken', { result: 'taken' }),
   connect('done', { result: 'accepted', name: 'Anna' }),
@@ -208,7 +212,7 @@ const report: Answers['diag-report'] = {
 };
 
 const CHECKS: Look[] = [
-  check('intro', diag([], { running: false })),
+  check('intro', diag([], { running: false }), {}, click('#headset')),
   check(
     'not started',
     diag([], { running: false }),

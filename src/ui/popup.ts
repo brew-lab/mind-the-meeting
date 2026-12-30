@@ -36,9 +36,13 @@ const SYMBOLS: Record<'camera' | 'mic', Record<Device, string>> = {
   mic: { on: 'mic', off: 'mic_off', unknown: 'help' },
 };
 
-/** Writes on the side that is meant. The other one keeps what it says, because it is seen until the leaf has passed. */
+/**
+ * Draws on the side that is meant. The other one keeps what it shows, because it is seen until the leaf has passed. So
+ * screen readers get neither side, but the word alone, which is right at once.
+ */
 function renderLamp(name: 'camera' | 'mic', { device, live, text }: DeviceView): void {
   const lamp = element(name);
+  lamp.querySelector('.spoken')!.textContent = text;
   lamp.toggleAttribute('data-live', live);
   const side = lamp.querySelector<HTMLElement>(live ? '.leaf' : '.face')!;
   side.querySelector('span')!.textContent = text;
@@ -62,9 +66,13 @@ function deliveryText({ delivery, enabled }: Status): string {
 
 async function refresh(): Promise<void> {
   try {
-    render(await ask({ type: 'get-status' }));
-    const { haUrl, name } = await loadSettings();
+    // Both before anything is shown, or the popup would grow while it opens.
+    const [status, { haUrl, name }] = await Promise.all([
+      ask({ type: 'get-status' }),
+      loadSettings(),
+    ]);
     write(element('connection'), t('popup_sends_to', apart(haUrl), apart(name)));
+    render(status);
   } catch {
     say('broken', t('not_answering'), 'note');
     element('content').hidden = true;

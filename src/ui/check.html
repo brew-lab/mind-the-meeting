@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title data-i18n="check_title"></title>
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="check.js"></script>
@@ -22,38 +29,33 @@
           <span data-i18n="check_headset"></span>
           <span id="headset-about" class="quiet"></span>
         </label>
-        <button
-          id="start"
-          class="button filled wide"
-          type="button"
-          data-i18n="check_start"
-        ></button>
+        <div class="buttons">
+          <button id="start" class="button filled" type="button" data-i18n="check_start"></button>
+        </div>
       </section>
 
       <section id="prepare" hidden>
         <div class="notice">
           <h1 tabindex="-1" data-i18n="check_open_meet"></h1>
+          <p data-i18n="check_open_meet_stop"></p>
         </div>
-        <p data-i18n="check_open_meet_why"></p>
-        <p data-i18n="check_open_meet_stop"></p>
         <p id="headset-reminder"></p>
+        <div class="buttons">
+          <button id="prepared" class="button filled" type="button" data-i18n="check_done"></button>
+        </div>
         <p id="not-loaded" class="note" role="alert" hidden>
           <svg class="icon" role="img" data-i18n-aria-label="note">
             <use href="symbols/rounded.svg#error" />
           </svg>
           <span data-i18n="check_not_loaded"></span>
         </p>
-        <button
-          id="prepared"
-          class="button filled wide"
-          type="button"
-          data-i18n="check_done"
-        ></button>
+        <p id="only-new" class="quiet" data-i18n="check_open_meet_why"></p>
         <p class="quiet" data-i18n="check_open_meet_window"></p>
       </section>
 
       <section id="steps" hidden>
-        <div class="notice">
+        <div class="notice" role="status">
+          <p id="step-before" class="spoken"></p>
           <p id="step-count" class="quiet"></p>
           <h1 id="instruction" tabindex="-1"></h1>
         </div>

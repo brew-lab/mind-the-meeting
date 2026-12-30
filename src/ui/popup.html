@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <title data-i18n="app_name"></title>
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="popup.js"></script>
   </head>
@@ -11,19 +18,17 @@
     <main id="content" hidden>
       <div id="reading" class="notice" role="status">
         <h1 id="title" tabindex="-1"></h1>
-        <p id="detail" class="quiet"></p>
         <ul class="windows">
           <li id="camera" class="lamp">
             <span class="quiet" data-i18n="camera"></span>
             <div class="window">
-              <div class="face">
-                <svg class="icon" aria-hidden="true"><use /></svg>
+              <span class="spoken"></span>
+              <div class="face" aria-hidden="true">
+                <svg class="icon"><use /></svg>
                 <span></span>
               </div>
-              <div class="leaf">
-                <svg class="icon" aria-hidden="true">
-                  <use href="symbols/rounded.svg#videocam-fill" />
-                </svg>
+              <div class="leaf" aria-hidden="true">
+                <svg class="icon"><use href="symbols/rounded.svg#videocam-fill" /></svg>
                 <span></span>
               </div>
             </div>
@@ -31,19 +36,19 @@
           <li id="mic" class="lamp">
             <span class="quiet" data-i18n="mic"></span>
             <div class="window">
-              <div class="face">
-                <svg class="icon" aria-hidden="true"><use /></svg>
+              <span class="spoken"></span>
+              <div class="face" aria-hidden="true">
+                <svg class="icon"><use /></svg>
                 <span></span>
               </div>
-              <div class="leaf">
-                <svg class="icon" aria-hidden="true">
-                  <use href="symbols/rounded.svg#mic-fill" />
-                </svg>
+              <div class="leaf" aria-hidden="true">
+                <svg class="icon"><use href="symbols/rounded.svg#mic-fill" /></svg>
                 <span></span>
               </div>
             </div>
           </li>
         </ul>
+        <p id="detail" class="quiet"></p>
       </div>
 
       <button
@@ -90,8 +95,8 @@
           <span data-i18n="popup_send"></span>
           <input id="enabled" type="checkbox" role="switch" />
         </label>
-        <p id="connection" class="small"></p>
         <p id="delivery"></p>
+        <p id="connection" class="small"></p>
       </section>
 
       <nav data-i18n-aria-label="popup_more">

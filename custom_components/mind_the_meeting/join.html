@@ -6,8 +6,8 @@
     <meta name="robots" content="noindex" />
     <title>Mind the Meeting</title>
     <style>
-      /* The look of the extension. A test compares what is in :root with src/ui/style.css: everything but the font is the same,
-         because this page may load nothing. */
+      /* The look of the extension, repeated because this page may load nothing. A test compares it with src/ui/style.css:
+         everything in :root but the font, and the parts that both have. */
       :root {
         color-scheme: light dark;
 
@@ -26,9 +26,10 @@
 
         --font: system-ui, sans-serif;
         --title-large: 700 1.375rem/1.75rem var(--font);
-        --title-medium: 550 1rem/1.5rem var(--font);
+        --title-medium: 600 1rem/1.5rem var(--font);
         --body-large: 400 1rem/1.5rem var(--font);
-        --label-large: 550 0.875rem/1.25rem var(--font);
+        --body-medium: 400 0.875rem/1.25rem var(--font);
+        --label-large: 600 0.875rem/1.25rem var(--font);
 
         --corner-small: 0.5rem;
         --corner-medium: 0.75rem;
@@ -43,8 +44,13 @@
           --spatial-fast: 0s;
         }
       }
-      * {
+      *,
+      ::before,
+      ::after {
         box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
       }
       body {
         margin: 0;
@@ -52,6 +58,14 @@
         color: var(--on-surface);
         font: var(--body-large);
         overflow-wrap: anywhere; /* and not break-word, or a long word makes its card wider than the page */
+      }
+      main,
+      header,
+      section,
+      .card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
       }
       main {
         max-inline-size: 35rem;
@@ -63,19 +77,24 @@
       p {
         margin: 0;
       }
-      h1 {
-        font: var(--title-large);
-      }
-      /* 550 and not 500, which Segoe UI, the system font of Windows, does not have and would show as 400. */
       h2 {
         font: var(--title-medium);
       }
       strong {
-        font-weight: 550;
+        font-weight: 700;
       }
+      .icon {
+        flex: none;
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        fill: currentcolor;
+      }
+      .directional:dir(rtl) {
+        scale: -1 1;
+      }
+
       .notice {
         margin: 5px;
-        margin-block-end: calc(1rem + 5px);
         padding: 0.875rem 1rem;
         border: 2px solid var(--on-surface);
         border-radius: 7px;
@@ -86,58 +105,43 @@
         text-align: center;
         text-wrap: balance;
       }
-      section {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1rem;
-        justify-items: start;
-        margin-block-start: 1rem;
-        padding: clamp(1rem, 5vw, 1.5rem);
-        border: 1px solid transparent; /* seen when somebody has colours of their own */
+      .notice h1 {
+        font: var(--title-large);
+        letter-spacing: -0.01em;
+      }
+      .card {
+        padding: 1rem;
         border-radius: var(--corner-large);
         background: var(--surface-container);
       }
-      /* One button is all there is, so it needs no card around it. */
-      section[data-state='ready'] {
-        justify-items: stretch;
-        padding: 0;
-        background: none;
-      }
       #invite {
         display: contents;
+      }
+      /* Right below the heading. */
+      #invite > p {
+        margin-block-start: -0.75rem;
       }
       /* Something to act on. An icon, weight and brass, never red. */
       .note {
         display: flex;
         gap: 0.75rem;
         padding: 0.75rem 1rem;
-        border: 1px solid transparent;
+        border: 1px solid transparent; /* seen when somebody has colours of their own */
         border-radius: var(--corner-medium);
         background: var(--secondary-container);
         color: var(--on-secondary-container);
+        font: var(--label-large);
       }
       .good {
         display: flex;
         gap: 0.5rem;
-      }
-      .icon {
-        flex: none;
-        inline-size: 1.25rem;
-        block-size: 1.25rem;
-        margin-block: 0.125rem;
-        fill: currentcolor;
-      }
-      .directional:dir(rtl) {
-        scale: -1 1;
+        font: var(--label-large);
       }
       [role='status'] {
-        font-weight: 550;
-      }
-      #status:not(:empty) {
-        margin-block-start: 1rem;
+        font: var(--label-large);
       }
       /* Takes no room, but stays there: a screen reader only reads out what changes in a part that it knows. */
-      #copied:empty {
+      [role='status']:empty {
         position: absolute;
       }
 
@@ -146,54 +150,61 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        justify-self: start;
         gap: 0.5rem;
         min-block-size: 2.5rem;
         padding: 0.5rem 1rem;
-        border: 1px solid var(--outline-variant);
+        border: 1px solid transparent;
         border-radius: 1.25rem;
         background: none;
-        color: var(--on-surface-variant);
+        color: var(--primary);
         font: var(--label-large);
         text-align: center;
         text-decoration: none;
         cursor: pointer;
-        transition: border-radius var(--spatial-fast);
-      }
-      .button .icon {
-        margin: 0;
+        transition:
+          border-radius var(--spatial-fast),
+          background-color var(--effects-fast),
+          color var(--effects-fast);
       }
       .filled {
-        border-color: transparent;
         background: var(--primary);
         color: var(--on-primary);
+      }
+      .outlined {
+        border-color: var(--outline-variant);
+        color: var(--on-surface-variant);
+      }
+      .wide {
+        justify-self: stretch;
       }
       .button:active {
         border-radius: var(--corner-small);
       }
-      /* Hovered, focused and pressed: a layer in the colour of the words. */
+      /* Hovered, focused and pressed: a layer in the colour of the words, over the border as well. */
       .button::before {
+        content: '';
         position: absolute;
         inset: 0;
         border-radius: inherit;
         background: currentcolor;
-        box-shadow: 0 0 0 1px currentcolor; /* Over the border as well. */
-        content: '';
+        box-shadow: 0 0 0 1px currentcolor;
         opacity: 0;
+        pointer-events: none;
         transition: opacity var(--effects-fast);
       }
       .button:hover::before {
         opacity: 0.08;
       }
-      .button:focus-visible::before,
-      .button:active::before {
+      .button:is(:focus-visible, :active)::before {
         opacity: 0.1;
       }
       /* 48px for a finger. */
       .button::after {
+        content: '';
         position: absolute;
         inset-block: -0.3125rem;
         inset-inline: 0;
-        content: '';
       }
 
       textarea {
@@ -205,7 +216,7 @@
         border-radius: var(--corner-large);
         background: none;
         color: inherit;
-        font: inherit;
+        font: var(--body-medium);
         resize: none;
       }
       :focus-visible {
@@ -217,13 +228,15 @@
         outline-offset: -3px;
       }
 
-      [hidden] {
-        display: none !important;
+      @media (forced-colors: active) {
+        .card {
+          border: 1px solid;
+        }
       }
     </style>
   </head>
   <body>
-    <!-- Material Symbols by Google, Apache License 2.0. -->
+    <!-- Material Symbols by Google, under the Apache License 2.0 in symbols-license.txt. -->
     <svg hidden>
       <symbol id="open_in_new" viewBox="0 -960 960 960">
         <path
@@ -266,7 +279,7 @@
       </header>
 
       <noscript>
-        <section><p>This page needs JavaScript.</p></section>
+        <section class="card"><p>This page needs JavaScript.</p></section>
       </noscript>
 
       <section class="note" data-state="incomplete" hidden>
@@ -279,7 +292,7 @@
         </div>
       </section>
 
-      <section data-state="phone" hidden>
+      <section class="card" data-state="phone" hidden>
         <div>
           <p>
             <strong data-text="phone">Open this on the computer you use for Google Meet.</strong>
@@ -300,7 +313,7 @@
         </button>
       </section>
 
-      <section data-state="other-browser" hidden>
+      <section class="card" data-state="other-browser" hidden>
         <div class="note">
           <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
           <div>
@@ -328,7 +341,7 @@
         </button>
       </section>
 
-      <section data-state="missing" hidden>
+      <section class="card" data-state="missing" hidden>
         <p data-text="missing">
           First add the extension to this browser. Then come back to this page.
         </p>
@@ -339,7 +352,7 @@
       </section>
 
       <section data-state="ready" hidden>
-        <button id="connect" class="button filled" type="button">
+        <button id="connect" class="button filled wide" type="button">
           <svg class="icon" aria-hidden="true"><use href="#link" /></svg>
           <span data-text="connect">Connect this computer</span>
         </button>
@@ -347,7 +360,7 @@
 
       <div id="status" role="status"></div>
 
-      <section id="others" hidden>
+      <section id="others" class="card" hidden>
         <h2 data-text="others">For the people you live with</h2>
         <p id="only-here" class="note" hidden>
           <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
@@ -361,7 +374,7 @@
           <p data-text="others_help">
             Everyone connects their own computer, and needs no Home Assistant account for it.
           </p>
-          <button id="copy-invitation" class="button" type="button">
+          <button id="copy-invitation" class="button outlined" type="button">
             <svg class="icon" aria-hidden="true"><use href="#content_copy" /></svg>
             <span data-text="copy_invitation">Copy an invitation for someone else</span>
           </button>

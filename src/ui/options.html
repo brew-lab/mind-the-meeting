@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title data-i18n="app_name"></title>
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="options.js"></script>
@@ -15,7 +22,7 @@
           <img src="mark.svg" alt="" width="40" height="40" />
           <h1 data-i18n="start_title"></h1>
         </div>
-        <p data-i18n="start_about"></p>
+        <p id="about" data-i18n="start_about"></p>
       </header>
 
       <section id="start" aria-labelledby="start-heading" hidden>
@@ -84,36 +91,10 @@
           </ol>
         </div>
 
-        <details>
-          <summary>
-            <span data-i18n="start_have_link"></span>
-            <svg class="icon" aria-hidden="true">
-              <use href="symbols/rounded.svg#keyboard_arrow_down" />
-            </svg>
-          </summary>
-          <form id="link-form" novalidate>
-            <label class="field">
-              <span data-i18n="start_link"></span>
-              <input
-                id="link"
-                type="text"
-                dir="ltr"
-                inputmode="url"
-                autocomplete="off"
-                autocapitalize="none"
-                spellcheck="false"
-                aria-describedby="link-result"
-              />
-            </label>
-            <p id="link-result" role="status"></p>
-            <button class="button filled" type="submit" data-i18n="start_link_go_on"></button>
-          </form>
-        </details>
-
         <div id="trying" class="card">
           <h3 data-i18n="start_try"></h3>
-          <button id="try" class="button outlined" type="button"></button>
           <p id="try-how" role="status"></p>
+          <button id="try" class="button outlined" type="button"></button>
         </div>
       </section>
 
@@ -126,7 +107,7 @@
           <button id="test" class="button outlined" type="button" data-i18n="start_test"></button>
           <button
             id="disconnect"
-            class="button outlined"
+            class="button"
             type="button"
             data-i18n="start_disconnect"
           ></button>
@@ -150,6 +131,32 @@
           <span data-i18n="start_check_open"></span>
         </button>
       </section>
+
+      <details id="have-link" hidden>
+        <summary>
+          <span data-i18n="start_have_link"></span>
+          <svg class="icon" aria-hidden="true">
+            <use href="symbols/rounded.svg#keyboard_arrow_down" />
+          </svg>
+        </summary>
+        <form id="link-form" novalidate>
+          <label class="field">
+            <span data-i18n="start_link"></span>
+            <input
+              id="link"
+              type="text"
+              dir="ltr"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="link-result"
+            />
+          </label>
+          <p id="link-result" role="status"></p>
+          <button class="button filled" type="submit" data-i18n="start_link_go_on"></button>
+        </form>
+      </details>
     </main>
   </body>
 </html>

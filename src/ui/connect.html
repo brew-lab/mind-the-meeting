@@ -4,22 +4,37 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title data-i18n="connect_title"></title>
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="icons/32.png" />
     <script type="module" src="connect.js"></script>
   </head>
   <body class="connect" hidden>
     <main>
+      <div id="sender" class="title" hidden>
+        <img src="mark.svg" alt="" width="32" height="32" />
+        <p data-i18n="app_name"></p>
+      </div>
+
       <section id="nothing" hidden>
         <div class="notice">
           <h1 tabindex="-1" data-i18n="connect_nothing"></h1>
           <p data-i18n="connect_nothing_why"></p>
         </div>
+        <div class="buttons">
+          <button id="leave" class="button filled" type="button" data-i18n="connect_close"></button>
+        </div>
       </section>
 
       <section id="ask" hidden>
         <div class="title">
-          <img src="mark.svg" alt="" width="40" height="40" />
+          <img src="mark.svg" alt="" width="32" height="32" />
           <h1 tabindex="-1" data-i18n="connect_ask"></h1>
         </div>
         <p class="notice address">
@@ -33,7 +48,6 @@
           </svg>
           <span data-i18n="connect_exposed"></span>
         </p>
-        <p id="already"></p>
 
         <h2 data-i18n="connect_knows"></h2>
         <ul>
@@ -42,6 +56,7 @@
         </ul>
         <p class="quiet" data-i18n="connect_privacy"></p>
         <p id="plain" class="quiet" data-i18n="connect_plain" hidden></p>
+        <p id="already" class="quiet"></p>
 
         <form id="form" novalidate>
           <label class="field">

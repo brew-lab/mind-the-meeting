@@ -43,7 +43,9 @@ function render(): void {
   say('broken', '');
 
   element('headset-reminder').hidden = !status.pretendHeadset;
+  // One of the two, because the warning says it again.
   element('not-loaded').hidden = !warned || status.hooked;
+  element('only-new').hidden = !element('not-loaded').hidden;
   if (stage === 'steps') renderStep();
   if (stage === 'finished') {
     renderConclusion();
@@ -63,13 +65,19 @@ function currentStep(): StepText | null {
 function renderStep(): void {
   const current = currentStep();
   if (!current) return;
-  element('step-count').textContent = t('check_step', STEPS.indexOf(current) + 1, STEPS.length);
-  element('instruction').textContent = t(current.instruction);
   element('done').textContent = t(unmatched ? 'check_again' : 'check_done');
   element('continue').hidden = !unmatched;
   if (unmatched)
-    say('step-result', sentences(t('check_step_wrong'), describeMismatch(unmatched)), 'note');
-  else say('step-result', previousResult(current), 'good');
+    return say(
+      'step-result',
+      sentences(t('check_step_wrong'), describeMismatch(unmatched)),
+      'note',
+    );
+  say('step-result', '');
+  // Read out as a whole, because the focus stays on the button. Everybody else sees the result in the list.
+  element('step-before').textContent = previousResult(current);
+  element('step-count').textContent = t('check_step', STEPS.indexOf(current) + 1, STEPS.length);
+  element('instruction').textContent = t(current.instruction);
 }
 
 function previousResult(current: StepText): string {
@@ -164,7 +172,9 @@ async function act(action: Action, button?: HTMLElement): Promise<void> {
   }
 }
 
+/** Below the button that was pressed, so that it stays where it is. */
 function complain(about: Plain): void {
+  if (shown) element(shown).querySelector('.buttons')!.after(element('broken'));
   say('broken', t(about), 'note');
 }
 

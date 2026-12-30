@@ -10,10 +10,10 @@ import { expect, test } from '../support/test';
 /** The settings are in a tab, and no window with tabs is narrower than 500. */
 const ROOM = { ...SIZES, [FILES.options]: { width: 500, height: 640 } };
 
-/** What has to be in sight without scrolling, however long the words are: the way on. */
+/** What has to be in sight, however long the words are: the way on. */
 const IN_SIGHT: Partial<Record<string, string>> = {
-  [FILES.connect]: '#connect, #replace, #close',
-  [FILES.check]: '#start, #done, #save',
+  [FILES.connect]: '#connect, #replace, #close, #leave',
+  [FILES.check]: '#start, #prepared, #done, #save',
 };
 
 /** Everything that somebody can see or hear on a page now. */
@@ -91,9 +91,7 @@ for (const language of PSEUDO_LANGUAGES)
   }, info) => {
     const extension = await Extension.start(info.outputPath('browser'), language);
     const exposed = 'http://home.example.com:8123';
-    // What Home Assistant makes of a name.
-    const made = [' Google Meet', 'Anna 2'];
-    const names = [home.homeUrl, home.url, exposed, INSTALL, HEADSET_NAME, ...made, 'Anna'];
+    const names = [home.homeUrl, home.url, exposed, INSTALL, HEADSET_NAME, 'Anna'];
     const driver = await extension.openPage(DRIVER_PAGE);
     const keep = (kept: { invitation?: Invitation; delivery?: Delivery }) =>
       driver.evaluate((items) => chrome.storage.session.set(items), kept);
@@ -120,7 +118,9 @@ for (const language of PSEUDO_LANGUAGES)
       // Again, because a leaf may still be sliding, and a symbol be loading.
       await expect.poll(() => cutOffOn(page)).toEqual([]);
       await expect.poll(() => emptyIconsOn(page)).toEqual([]);
-      await page.evaluate(() => scrollTo(0, 0));
+      // The connect window scrolls to what went wrong by itself. Everywhere else, the way on is there at once.
+      if (!(await page.locator('#result.note').isVisible()))
+        await page.evaluate(() => scrollTo(0, 0));
       expect(await outOfSightOn(page, new URL(page.url()).pathname.slice(1))).toEqual([]);
     };
     const inspectButton = async () =>
@@ -174,7 +174,7 @@ for (const language of PSEUDO_LANGUAGES)
     await check.locator('#continue').click();
     await meet.click('mic');
     await check.locator('#done').click();
-    await inspect(check, '#step-result');
+    await inspect(check, '#step-before');
     await check.locator('#stop').click();
     await check.locator('summary').click();
     await inspect(check, '#signs');

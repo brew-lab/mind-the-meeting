@@ -11,10 +11,10 @@ const PARTS = ['nothing', 'ask', 'taken', 'done'] as const;
 
 function show(part: (typeof PARTS)[number]): void {
   for (const id of PARTS) element(id).hidden = id !== part;
-  // Moves screen readers along. The first thing to do in the form is to type a name.
-  if (part !== 'ask') element(part).querySelector('h1')?.focus();
-  // Without scrolling, because the address and what is asked come first.
-  else name.focus({ preventScroll: true });
+  // The question has a heading beside the mark, and so needs no other name there.
+  element('sender').hidden = part === 'ask';
+  // Moves screen readers along. In front of the question, and not in its form, they read what is asked first.
+  element(part).querySelector('h1')!.focus();
 }
 
 const chosenName = () => name.value.trim().replace(/\s+/g, ' ');
@@ -22,9 +22,7 @@ const chosenName = () => name.value.trim().replace(/\s+/g, ' ');
 function preview(): void {
   name.removeAttribute('aria-invalid');
   say('result', '');
-  // Home Assistant makes this name, which is the same in every language.
-  const example = `${chosenName() || t('connect_name_example')} Google Meet`;
-  write(element('preview'), t('connect_preview', apart(example)));
+  write(element('preview'), t('connect_preview', chosenName() || t('connect_name_example')));
 }
 
 async function connect(
@@ -36,8 +34,7 @@ async function connect(
   if (!wanted) {
     name.setAttribute('aria-invalid', 'true');
     name.focus();
-    say('result', t('connect_name_missing'), 'note');
-    return;
+    return complain(t('connect_name_missing'));
   }
   say(result, t('connect_connecting'));
   const answer = await ask({ type: 'join', name: wanted, choice }).catch(() => null);
@@ -47,12 +44,30 @@ async function connect(
     show('done');
   } else if (answer?.result === 'taken') {
     write(element('taken-heading'), t('connect_taken', apart(wanted)));
-    write(element('keep-both-as'), t('connect_keep_both_about', apart(`${wanted} 2`)));
+    write(element('keep-both-as'), t('connect_keep_both_about', wanted));
     show('taken');
   } else {
-    show('ask');
-    say('result', answer ? describeRefusal(answer.result, origin) : t('not_answering'), 'note');
+    askAgain();
+    complain(answer ? describeRefusal(answer.result, origin) : t('not_answering'));
   }
+}
+
+/** Says what went wrong, and keeps the way on in sight, which is below that. */
+function complain(text: string): void {
+  say('result', text, 'note');
+  element('form').scrollIntoView({ block: 'end' });
+}
+
+/** Back to the form, by somebody who has read what it asks. */
+function askAgain(): void {
+  show('ask');
+  name.focus();
+}
+
+/** The address with places to break at, because it is the one thing to compare, and half a port is hard to read. */
+function breakable(origin: string): (Node | string)[] {
+  const parts = origin.split(/(?<=\/\/|\.)|(?=:\d)/);
+  return parts.flatMap((part) => [document.createElement('wbr'), part]);
 }
 
 /** A page can only close itself when a script opened it, but the browser can close any. */
@@ -63,18 +78,19 @@ async function close(): Promise<void> {
 
 async function start(): Promise<void> {
   fillPage();
-  for (const id of ['cancel', 'close']) element(id).addEventListener('click', () => void close());
+  for (const id of ['cancel', 'close', 'leave'])
+    element(id).addEventListener('click', () => void close());
   const stored = await chrome.storage.session.get(KEYS.invitation);
   const invitation = stored[KEYS.invitation] as Invitation | null | undefined;
   if (!invitation) return show('nothing');
 
   const settings = await loadSettings();
   const safety = safetyOf(invitation.origin);
-  element('origin').textContent = invitation.origin;
+  element('origin').replaceChildren(...breakable(invitation.origin));
   element('plain').hidden = safety !== 'plain';
   element('exposed').hidden = safety !== 'exposed';
   if (settings.haUrl)
-    say('already', t('connect_already', apart(settings.haUrl), apart(settings.name)), 'note');
+    write(element('already'), t('connect_already', apart(settings.haUrl), apart(settings.name)));
   name.value = settings.name;
   name.addEventListener('input', preview);
   preview();
@@ -88,7 +104,7 @@ async function start(): Promise<void> {
       'click',
       () => void busy(choice, () => connect(invitation, choice, 'taken-result')),
     );
-  element('rename').addEventListener('click', () => show('ask'));
+  element('rename').addEventListener('click', askAgain);
   show('ask');
 }
 

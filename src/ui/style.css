@@ -5,7 +5,7 @@
   font-family: 'Google Sans Flex';
   src: url('fonts/google-sans-flex.woff2') format('woff2');
   font-weight: 400 700;
-  font-display: block; /* It comes with the extension, so there is nothing to wait for. */
+  font-display: block; /* Each page asks for it before anything else, so that it is there for the first line. */
   unicode-range:
     U+20-7E, U+A0-17F, U+218-21B, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+1E9E, U+2010-2015, U+2018-201E,
     U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2212;
@@ -35,15 +35,15 @@
   /* An unlit window. By night it is darker than Material has it, so that a lit one beside it keeps 3:1. */
   --window: light-dark(#e2e2e3, #1e2021);
 
-  /* 550 where Material has 500: a system font without a 500, such as Segoe UI, would show 400 for that. */
+  /* 600 where Material has 500: many system fonts show anything below that as 400, such as those for Hindi and Japanese. */
   --font: 'Google Sans Flex', system-ui, sans-serif;
-  --headline-small: 550 1.5rem/2rem var(--font);
+  --headline-small: 600 1.5rem/2rem var(--font);
   --title-large: 700 1.375rem/1.75rem var(--font);
-  --title-medium: 550 1rem/1.5rem var(--font);
+  --title-medium: 600 1rem/1.5rem var(--font);
   --body-large: 400 1rem/1.5rem var(--font);
   --body-medium: 400 0.875rem/1.25rem var(--font);
   --body-small: 400 0.75rem/1rem var(--font);
-  --label-large: 550 0.875rem/1.25rem var(--font);
+  --label-large: 600 0.875rem/1.25rem var(--font);
   --corner-extra-small: 0.25rem;
   --corner-small: 0.5rem;
   --corner-medium: 0.75rem;
@@ -144,6 +144,14 @@ p:empty {
   position: absolute;
 }
 
+/* For screen readers, where everybody else has a picture. */
+.spoken {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .icon {
   flex: none;
   inline-size: 1.25rem;
@@ -168,6 +176,7 @@ p:empty {
 /* ---- The notice ---- */
 
 .notice {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
@@ -203,10 +212,14 @@ p:empty {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
-  margin-block-start: 0.5rem;
-  margin-inline: -0.375rem;
+  margin: 0.5rem -0.375rem -0.25rem;
   padding: 0;
   list-style: none;
+}
+
+/* Below the windows and not above, or they would jump at the moment when a leaf slides. */
+.windows + p:not(:empty) {
+  margin-block-start: 0.5rem;
 }
 
 .lamp + .lamp {
@@ -309,12 +322,6 @@ p:empty {
   translate: none;
 }
 
-/* Seen until the leaf has passed. After that, screen readers must not find it either. */
-.lamp[data-live] .face {
-  visibility: hidden;
-  transition: visibility var(--spatial-fast);
-}
-
 /* ---- Buttons ---- */
 
 .button,
@@ -336,6 +343,7 @@ p:empty {
   min-block-size: 2.5rem;
   padding: 0.5rem 1rem;
   border-radius: 1.25rem;
+  text-align: center;
   text-decoration: none;
   transition:
     border-radius var(--spatial-fast),
@@ -353,10 +361,11 @@ p:empty {
   color: var(--on-surface-variant);
 }
 
+/* The answer that was chosen. */
 .button[aria-expanded='true'] {
-  border-color: transparent;
-  background: var(--secondary-container);
-  color: var(--on-secondary-container);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  color: var(--primary);
 }
 
 .button:active {
@@ -420,10 +429,12 @@ p:empty {
   gap: 0.5rem;
 }
 
-.notice + .buttons > .button,
 .wide {
-  flex: 1 1 auto;
   justify-self: stretch;
+}
+
+:is(.popup, .check) .buttons > .button {
+  flex: 1 1 auto;
 }
 
 /* ---- The other parts ---- */
@@ -461,6 +472,7 @@ p:empty {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  min-block-size: 2.5rem;
   font: var(--title-medium);
   cursor: pointer;
 }
@@ -535,10 +547,26 @@ p:empty {
 }
 
 .choice input {
+  appearance: none;
   inline-size: 1.125rem;
   block-size: 1.125rem;
   margin: 0.1875rem 0 0;
-  accent-color: var(--primary);
+  border: 2px solid var(--on-surface-variant);
+  border-radius: 2px;
+  cursor: inherit;
+}
+
+.choice input:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.choice input:checked::before {
+  content: '';
+  display: block;
+  block-size: 100%;
+  background: var(--on-primary);
+  clip-path: polygon(12% 44%, 0 56%, 38% 94%, 100% 26%, 88% 14%, 38% 69%);
 }
 
 .choice .quiet {
@@ -590,25 +618,24 @@ p:empty {
   padding-inline: 1rem;
 }
 
-details {
-  border-radius: var(--corner-large);
-  background: var(--surface-container);
-}
-
+/* What few people need, so it looks like a button of words alone. */
 summary {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-block-size: 3.5rem;
-  padding: 0.625rem 1rem;
-  border-radius: var(--corner-large);
-  font: var(--title-medium);
+  gap: 0.5rem;
+  inline-size: fit-content;
+  min-block-size: 2.5rem;
+  margin-inline-start: -1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 1.25rem;
+  color: var(--primary);
+  font: var(--label-large);
   cursor: pointer;
 }
 
-summary:focus-visible {
+/* Inside, where there is something beside it that would lie over the ring. */
+:is(summary, .answers button, #stop):focus-visible {
   outline-offset: -3px;
 }
 
@@ -621,7 +648,7 @@ details[open] > summary .icon {
 }
 
 details > :not(summary) {
-  margin: 0.25rem 1rem 1rem;
+  margin-block-start: 0.75rem;
 }
 
 /* ---- Popup ---- */
@@ -645,41 +672,38 @@ details > :not(summary) {
 }
 
 .popup .card {
-  padding-block: 0.75rem;
+  padding: 0.75rem;
 }
 
+/* The switch is higher than it looks. */
 .popup #sending {
-  gap: 0.25rem;
-}
-
-.popup #sending p {
-  text-wrap: balance;
-}
-
-/* The lower end of the card, because in a box within the box its words would have no room. */
-.popup #delivery.note {
+  gap: 0.125rem;
+  padding-block-start: 0.5rem;
   text-wrap: pretty;
-  margin: 0.5rem -1rem -0.75rem;
-  border-radius: 0 0 var(--corner-large) var(--corner-large);
+}
+
+/* As wide as the card, because in a box within the box its words would have no room. */
+.popup #delivery.note {
+  margin: 0.25rem -0.75rem 0.375rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0;
 }
 
 .popup #try-about {
   text-align: center;
 }
 
-.popup .buttons > .button {
-  flex: 1 1 auto;
-}
-
+/* Always beside each other: long words break within a button, and take less height than a second row. */
 .popup nav {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto;
   justify-content: space-between;
   margin: -0.25rem -0.5rem -0.5rem;
 }
 
 .popup nav .button {
-  padding-inline: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  text-align: start;
 }
 
 /* ---- Starting and settings page ---- */
@@ -688,12 +712,16 @@ details > :not(summary) {
   max-inline-size: 35rem;
   margin-inline: auto;
   padding: 2.5rem 1.5rem 4rem;
-  gap: 1.5rem;
 }
 
 .options header {
   display: grid;
   gap: 0.75rem;
+}
+
+/* Two answers to one question, so neither is larger. */
+.options #start > .buttons > .button {
+  flex: 1 1 12rem;
 }
 
 .options ol {
@@ -712,45 +740,88 @@ details > :not(summary) {
 
 /* ---- Connect window ---- */
 
+/* One column as high as the window, with the way on at its end. */
+.connect :is(main, section) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .connect main {
   max-inline-size: 35rem;
   min-block-size: 100dvh;
   margin-inline: auto;
-  padding-block-start: 1.25rem;
+  padding-block: 1rem;
+}
+
+.connect :is(#sender, section) {
+  padding-inline: 1.5rem;
 }
 
 .connect section {
-  align-content: start;
-  gap: 0.75rem;
-  padding: 0 1.5rem 1.5rem;
+  flex: 1;
 }
 
-.connect #ask {
-  display: flex;
-  flex-direction: column;
-  padding-block-end: 0;
+.connect #sender {
+  font: var(--title-medium);
 }
 
-/* Stays in sight while longer words are scrolled, which fade out above it. As wide as the window, to cover them all. */
+.connect .address {
+  padding-block: 0.5rem;
+}
+
+.connect .note {
+  padding-block: 0.625rem;
+}
+
+.connect .quiet + .quiet {
+  margin-block-start: -0.25rem;
+}
+
+.connect h2 {
+  margin-block: 0.25rem -0.5rem;
+}
+
+.connect ul {
+  margin-block-end: -0.25rem;
+}
+
 .connect form {
-  position: sticky;
-  inset-block-end: 0;
-  margin: auto -1.5rem 0;
-  padding: 0 1.5rem 1.25rem;
-  background: var(--surface);
+  gap: 0.75rem;
+  margin-block-start: auto;
+  scroll-margin-block-end: 1rem;
 }
 
-.connect form::before {
-  content: '';
-  position: absolute;
-  inset-block-end: 100%;
-  inset-inline: 0;
-  block-size: 0.75rem; /* No more than the gap, or it would lie over the last line. */
-  background: linear-gradient(transparent, var(--surface) 50%);
+.connect .field + .small {
+  margin-block-start: -0.625rem;
 }
 
 .connect .buttons {
   justify-content: flex-end;
+  margin-block-start: auto;
+}
+
+/* In sight in a window of the usual height, also when longer words have to be scrolled. The line is there when they do.
+   Not in a lower one or with large letters, and not with a problem in it: it would cover what people agree to. */
+@media (height >= 40rem) {
+  .connect form:not(:has(.note)) {
+    container-type: scroll-state;
+    position: sticky;
+    inset-block-end: 0;
+    margin: auto -1.5rem -1rem;
+    padding: 0.75rem 1.5rem 1rem;
+    background: var(--surface);
+  }
+}
+
+@container scroll-state(stuck: bottom) {
+  .connect form::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    border-block-start: 1px solid var(--outline);
+  }
 }
 
 .answers {
@@ -781,13 +852,6 @@ details > :not(summary) {
   border-end-end-radius: var(--corner-large);
 }
 
-/* With large letters in a low window it would leave no room for what it asks about. */
-@media (height < 30rem) {
-  .connect form {
-    position: static;
-  }
-}
-
 /* ---- Guided check ---- */
 
 .check main {
@@ -802,15 +866,15 @@ details > :not(summary) {
   margin-inline-start: -1rem;
 }
 
-.check #instruction {
-  font: var(--title-medium);
-  font-size: 1.125rem;
-  letter-spacing: 0;
+/* As high as the longest step needs, so that the button below stays where it is from one step to the next. */
+.check :is(#prepare, #steps, #finished) .notice {
+  align-content: center;
+  min-block-size: 12.25rem;
 }
 
 .results {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.25rem;
   padding: 0;
   list-style: none;
 }
@@ -844,7 +908,6 @@ details > :not(summary) {
 @media (forced-colors: active) {
   .window,
   .card,
-  details,
   .answers button {
     border: 1px solid;
   }
@@ -856,6 +919,10 @@ details > :not(summary) {
 
   .switch input::before {
     border: 0.5rem solid;
+  }
+
+  .choice input {
+    appearance: auto;
   }
 
   .button[aria-expanded='true'] {
