@@ -89,4 +89,4 @@ Seen, once each:
 
 - Reported and read in source: Meet drives the Off-Hook and Mute lights (LED page 0x08, usages 0x17 and 0x09) of a generic
   USB telephony device (usage page 0x0B) over WebHID, once the user connects it in Meet's settings.
-- Unknown: whether it reconnects by itself, whether it works in Brave, and whether a pretend `navigator.hid` device works.
+- Unknown: whether it reconnects by itself, and whether it works in Brave.

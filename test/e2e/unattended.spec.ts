@@ -90,7 +90,7 @@ test('the guided check records that Meet was hidden, and what its floating windo
       await front.bringToFront();
       // Done by itself once nobody is attached, because until then no tab is hidden.
       await front.evaluate(async () => {
-        await chrome.runtime.sendMessage({ type: 'diag-start', pretendHeadset: false });
+        await chrome.runtime.sendMessage({ type: 'diag-start' });
         setTimeout(
           () => void chrome.runtime.sendMessage({ type: 'diag-step', step: 'background' }),
           3000,

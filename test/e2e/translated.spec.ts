@@ -1,6 +1,6 @@
 /** Every page in a made-up translation, which shows what was left in English and what has no room for longer words. */
 import type { Page } from '@playwright/test';
-import { FILES, HEADSET_NAME, type Delivery, type Invitation } from '../../src/shared/contract';
+import { FILES, type Delivery, type Invitation } from '../../src/shared/contract';
 import { INSTALL } from '../../src/ui/install';
 import { PSEUDO_LANGUAGES } from '../../scripts/pseudo';
 import { DRIVER_PAGE, SIZES } from '../support/browser';
@@ -91,7 +91,7 @@ for (const language of PSEUDO_LANGUAGES)
   }, info) => {
     const extension = await Extension.start(info.outputPath('browser'), language);
     const exposed = 'http://home.example.com:8123';
-    const names = [home.homeUrl, home.url, exposed, INSTALL, HEADSET_NAME, 'Anna'];
+    const names = [home.homeUrl, home.url, exposed, INSTALL, 'Anna'];
     const driver = await extension.openPage(DRIVER_PAGE);
     const keep = (kept: { invitation?: Invitation; delivery?: Delivery }) =>
       driver.evaluate((items) => chrome.storage.session.set(items), kept);
@@ -153,7 +153,6 @@ for (const language of PSEUDO_LANGUAGES)
     // The guided check, with a step that does not match, and with connections that say how they are.
     const check = await open(FILES.check);
     await inspect(check, '#intro');
-    await check.locator('#headset').check();
     await check.locator('#start').click();
     await check.locator('#prepared').click();
     await inspect(check, '#not-loaded');

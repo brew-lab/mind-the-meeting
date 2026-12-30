@@ -154,10 +154,10 @@ const handlers: Handlers = {
   'get-status': () => background.status(),
   'send-test': () => background.test(),
   join: ({ name, choice }) => background.join(name, choice),
-  'diag-start': async ({ pretendHeadset }) => {
+  'diag-start': async () => {
     // Someone can close the window and forget the check. A minute more than the limit, or it could look too early.
     await chrome.alarms.create(CHECK_OVER, { delayInMinutes: LONGEST_MS / 60_000 + 1 });
-    return recorder.start({ pretendHeadset: pretendHeadset === true });
+    return recorder.start();
   },
   'diag-step': ({ step }) => background.checkStep(step),
   'diag-stop': () => recorder.stop(),

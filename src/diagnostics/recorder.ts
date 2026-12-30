@@ -19,7 +19,6 @@ const RELAY_ID = 'meeting-diagnostics-relay';
 
 interface Check {
   running: boolean;
-  pretendHeadset: boolean;
   hooked: boolean;
   startedAt: number;
   steps: StepResult[];
@@ -96,14 +95,13 @@ export function createRecorder() {
 
   return {
     /** Starts afresh, and forgets the check before. Rejects when the browser refuses the scripts. */
-    start: ({ pretendHeadset }: { pretendHeadset: boolean }): Promise<DiagStatus> =>
+    start: (): Promise<DiagStatus> =>
       inTurn(async () => {
         compared = false; // until this has worked
         await unregister();
-        await register(pretendHeadset);
+        await register();
         const check: Check = {
           running: true,
-          pretendHeadset,
           hooked: false,
           startedAt: Date.now(),
           steps: [],
@@ -181,7 +179,6 @@ function append(check: Check, events: NewEvent[]): void {
 function statusOf(check: Check | null): DiagStatus {
   return {
     running: check?.running ?? false,
-    pretendHeadset: check?.pretendHeadset ?? false,
     hooked: check?.hooked ?? false,
     steps: check?.steps ?? [],
     eventCount: check?.events.length ?? 0,
@@ -189,13 +186,12 @@ function statusOf(check: Check | null): DiagStatus {
 }
 
 function reportOf(check: Check): DiagReport {
-  const { pretendHeadset, hooked, startedAt, steps, events, dropped } = check;
+  const { hooked, startedAt, steps, events, dropped } = check;
   return {
     version: 1,
     extensionVersion: chrome.runtime.getManifest().version,
     browser: browserName(),
     startedAt: new Date(startedAt).toISOString(),
-    pretendHeadset,
     hooked,
     steps,
     events,
@@ -226,19 +222,14 @@ function registered(): Promise<chrome.scripting.RegisteredContentScript[]> {
   return chrome.scripting.getRegisteredContentScripts({ ids: [HOOK_ID, RELAY_ID] });
 }
 
-async function register(pretendHeadset: boolean): Promise<void> {
+async function register(): Promise<void> {
   const common = {
     matches: [MEET_MATCH],
     runAt: 'document_start' as const,
     persistAcrossSessions: false,
   };
   await chrome.scripting.registerContentScripts([
-    {
-      ...common,
-      id: HOOK_ID,
-      js: [pretendHeadset ? FILES.diagHookHeadset : FILES.diagHook],
-      world: 'MAIN',
-    },
+    { ...common, id: HOOK_ID, js: [FILES.diagHook], world: 'MAIN' },
     { ...common, id: RELAY_ID, js: [FILES.diagRelay], world: 'ISOLATED' },
   ]);
 }

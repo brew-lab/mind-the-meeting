@@ -18,6 +18,19 @@ test('the settings say where it sends, and test that', async ({ extension, home 
   ).toBeVisible();
 });
 
+test('the settings name the second address as well, if there is one', async ({
+  extension,
+  home,
+}) => {
+  const options = await extension.openPage(FILES.options);
+  await expect(options.getByText(home.url)).toBeVisible();
+  await expect(options.getByText("When that address doesn't answer")).toBeHidden();
+  await extension.configure({ outsideUrl: 'https://home.example.org' });
+  await expect(
+    options.getByText("When that address doesn't answer, it sends to https://home.example.org."),
+  ).toBeVisible();
+});
+
 test('disconnecting during a call says goodbye, and leaves Meet alone', async ({
   extension,
   home,

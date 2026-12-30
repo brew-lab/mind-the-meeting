@@ -123,7 +123,7 @@ Repeats the state every 30 seconds during a call, so that Home Assistant notices
 **Reason for `scripting`**
 
 ```text
-Starts reading Google Meet only after the user has connected the extension or chosen "Try it here first", and stops when they disconnect or choose "Stop". That is why the script is registered when it is needed and is not in the manifest. While the user runs the guided check, a second script notes on this computer when Meet opens, switches or stops cameras, microphones, screen sharing, sound and connections, but no sound or pictures, to find out why a call is read wrongly. If the user ticks a box for it, that script also shows Meet a pretend headset, which only listens. All scripts are part of the package.
+Starts reading Google Meet only after the user has connected the extension or chosen "Try it here first", and stops when they disconnect or choose "Stop". That is why the script is registered when it is needed and is not in the manifest. While the user runs the guided check, a second script notes on this computer when Meet opens, switches or stops cameras, microphones, screen sharing, sound and connections, but no sound or pictures, to find out why a call is read wrongly. All scripts are part of the package.
 ```
 
 **Reason for the host permission `https://meet.google.com/*`**

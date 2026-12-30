@@ -29,7 +29,7 @@ function expectNoSecrets(where: string, text: string): void {
 
 test('nothing private is sent, kept, logged or reported', async ({ extension, home }) => {
   // With the guided check on, because that is when the extension looks at the most.
-  await extension.ask({ type: 'diag-start', pretendHeadset: true });
+  await extension.ask({ type: 'diag-start' });
   const meet = await extension.openMeet({
     look: {
       you: 'Wilhelmina Featherstone',
@@ -46,7 +46,6 @@ test('nothing private is sent, kept, logged or reported', async ({ extension, ho
   await hears(home, lobby(true, true));
   await extension.ask({ type: 'diag-step', step: 'pre-join' });
   await meet.click('join');
-  expect(await meet.connectHeadset(true)).toBe(true);
   await hears(home, inCall(true, true));
   const page = `${await meet.html()} ${meet.page.url()}`;
   for (const word of [MEETING_CODE, 'Wilhelmina', 'Featherstone', 'turnip', 'Hopper', 'beetroot'])

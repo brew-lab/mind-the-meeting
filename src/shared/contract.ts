@@ -146,7 +146,7 @@ export type CheckStep =
 export interface DiagEvent {
   /** Milliseconds since the check started. */
   t: number;
-  source: 'reading' | 'page' | 'track' | 'connection' | 'headset' | 'step';
+  source: 'reading' | 'page' | 'track' | 'connection' | 'step';
   name: string;
   detail?: Record<string, string | number | boolean | null>;
 }
@@ -217,8 +217,7 @@ export interface DiagReport {
   /** Such as `Chrome 161`. */
   browser: string;
   startedAt: string;
-  pretendHeadset: boolean;
-  /** Whether the page hook was in any page. Without it, events say nothing about tracks, connections or a headset. */
+  /** Whether the page hook was in any page. Without it, events say nothing about tracks or connections. */
   hooked: boolean;
   steps: StepResult[];
   events: DiagEvent[];
@@ -228,7 +227,6 @@ export interface DiagReport {
 
 export interface DiagStatus {
   running: boolean;
-  pretendHeadset: boolean;
   /** Whether a Meet page has loaded, with the page hook in it, since the check started. */
   hooked: boolean;
   steps: StepResult[];
@@ -244,7 +242,7 @@ export type ToBackground =
   | { type: 'send-test' }
   /** Uses the invitation in `KEYS.invitation`. */
   | { type: 'join'; name: string; choice: NameChoice | null }
-  | { type: 'diag-start'; pretendHeadset: boolean }
+  | { type: 'diag-start' }
   | { type: 'diag-step'; step: CheckStep }
   | { type: 'diag-stop' }
   | { type: 'diag-status' }
@@ -303,7 +301,6 @@ export const KEYS = {
 export const FILES = {
   content: 'content.js',
   diagHook: 'diag-hook.js',
-  diagHookHeadset: 'diag-hook-headset.js',
   diagRelay: 'diag-relay.js',
   popup: 'popup.html',
   options: 'options.html',
@@ -312,6 +309,3 @@ export const FILES = {
 } as const;
 
 export const MEET_MATCH = 'https://meet.google.com/*';
-
-/** What the pretend headset is called in Meet's settings. */
-export const HEADSET_NAME = 'Mind the Meeting status listener';

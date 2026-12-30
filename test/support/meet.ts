@@ -63,11 +63,6 @@ export class Meet {
     return this.page.evaluate((value) => window.pretendMeet.busy(value), on);
   }
 
-  /** Meet looking for a headset. True when it found one. */
-  connectHeadset(ask: boolean): Promise<boolean> {
-    return this.page.evaluate((value) => window.pretendMeet.connectHeadset(value), ask);
-  }
-
   /** Waits until microphone, camera and connections have caught up with the clicks. */
   settled(): Promise<void> {
     return this.page.evaluate(() => window.pretendMeet.settled());

@@ -148,7 +148,7 @@ export class World {
       }),
       stop: async () => {
         this.checksEnded++;
-        return { running: false, pretendHeadset: false, hooked: false, steps: [], eventCount: 0 };
+        return { running: false, hooked: false, steps: [], eventCount: 0 };
       },
     } satisfies Parameters<typeof createBackground>[1];
     return createBackground(ports, recorder, { answerMs: 50, settleMs: 50 });

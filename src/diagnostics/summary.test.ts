@@ -9,42 +9,31 @@ const track = (detail: DiagEvent['detail']): DiagEvent => ({
   name: 'enabled',
   detail: { track: 1, kind: 'audio', origin: 'made-by-page', sent: true, ...detail },
 });
-const lights = (mute: boolean, offHook: boolean): DiagEvent => ({
-  t: 0,
-  source: 'headset',
-  name: 'lights',
-  detail: { mute, offHook },
-});
-
-const report = (steps: string[], events: DiagEvent[], pretendHeadset = false) =>
+const report = (steps: string[], events: DiagEvent[]) =>
   ({
     steps: steps.map((name) => ({ step: name })),
     events,
-    pretendHeadset,
     hooked: true,
   }) as DiagReport;
 
 test('tells what changed between two steps, and only for the device in question', () => {
   const events = [
-    lights(false, true),
     step('joined'),
     track({ enabled: false }),
     track({ enabled: false, origin: 'remote' }),
     track({ enabled: false, kind: 'video' }),
-    lights(true, true),
     step('muted'),
     track({ enabled: true }),
     step('unmuted'),
     step('camera-off'),
   ];
   expect(
-    summarize(report(['joined', 'muted', 'unmuted', 'camera-off'], events, true), (step) => step),
+    summarize(report(['joined', 'muted', 'unmuted', 'camera-off'], events), (step) => step),
   ).toEqual([
-    "joined: the headset's call light was set on",
-    "muted: the sent track was switched off; the headset's mute light was set on",
+    'joined: no sign of it besides the buttons',
+    'muted: the sent track was switched off',
     'unmuted: the sent track was switched on',
     'camera-off: no sign of it besides the buttons',
-    'Pretend headset: Meet used its lights',
   ]);
 });
 
@@ -78,21 +67,10 @@ test('has words of its own for every state of a connection', () => {
 });
 
 test('does not take what nobody recorded for a sign that is missing', () => {
-  const blind = { ...report(['muted'], [step('muted')], true), hooked: false };
-  expect(summarize(blind, String)).toEqual([
-    'muted: not recorded',
-    'Pretend headset: not recorded',
-  ]);
+  const blind = { ...report(['muted'], [step('muted')]), hooked: false };
+  expect(summarize(blind, String)).toEqual(['muted: not recorded']);
 });
 
 test('says nothing about the step in which nothing is changed', () => {
   expect(summarize(report(['background'], [step('background')]), String)).toEqual([]);
-});
-
-test('says how far the pretend headset got', () => {
-  const headset = (name: string): DiagEvent => ({ t: 0, source: 'headset', name });
-  const about = (...names: string[]) => summarize(report([], names.map(headset), true), String);
-  expect(about()).toEqual(['Pretend headset: Meet never looked for one']);
-  expect(about('devices-listed')[0]).toContain('did not open it');
-  expect(about('devices-listed', 'opened')[0]).toContain('never used its lights');
 });

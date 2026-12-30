@@ -31,7 +31,7 @@ const TRACK = { track: 'number', kind: KIND, origin: ORIGIN } as const;
 /** By source, then name: the exact fields of the detail. Tracks, connections and so on are counted from 1 per page. */
 export const PAGE_EVENTS = {
   page: {
-    'hook-ready': { hid: 'flag', pretendHeadset: 'flag' },
+    'hook-ready': {},
     'capture-asked': { audio: 'flag', video: 'flag' },
     'capture-refused': { error: ERRORS },
     'screen-asked': {},
@@ -63,15 +63,6 @@ export const PAGE_EVENTS = {
       track: 'number or null',
       was: 'number or null',
     },
-  },
-  headset: {
-    'devices-listed': {},
-    'device-asked': { telephony: 'flag' },
-    opened: {},
-    closed: {},
-    forgotten: {},
-    lights: { offHook: 'flag', mute: 'flag' },
-    'other-report': { report: 'number', bytes: 'number' },
   },
 } as const satisfies Vocabulary;
 

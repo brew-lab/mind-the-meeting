@@ -1,10 +1,5 @@
 import { summarize } from '../diagnostics/summary';
-import {
-  HEADSET_NAME,
-  type DiagReport,
-  type DiagStatus,
-  type StepResult,
-} from '../shared/contract';
+import { type DiagReport, type DiagStatus, type StepResult } from '../shared/contract';
 import { sentences, t, type Plain } from '../shared/words';
 import {
   describeMismatch,
@@ -16,7 +11,7 @@ import {
   type Stage,
   type StepText,
 } from './check-steps';
-import { ask, draw, element, fillPage, say, write } from './page';
+import { ask, draw, element, fillPage, say } from './page';
 import { isoDay } from './wording';
 
 const STAGES: readonly Stage[] = ['intro', 'prepare', 'steps', 'finished'];
@@ -42,7 +37,6 @@ function render(): void {
   element('stop').hidden = stage !== 'steps' && stage !== 'prepare';
   say('broken', '');
 
-  element('headset-reminder').hidden = !status.pretendHeadset;
   // One of the two, because the warning says it again.
   element('not-loaded').hidden = !warned || status.hooked;
   element('only-new').hidden = !element('not-loaded').hidden;
@@ -182,8 +176,7 @@ async function start(): Promise<Plain | void> {
   // This window can have been open since before the user disconnected, and then nothing may look at Meet.
   const { configured, trying } = await ask({ type: 'get-status' });
   if (!configured && !trying) return 'check_not_reading';
-  const pretendHeadset = element<HTMLInputElement>('headset').checked;
-  status = await ask({ type: 'diag-start', pretendHeadset });
+  status = await ask({ type: 'diag-start' });
   prepared = false;
   warned = false;
   unmatched = null;
@@ -254,8 +247,6 @@ for (const [id, action] of Object.entries(actions)) {
 }
 
 fillPage();
-write(element('headset-about'), t('check_headset_about', HEADSET_NAME));
-write(element('headset-reminder'), t('check_open_meet_headset', HEADSET_NAME));
 void act(async () => {
   status = await ask({ type: 'diag-status' });
   await stopWhenComplete();

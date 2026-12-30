@@ -11,12 +11,15 @@ import { describeTest } from './wording';
 const link = element<HTMLInputElement>('link');
 const request = element<HTMLTextAreaElement>('request');
 
-function render({ haUrl, name, enabled, trying }: Settings): void {
+function render({ haUrl, outsideUrl, name, enabled, trying }: Settings): void {
   const connected = haUrl !== '';
   for (const id of ['about', 'start', 'have-link']) element(id).hidden = connected;
   element('connected').hidden = !connected;
   element('check').hidden = !connected && !trying;
   write(element('origin'), t('start_sends_to', apart(haUrl), apart(name)));
+  const second = outsideUrl !== haUrl && outsideUrl;
+  element('second').hidden = !second;
+  if (second) write(element('second'), t('start_sends_outside', apart(second)));
   element('paused').hidden = enabled;
   element('try').textContent = t(trying ? 'try_stop' : 'try_start');
   say('try-how', trying ? t('start_try_how') : '');

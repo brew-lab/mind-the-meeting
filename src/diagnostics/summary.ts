@@ -19,12 +19,12 @@ const SUBJECT: Record<Exclude<CheckStep, 'background'>, Subject> = {
   left: 'call',
 };
 
-/** One plain line for each step that changed something, and one about the pretend headset. */
+/** One plain line for each step that changed something. */
 export function summarize(report: DiagReport, nameOf: (step: CheckStep) => string): string[] {
   const { events, hooked } = report;
   // Without the hook nobody looked, which is not the same as finding nothing.
   const say = (found: () => string) => (hooked ? found() : t('signs_not_recorded'));
-  const lines = report.steps.flatMap(({ step }) => {
+  return report.steps.flatMap(({ step }) => {
     if (step === 'background') return [];
     const signals = () => {
       const [first, ...more] = signalsBefore(events, step, SUBJECT[step]);
@@ -33,14 +33,6 @@ export function summarize(report: DiagReport, nameOf: (step: CheckStep) => strin
     };
     return t('signs_line', nameOf(step), say(signals));
   });
-  if (report.pretendHeadset)
-    lines.push(
-      t(
-        'signs_headset',
-        say(() => headsetUse(events)),
-      ),
-    );
-  return lines;
 }
 
 /** What changed between the step before and this one: the user acts first and confirms afterwards. */
@@ -63,7 +55,6 @@ function describe({ source, name, detail = {} }: DiagEvent, subject: Subject): s
       if (detail.track === null) return t('sign_sender_empty');
       if (detail.was === null) return t('sign_sender_first');
     }
-    if (what === 'headset/lights') return t(`sign_call_light_${detail.offHook ? 'on' : 'off'}`);
     return null;
   }
   if (subject === 'audio') {
@@ -71,7 +62,6 @@ function describe({ source, name, detail = {} }: DiagEvent, subject: Subject): s
     if (what === 'page/gain') return t(detail.silent ? 'sign_volume_down' : 'sign_volume_up');
     if (what === 'page/audio-linked') return t(`sign_${sound}_linked`);
     if (what === 'page/audio-unlinked') return t(`sign_${sound}_unlinked`);
-    if (what === 'headset/lights') return t(`sign_mute_light_${detail.mute ? 'on' : 'off'}`);
   }
   // Other people's tracks change all the time, and say nothing about this user.
   if (detail.kind !== subject || detail.origin === 'remote') return null;
@@ -83,13 +73,4 @@ function describe({ source, name, detail = {} }: DiagEvent, subject: Subject): s
   if (what === 'connection/track-replaced')
     return t(detail.track === null ? 'sign_sender_empty' : 'sign_sender_new');
   return null;
-}
-
-function headsetUse(events: DiagEvent[]): string {
-  const used = (name: string) =>
-    events.some((event) => event.source === 'headset' && event.name === name);
-  if (used('lights')) return t('sign_headset_lights');
-  if (used('opened')) return t('sign_headset_opened');
-  if (used('devices-listed') || used('device-asked')) return t('sign_headset_listed');
-  return t('sign_headset_unseen');
 }

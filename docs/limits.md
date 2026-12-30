@@ -63,7 +63,4 @@ was and your browser's version. It also has when Meet opened, switched or stoppe
 its sound volumes and connections behaved, but not what anybody said or showed. It has no meeting codes, names or words from the page. It stays in your
 browser unless you save it and give it to somebody. Issues on GitHub are public.
 
-**Also offer Meet a pretend headset** is an experiment. It shows Meet a headset that does not exist, to see whether Meet tells
-headsets when you mute. You can leave it off.
-
 The check ends by itself after an hour, and also when you disconnect, stop trying or restart the browser.

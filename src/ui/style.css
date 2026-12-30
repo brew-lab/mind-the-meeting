@@ -540,39 +540,6 @@ p:empty {
   box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
-.choice {
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.25rem 0.75rem;
-  cursor: pointer;
-}
-
-.choice input {
-  appearance: none;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  margin: 0.1875rem 0 0;
-  border: 2px solid var(--on-surface-variant);
-  border-radius: 2px;
-  cursor: inherit;
-}
-
-.choice input:checked {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-
-.choice input:checked::before {
-  content: '';
-  display: block;
-  block-size: 100%;
-  background: var(--on-primary);
-  clip-path: polygon(12% 44%, 0 56%, 38% 94%, 100% 26%, 88% 14%, 38% 69%);
-}
-
-.choice .quiet {
-  grid-column: 2;
-}
-
 /* The label is in the box and has room to wrap. A click on either is a click on the field. */
 .field {
   display: grid;
@@ -919,10 +886,6 @@ details > :not(summary) {
 
   .switch input::before {
     border: 0.5rem solid;
-  }
-
-  .choice input {
-    appearance: auto;
   }
 
   .button[aria-expanded='true'] {

@@ -35,9 +35,8 @@ const ACTIONS: Record<CheckStep, { act: (meet: Meet) => Promise<void>; seen: Par
   left: { act: (meet) => meet.click('leave'), seen: { phase: 'none' } },
 };
 
-async function startCheck(extension: Extension, { headset = false } = {}): Promise<Page> {
+async function startCheck(extension: Extension): Promise<Page> {
   const check = await extension.openPage(FILES.check);
-  if (headset) await check.getByRole('checkbox', { name: /pretend headset/ }).check();
   await check.getByRole('button', { name: 'Start the check' }).click();
   await expect(check.getByRole('button', { name: "I've done that" })).toBeVisible();
   return check;
@@ -104,7 +103,6 @@ for (const plumbing of ways)
     const report = await saveReport(check);
     expect(report.version).toBe(1);
     expect(report.browser).toMatch(/^\w+ \d+$/);
-    expect(report.pretendHeadset).toBe(false);
     expect(report.steps.map(({ step, matched }) => [step, matched])).toEqual(
       STEPS.map((step) => [step, true]),
     );
@@ -112,7 +110,6 @@ for (const plumbing of ways)
     expect([...sourcesIn(report)]).toEqual(
       expect.arrayContaining(['reading', 'step', 'track', 'connection']),
     );
-    expect(sourcesIn(report)).not.toContain('headset');
     const times = report.events.map(({ t }) => t);
     expect(times.every((t) => Number.isFinite(t) && t >= 0)).toBe(true);
 
@@ -121,7 +118,7 @@ for (const plumbing of ways)
   });
 
 test('a call works as before while it is being recorded', async ({ extension }) => {
-  await startCheck(extension, { headset: true });
+  await startCheck(extension);
   const meet = await extension.openMeet({
     plumbing: { media: true, cameraOffBy: 'replace-track' },
   });
@@ -141,21 +138,6 @@ test('a call works as before while it is being recorded', async ({ extension }) 
   expect(sending.loud).toBe(true);
   expect(sending.videoFrames).toBeGreaterThan(2);
   expect(await meet.intrusions()).toEqual([]);
-  expect(meet.console).toEqual([]);
-});
-
-test('a pretend headset hears what Meet tells headsets', async ({ extension }) => {
-  test.setTimeout(90_000);
-  const check = await startCheck(extension, { headset: true });
-  const meet = await extension.openMeet({ plumbing: { media: true } });
-  expect(await meet.connectHeadset(true)).toBe(true);
-  await goThroughSteps(extension, check, meet);
-  await expect(check.getByText('8 of 8 matched')).toBeVisible();
-  const report = await saveReport(check);
-  expect(report.pretendHeadset).toBe(true);
-  // Off-hook, mute and unmute, and on-hook at the end.
-  const heard = report.events.filter(({ source }) => source === 'headset');
-  expect(heard.length).toBeGreaterThanOrEqual(4);
   expect(meet.console).toEqual([]);
 });
 
@@ -220,7 +202,7 @@ test('the report tells apart what the readings do not', async ({ extension }) =>
     'jsname',
   ];
   const meet = await extension.openMeet({ look: { screen: 'in-call' } });
-  await extension.ask({ type: 'diag-start', pretendHeadset: false });
+  await extension.ask({ type: 'diag-start' });
   const signs = async (look: Partial<Look>, seen: Partial<Reading>) => {
     await meet.change(look);
     await expect.poll(async () => (await extension.status()).state).toMatchObject(seen);
@@ -266,7 +248,7 @@ test('the report tells apart what the readings do not', async ({ extension }) =>
 });
 
 test('a check that was forgotten ends by itself', async ({ extension }) => {
-  const check = await startCheck(extension, { headset: true });
+  const check = await startCheck(extension);
   await check.close();
   expect(await extension.registeredScripts()).toHaveLength(2);
 
@@ -310,15 +292,14 @@ test('a step that is confirmed at once waits until the page is sure', async ({ e
   expect(steps.find(({ step }) => step === 'left')?.matched).toBe(true);
 });
 
-test('without a check, and after one, Meet gets no hook and no headset', async ({ extension }) => {
+test('without a check, and after one, Meet gets no hook', async ({ extension }) => {
   const native = async () => {
     const meet = await extension.openMeet();
     const { functions } = await meet.surroundings();
     for (const source of Object.values(functions)) expect(source).toContain('[native code]');
-    expect(await meet.connectHeadset(false)).toBe(false);
   };
   await native();
-  const check = await startCheck(extension, { headset: true });
+  const check = await startCheck(extension);
   await check.getByRole('button', { name: 'End the check here' }).click();
   await expect(check.getByRole('button', { name: "I've done that" })).toBeHidden();
   await native();

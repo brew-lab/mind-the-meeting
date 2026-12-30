@@ -12,7 +12,6 @@ const result = (step: CheckStep, matched = true): StepResult => ({
 });
 const status = (change: Partial<DiagStatus>): DiagStatus => ({
   running: false,
-  pretendHeadset: false,
   hooked: false,
   steps: [],
   eventCount: 0,

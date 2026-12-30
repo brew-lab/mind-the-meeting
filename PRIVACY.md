@@ -72,8 +72,8 @@ test**. It goes on reading Meet, so that its button can show you your own call.
 **If you choose Disconnect,** it says one last time that you are not in a call, if Home Assistant does not know that yet. Then it
 neither reads nor sends.
 
-**If your Home Assistant has an `https` address for use away from home,** the extension learns it when you connect. It does not show it
-to you. It then uses whichever of the two addresses answers.
+**If your Home Assistant has an `https` address for use away from home,** the extension learns it when you connect, and shows it
+in its settings. It then uses whichever of the two addresses answers.
 
 **The extension encrypts what it sends,** also when the address starts with `http`. Only the Home Assistant that you connected to can
 read it, and nobody who listens can send messages in your name. The secret half of the key stays in your browser.
@@ -137,9 +137,7 @@ What else happens there is up to whoever runs that Home Assistant. If that is no
 The guided check helps to find out why a call is read wrongly. It only runs when you start it.
 
 While it runs, a second script in Meet's page notes how Meet uses cameras, microphones, screen sharing, sound volumes and
-connections: for example opened, switched off or replaced. It does not record sound, pictures or what is on a shared screen. If you
-tick **Also offer Meet a pretend headset**, that script also
-shows Meet a headset that does not exist, to see whether Meet tells headsets when you mute. It only listens.
+connections: for example opened, switched off or replaced. It does not record sound, pictures or what is on a shared screen.
 
 The check ends when you finish it, choose **End the check here**, disconnect, stop trying or restart your browser, or after an hour.
 The script stays in a Meet tab until you reload it, but nothing more is noted.
@@ -153,7 +151,7 @@ The report holds:
 - how many of each sign that the extension knows were on Meet's page, which includes how many people Meet showed;
 - how Meet's camera and microphone buttons were made, in words from a fixed list;
 - which form the address had, without the meeting code, and whether the tab was in the background;
-- the width of Meet's window, and how its connections and the pretend headset behaved;
+- the width of Meet's window, and how its connections behaved;
 - the versions of your browser and the extension.
 
 It has no names, meeting codes or words from the page.

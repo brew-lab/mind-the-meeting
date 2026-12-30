@@ -56,7 +56,7 @@ test('the hook is only registered while a check runs', async () => {
   expect(await recorder.status()).toMatchObject({ running: false });
   expect(scripts).toEqual([]);
 
-  expect(await recorder.start({ pretendHeadset: false })).toMatchObject({ running: true });
+  expect(await recorder.start()).toMatchObject({ running: true });
   expect(scripts.map(({ js, world, runAt }) => [js, world, runAt])).toEqual([
     [[FILES.diagHook], 'MAIN', 'document_start'],
     [[FILES.diagRelay], 'ISOLATED', 'document_start'],
@@ -67,27 +67,24 @@ test('the hook is only registered while a check runs', async () => {
   expect(scripts).toEqual([]);
 });
 
-test('the pretend headset is another file, and a new check replaces the last', async () => {
+test('a new check replaces the last', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   await recorder.add([created(1)]);
-  expect(await recorder.start({ pretendHeadset: true })).toMatchObject({
-    pretendHeadset: true,
-    eventCount: 0,
-  });
-  expect(scripts.map((script) => script.js?.[0])).toEqual([FILES.diagHookHeadset, FILES.diagRelay]);
+  expect(await recorder.start()).toMatchObject({ running: true, eventCount: 0 });
+  expect(scripts).toHaveLength(2);
 });
 
 test('a refused start is an error, and leaves no check running', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   refuse = true;
-  await expect(recorder.start({ pretendHeadset: true })).rejects.toThrow('Could not load');
+  await expect(recorder.start()).rejects.toThrow('Could not load');
   expect(await recorder.status()).toMatchObject({ running: false });
 });
 
 test('a check goes on in a new life of the service worker', async () => {
-  await createRecorder().start({ pretendHeadset: false });
+  await createRecorder().start();
   await createRecorder().add([created(1)]);
   later(5000);
   const third = createRecorder();
@@ -97,14 +94,14 @@ test('a check goes on in a new life of the service worker', async () => {
 });
 
 test('a check whose scripts are gone, as after a browser restart, is over but kept', async () => {
-  await createRecorder().start({ pretendHeadset: false });
+  await createRecorder().start();
   await createRecorder().add([created(1)]);
   scripts = [];
   expect(await createRecorder().status()).toMatchObject({ running: false, eventCount: 1 });
 });
 
 test('scripts without a check are removed', async () => {
-  await createRecorder().start({ pretendHeadset: false });
+  await createRecorder().start();
   delete stored[KEYS.diag];
   await createRecorder().status();
   expect(scripts).toEqual([]);
@@ -112,7 +109,7 @@ test('scripts without a check are removed', async () => {
 
 test('a forgotten check ends by itself', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   later(LONGEST_MS + 1);
   await recorder.add([created(1)]);
   expect(await recorder.status()).toMatchObject({ running: false, eventCount: 0 });
@@ -121,7 +118,7 @@ test('a forgotten check ends by itself', async () => {
 
 test('drops the oldest events over the limit and counts them', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   await recorder.add(Array.from({ length: MOST_EVENTS }, (_, i) => created(i)));
   await recorder.add([created(5000), created(5001)]);
   const report = await recorder.report();
@@ -133,27 +130,27 @@ test('drops the oldest events over the limit and counts them', async () => {
 
 test('knows whether the hook was ever in a page, also when that event was dropped', async () => {
   const recorder = createRecorder();
-  expect(await recorder.start({ pretendHeadset: false })).toMatchObject({ hooked: false });
+  expect(await recorder.start()).toMatchObject({ hooked: false });
   await recorder.add([created(1)]);
   expect(await recorder.report()).toMatchObject({ hooked: false });
   const ready = { source: 'page', name: 'hook-ready' } as const;
-  await recorder.add([{ ...ready, detail: { hid: true, pretendHeadset: false } }]);
+  await recorder.add([{ ...ready, detail: {} }]);
   await recorder.add(Array.from({ length: MOST_EVENTS }, (_, i) => created(i)));
   expect(await recorder.status()).toMatchObject({ hooked: true });
   expect(await recorder.report()).toMatchObject({ hooked: true });
-  expect(await recorder.start({ pretendHeadset: false })).toMatchObject({ hooked: false });
+  expect(await recorder.start()).toMatchObject({ hooked: false });
 });
 
 test('events that arrive at the same time are all kept', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   await Promise.all([1, 2, 3, 4].map((n) => recorder.add([created(n)])));
   expect(await recorder.status()).toMatchObject({ eventCount: 4 });
 });
 
 test('keeps nothing but known words', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   await recorder.add([
     { source: 'track', name: 'abc-defg-hij' },
     {
@@ -172,7 +169,7 @@ test('keeps nothing but known words', async () => {
 
 test('ignores events and keeps the report once stopped; clear forgets it', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   await recorder.step('joined', reading('in_call', 'on', 'on'), [null]);
   await recorder.stop();
   await recorder.add([created(1)]);
@@ -185,7 +182,6 @@ test('ignores events and keeps the report once stopped; clear forgets it', async
   });
   expect(await recorder.clear()).toEqual({
     running: false,
-    pretendHeadset: false,
     hooked: false,
     steps: [],
     eventCount: 0,
@@ -195,7 +191,7 @@ test('ignores events and keeps the report once stopped; clear forgets it', async
 
 test('doing a step again replaces its result', async () => {
   const recorder = createRecorder();
-  await recorder.start({ pretendHeadset: false });
+  await recorder.start();
   await recorder.step('muted', reading('in_call', 'on', 'on'), []);
   await recorder.step('muted', reading('in_call', 'off', 'on'), []);
   expect((await recorder.status()).steps.map((result) => result.matched)).toEqual([true]);

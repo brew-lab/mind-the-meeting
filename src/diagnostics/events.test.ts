@@ -34,7 +34,7 @@ test.each([
     'a reading, which the page has no say in',
     { source: 'reading', name: 'changed', detail: { phase: 'none', mic: 'off', camera: 'off' } },
   ],
-  ['no detail', { source: 'headset', name: 'opened' }],
+  ['no detail', { source: 'connection', name: 'created' }],
   ['a string', 'enabled'],
   ['nothing', null],
 ])('refuses %s', (_what, event) => {

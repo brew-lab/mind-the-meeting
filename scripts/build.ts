@@ -14,7 +14,6 @@ const dist = resolve(root, 'dist');
 const entries: Record<string, { from: string; format: 'iife' | 'esm' }> = {
   'content.js': { from: 'src/content/main.ts', format: 'iife' },
   'diag-hook.js': { from: 'src/diagnostics/hook.ts', format: 'iife' },
-  'diag-hook-headset.js': { from: 'src/diagnostics/hook-headset.ts', format: 'iife' },
   'diag-relay.js': { from: 'src/diagnostics/relay.ts', format: 'iife' },
   'background.js': { from: 'src/background/main.ts', format: 'esm' },
   'popup.js': { from: 'src/ui/popup.ts', format: 'esm' },

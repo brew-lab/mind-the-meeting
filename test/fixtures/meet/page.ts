@@ -3,7 +3,6 @@
  * lets a test do what a click cannot: be let in, be removed, lose a device, redraw, or change language.
  */
 import { el, morph } from './dom';
-import { connectHeadset, type Headset } from './headset';
 import {
   DEFAULT_LOOK,
   DEFAULT_PLUMBING,
@@ -22,7 +21,6 @@ const isMeeting = /^\/(?:(?:meet\/)?[a-z]{3}-[a-z]{4}-[a-z]{3}|call\/\w+)$/.test
 let look: Look = { ...DEFAULT_LOOK, ...options.look };
 if (!isMeeting) look.screen = 'landing';
 let media: Media | undefined;
-let headset: Headset | null = null;
 /** The small window that Meet can keep in front while its tab is hidden. Here its buttons only show the state. */
 let floating: Window | undefined;
 /** Media work runs one step at a time, in the order of the clicks. */
@@ -79,7 +77,6 @@ function change(next: Partial<Look>): void {
     if (before.camera.on !== look.camera.on) await media?.setCamera(look.camera.on);
     if (joined) await media?.join();
     if (gone) await media?.leave();
-    await headset?.show({ inCall: look.screen === 'in-call', muted: !look.mic.on });
   });
 }
 
@@ -230,11 +227,6 @@ const pretendMeet = {
   busy,
   /** Acts later by itself, for tests that let go of the browser meanwhile. */
   later: (ms: number, next: Partial<Look>) => void setTimeout(() => change(next), ms),
-  connectHeadset: async (ask: boolean) => {
-    headset = await connectHeadset(ask);
-    await headset?.show({ inCall: look.screen === 'in-call', muted: !look.mic.on });
-    return headset !== null;
-  },
   settled: () => work,
   sent: () => media?.sent(),
   history,

@@ -3,8 +3,8 @@
  *
  *   bun run test:hook
  *
- * Runs one script on a stand-in page three times (no hook, hook, hook with the pretend headset) with synthetic devices
- * and a real two-ended call, and compares everything the page could notice. The stand-in is served from memory under
+ * Runs one script on a stand-in page twice, without and with the hook, with synthetic devices and a real two-ended call,
+ * and compares everything the page could notice. The stand-in is served from memory under
  * Meet's address, so that the real registration is used. Nothing is requested from the network.
  */
 import { chromium, type Page, type Worker } from '@playwright/test';
@@ -50,7 +50,6 @@ async function buildExtension(): Promise<void> {
   const entries = {
     'background.js': background,
     'diag-hook.js': join(DIAGNOSTICS, 'hook.ts'),
-    'diag-hook-headset.js': join(DIAGNOSTICS, 'hook-headset.ts'),
     'diag-relay.js': join(DIAGNOSTICS, 'relay.ts'),
   };
   for (const [name, entry] of Object.entries(entries)) {
@@ -279,48 +278,7 @@ async function scenario() {
   return seen;
 }
 
-/** Runs in the page: uses the pretend headset the way a page uses a real one. */
-async function useHeadset() {
-  const { hid, HIDDevice } = { hid: (navigator as any).hid, HIDDevice: (window as any).HIDDevice };
-  const seen: Record<string, unknown> = {};
-  const [device, ...others] = await hid.getDevices();
-  if (!device) return { found: false };
-  let inputs = 0;
-  device.addEventListener('inputreport', () => inputs++);
-  device.oninputreport = () => inputs++;
-  seen.device = [others.length, device instanceof HIDDevice, device instanceof EventTarget];
-  seen.identity = [device.productName, device.vendorId, device.productId, String(device)];
-  const early = await device.sendReport(2, new Uint8Array([1])).catch((e: Error) => e.name);
-  await device.open();
-  const twice = await device.open().catch((e: Error) => e.name);
-  seen.errors = [early, twice];
-
-  // Find the lights the way a page must: by usage, counting bits.
-  const mask: Record<number, number> = {};
-  let reportId = 0;
-  for (const collection of device.collections)
-    for (const report of collection.outputReports) {
-      let offset = 0;
-      for (const item of report.items) {
-        item.usages.forEach((usage: number, i: number) => (mask[usage] = 1 << (offset + i)));
-        offset += item.reportSize * item.reportCount;
-      }
-      reportId = report.reportId;
-    }
-  const [mute, offHook] = [mask[0x080009]!, mask[0x080017]!];
-  for (const lights of [offHook, offHook | mute, offHook, 0])
-    await device.sendReport(reportId, new Uint8Array([lights]));
-  await device.close();
-  const chosen = hid.requestDevice({ filters: [{ usagePage: 0x0b }] });
-  const answer = await Promise.race([chosen, new Promise((r) => setTimeout(r, 1500, 'open'))]);
-  seen.chosen = Array.isArray(answer) ? answer.map((d: any) => d === device) : answer;
-  seen.inputs = inputs;
-  return seen;
-}
-
-type Mode = 'no hook' | 'hook' | 'headset';
-
-async function run(mode: Mode) {
+async function run(hooked: boolean) {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,
@@ -341,20 +299,18 @@ async function run(mode: Mode) {
       }),
     );
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
-    if (mode !== 'no hook')
-      await worker.evaluate((flag) => recorder.start({ pretendHeadset: flag }), mode === 'headset');
+    if (hooked) await worker.evaluate(() => recorder.start());
 
     const page = await context.newPage();
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(String(error)));
     await page.goto(ADDRESS);
     const seen = await page.evaluate(scenario);
-    const headset = mode === 'headset' ? await page.evaluate(useHeadset) : undefined;
     await page.waitForTimeout(300);
     const report = await worker.evaluate(() => recorder.report());
     await worker.evaluate(() => recorder.stop());
     const ignored = await ignoredAfterStop(page, worker);
-    return { seen, headset, report, problems, ignored, left: await leftBehind(page, worker) };
+    return { seen, report, problems, ignored, left: await leftBehind(page, worker) };
   } finally {
     await context.close();
   }
@@ -415,16 +371,6 @@ const THE_CALL = [
   'track captured kind=video origin=screen track=6',
   'track stopped kind=video origin=screen sent=false track=6',
 ];
-const THE_HEADSET = [
-  'headset devices-listed',
-  'headset opened',
-  'headset lights mute=false offHook=true',
-  'headset lights mute=true offHook=true',
-  'headset lights mute=false offHook=true',
-  'headset lights mute=false offHook=false',
-  'headset closed',
-  'headset device-asked telephony=true',
-];
 
 function check(name: string, actual: unknown, expected: unknown): void {
   deepStrictEqual(actual, expected, name);
@@ -443,8 +389,8 @@ function missing(actual: string[], expected: string[]): string[] {
 
 try {
   await buildExtension();
-  const [none, hook, headset] = await Promise.all([run('no hook'), run('hook'), run('headset')]);
-  if (process.argv.includes('--print')) console.log(JSON.stringify([none, hook, headset], null, 1));
+  const [none, hook] = await Promise.all([run(false), run(true)]);
+  if (process.argv.includes('--print')) console.log(JSON.stringify([none, hook], null, 1));
 
   const { seen } = none;
   check('the scenario works by itself: video and sound arrive', seen.flows, [true, true]);
@@ -460,33 +406,13 @@ try {
   );
   check('without a check there is no hook and no report', none.report, null);
 
-  for (const [name, result] of Object.entries({ hook, headset })) {
-    check(`${name}: the page sees and gets exactly the same`, result.seen, seen);
-    check(`${name}: no error reaches the page`, result.problems, none.problems);
-    check(
-      `${name}: every event of the call is reported`,
-      missing(lines(result.report), THE_CALL),
-      [],
-    );
-    check(`${name}: what happens after stopping is ignored`, result.ignored, true);
-    check(`${name}: nothing is left after stopping`, result.left, none.left);
-    const text = JSON.stringify(result.report);
-    check(
-      `${name}: no code, title or label in the report`,
-      /aaa-bbbb|Stand|fake/i.test(text),
-      false,
-    );
-  }
-  check('headset: a page can use it like a real one', headset.headset, {
-    device: [0, true, true],
-    identity: ['Mind the Meeting status listener', 0, 0, '[object HIDDevice]'],
-    errors: ['InvalidStateError', 'InvalidStateError'],
-    chosen: 'open', // the browser's own chooser is up, and nobody can close it in a headless browser
-    inputs: 0,
-  });
-  check('headset: its lights are reported', missing(lines(headset.report), THE_HEADSET), []);
-  const others = lines(hook.report).filter((line) => line.startsWith('headset'));
-  check('hook: without the pretend headset, WebHID is not watched', others, []);
+  check('the page sees and gets exactly the same', hook.seen, seen);
+  check('no error reaches the page', hook.problems, none.problems);
+  check('every event of the call is reported', missing(lines(hook.report), THE_CALL), []);
+  check('what happens after stopping is ignored', hook.ignored, true);
+  check('nothing is left after stopping', hook.left, none.left);
+  const text = JSON.stringify(hook.report);
+  check('no code, title or label in the report', /aaa-bbbb|Stand|fake/i.test(text), false);
 } finally {
   await rm(folder, { recursive: true, force: true });
 }

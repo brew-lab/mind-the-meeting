@@ -416,7 +416,7 @@
     "description": "A button that opens Home Assistant."
   },
   "start_install_needs": {
-    "message": "Needs Home Assistant 2026.11 or newer. With an older one, update it first, or use HACS if you have it. Home Assistant can ask you to connect a free GitHub account. Come back and press this button again after that.",
+    "message": "Needs Home Assistant 2026.3 or newer. Before 2026.11, you also need HACS. Home Assistant can ask you to connect a free GitHub account. Come back and press this button again after that.",
     "description": "Under the button \"Add Mind the Meeting to Home Assistant\". HACS and GitHub are names."
   },
   "start_open_link": {
@@ -478,7 +478,7 @@
     "description": "A small heading on the starting page, above the button \"Try it here first\"."
   },
   "start_try_how": {
-    "message": "Open Google Meet in this browser and start a call. Then choose the Mind the Meeting button in the toolbar: it shows whether you're in a call, and whether your camera and microphone are on. Nothing is sent, and it stops when you close the browser.",
+    "message": "Open Google Meet in this browser and start a call. Then open the extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. It shows whether you're in a call, and whether your camera and microphone are on. Nothing is sent, and it stops when you close the browser.",
     "description": "After pressing \"Try it here first\"."
   },
   "start_connected": {
@@ -499,8 +499,18 @@
       }
     }
   },
+  "start_sends_outside": {
+    "message": "When that address doesn't answer, it sends to $ADDRESS$.",
+    "description": "In the settings, after start_sends_to. The second address is the one for use away from home.",
+    "placeholders": {
+      "address": {
+        "content": "$1",
+        "example": "https://home.example.org"
+      }
+    }
+  },
   "start_paused": {
-    "message": "Sending is paused. Turn it back on from the Mind the Meeting button in your browser's toolbar.",
+    "message": "Sending is paused. Turn it back on from the Mind the Meeting button, in the toolbar or in the extensions menu.",
     "description": "In the settings, under \"Connected to Home Assistant\"."
   },
   "start_test": {
@@ -572,7 +582,7 @@
     "description": "A remark about an address that starts with http, in the home network."
   },
   "connect_exposed": {
-    "message": "This address starts with http and doesn't look like one on your own network. While you connect, somebody in between could take the place of your Home Assistant. If you have an https address, use an invitation from there.",
+    "message": "This http address doesn't look like one on your own network. While you connect, somebody in between could pose as your Home Assistant. If you have an https address, use an invitation from there.",
     "description": "A warning about an address that starts with http, on the internet."
   },
   "connect_already": {
@@ -602,7 +612,7 @@
     "description": "An error under the field \"Your name\"."
   },
   "connect_preview": {
-    "message": "Home Assistant will call it \"\u2068$NAME$ Google Meet\u2069\".",
+    "message": "Home Assistant will call it \"⁨$NAME$ Google Meet⁩\".",
     "description": "Under the field \"Your name\". Home Assistant always uses this name, in every language, so keep $NAME$ Google Meet as it is. The invisible characters around it, \\u2068 and \\u2069, keep it together in languages from right to left.",
     "placeholders": {
       "name": {
@@ -650,7 +660,7 @@
     "description": "A button. This browser gets a name of its own."
   },
   "connect_keep_both_about": {
-    "message": "This is another computer. It gets a number, such as \"\u2068$NAME$ 2\u2069\".",
+    "message": "This is another computer. It gets a number, such as \"⁨$NAME$ 2⁩\".",
     "description": "In the button \"Keep both\". The invisible characters around the name, \\u2068 and \\u2069, keep it together with its number in languages from right to left.",
     "placeholders": {
       "name": {
@@ -674,7 +684,7 @@
     }
   },
   "connect_done_about": {
-    "message": "That's all. Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use the Mind the Meeting button in your browser's toolbar.",
+    "message": "That's all. Home Assistant now shows when you're in a Google Meet call. To pause or disconnect, use the Mind the Meeting button, in the toolbar or in the extensions menu.",
     "description": "Under \"Connected as Anna\"."
   },
   "connect_close": {
@@ -688,20 +698,6 @@
   "check_about": {
     "message": "You go through eight steps in a Meet call of your own, and Mind the Meeting shows whether it noticed each one. Everything stays in this browser unless you save the report and share it yourself.",
     "description": "The start of the guided check."
-  },
-  "check_headset": {
-    "message": "Also offer Meet a pretend headset",
-    "description": "A box to tick."
-  },
-  "check_headset_about": {
-    "message": "An experiment to see whether Meet tells headsets when you mute. It only listens. If Meet offers it in its settings, choose **$HEADSET$**.",
-    "description": "Under \"Also offer Meet a pretend headset\". The part between ** and ** is bold: the name of the headset, which is the same in every language.",
-    "placeholders": {
-      "headset": {
-        "content": "$1",
-        "example": "Mind the Meeting status listener"
-      }
-    }
   },
   "check_start": {
     "message": "Start the check",
@@ -726,16 +722,6 @@
   "check_open_meet_stop": {
     "message": "Stop at the screen before you join. If Meet takes you straight into the call, reload the tab.",
     "description": "Under \"Open a new meeting, or reload your Meet tab\"."
-  },
-  "check_open_meet_headset": {
-    "message": "Then open Meet's settings. If they offer a headset called **$HEADSET$**, choose it. If your browser opens a list of devices of its own, that headset isn't in it. Close the list, and Meet still gets the headset.",
-    "description": "Only with the pretend headset. The part between ** and ** is bold: the name of the headset, which is the same in every language.",
-    "placeholders": {
-      "headset": {
-        "content": "$1",
-        "example": "Mind the Meeting status listener"
-      }
-    }
   },
   "check_open_meet_window": {
     "message": "A click on Meet can hide this window. Alt+Tab or the taskbar brings it back.",
@@ -978,7 +964,7 @@
     "description": "A button."
   },
   "check_report_about": {
-    "message": "The report has times, what was on or off, which of Meet's known buttons were found, how many people Meet showed, how wide its window was, how its connections behaved and your browser's version. It has no meeting codes, names or words from the page. Starting again deletes it.",
+    "message": "The report has times, what was on or off, which of Meet's known buttons were found, how many people Meet showed, how wide its window was and your browser's version. It also has when Meet opened, switched or stopped cameras, microphones and screen sharing, and how its sound volumes and connections behaved, but not what anybody said or showed. It has no meeting codes, names or words from the page. Starting again deletes it.",
     "description": "About the file behind the button \"Save report\". This is a promise, so keep it exact. \"Starting again\" is the button \"Start again\"."
   },
   "check_stop": {
@@ -1027,17 +1013,7 @@
   },
   "signs_not_recorded": {
     "message": "not recorded",
-    "description": "Part of signs_line and signs_headset."
-  },
-  "signs_headset": {
-    "message": "Pretend headset: $USE$",
-    "description": "A line in the list: what Meet did with the pretend headset.",
-    "placeholders": {
-      "use": {
-        "content": "$1",
-        "example": "Meet used its lights"
-      }
-    }
+    "description": "Part of signs_line."
   },
   "sign_connection_new": {
     "message": "a connection became new",
@@ -1077,22 +1053,6 @@
   },
   "sign_sender_new": {
     "message": "a sender got a new track",
-    "description": "Part of signs_line."
-  },
-  "sign_call_light_on": {
-    "message": "the headset's call light was set on",
-    "description": "Part of signs_line."
-  },
-  "sign_call_light_off": {
-    "message": "the headset's call light was set off",
-    "description": "Part of signs_line."
-  },
-  "sign_mute_light_on": {
-    "message": "the headset's mute light was set on",
-    "description": "Part of signs_line."
-  },
-  "sign_mute_light_off": {
-    "message": "the headset's mute light was set off",
     "description": "Part of signs_line."
   },
   "sign_volume_down": {
@@ -1150,21 +1110,5 @@
   "sign_device_opened": {
     "message": "the device was opened",
     "description": "Part of signs_line. The device is the microphone or the camera."
-  },
-  "sign_headset_lights": {
-    "message": "Meet used its lights",
-    "description": "Part of signs_headset. \"Its\" is the headset."
-  },
-  "sign_headset_opened": {
-    "message": "Meet opened it, but never used its lights",
-    "description": "Part of signs_headset. \"It\" is the headset."
-  },
-  "sign_headset_listed": {
-    "message": "Meet looked for headsets, but did not open it",
-    "description": "Part of signs_headset. \"It\" is the pretend headset."
-  },
-  "sign_headset_unseen": {
-    "message": "Meet never looked for one",
-    "description": "Part of signs_headset. \"One\" is a headset."
   }
 }

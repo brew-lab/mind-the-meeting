@@ -131,6 +131,7 @@ const SETTINGS: Look[] = [
   }),
   options('trying', status(NOBODY, { ...alone, trying: true }), { trying: true }),
   options('connected', status(NOBODY), ANNA),
+  options('two addresses', status(NOBODY), { ...ANNA, outsideUrl: 'https://home.example.org' }),
   options('test works', status(NOBODY), ANNA, click('#test'), SENT),
   options('test failed', status(NOBODY), LONG, click('#test'), failed('no-answer')),
   options('paused', status(NOBODY, { enabled: false }), { ...ANNA, enabled: false }),
@@ -182,7 +183,6 @@ const wrong = (index: number) =>
   step(index, { matched: false, detected: { phase: 'lobby', mic: 'on', camera: 'on' } });
 const diag = (steps: StepResult[], more: Partial<DiagStatus> = {}): DiagStatus => ({
   running: true,
-  pretendHeadset: false,
   hooked: true,
   steps,
   eventCount: 0,
@@ -204,7 +204,6 @@ const report: Answers['diag-report'] = {
   extensionVersion: '0.3.0',
   browser: 'Chrome 161',
   startedAt: new Date().toISOString(),
-  pretendHeadset: false,
   hooked: true,
   steps: STEPS.map((_, index) => step(index)),
   events: [],
@@ -212,14 +211,14 @@ const report: Answers['diag-report'] = {
 };
 
 const CHECKS: Look[] = [
-  check('intro', diag([], { running: false }), {}, click('#headset')),
+  check('intro', diag([], { running: false })),
   check(
     'not started',
     diag([], { running: false }),
     { 'get-status': NOT_CONNECTED },
     click('#start'),
   ),
-  check('open Meet', diag([], { pretendHeadset: true })),
+  check('open Meet', diag([])),
   check('no Meet yet', diag([], { hooked: false }), {}, click('#prepared')),
   check('first step', diag([]), {}, click('#prepared')),
   check('third step', diag([step(0), step(1)])),
