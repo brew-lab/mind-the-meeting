@@ -1,0 +1,43 @@
+"""Where you are in Meet, as one word."""
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+)
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from .browser import Browser
+from .entity import OnAirEntity
+from .household import OnAirConfigEntry
+
+STATUS = SensorEntityDescription(
+    key="status",
+    device_class=SensorDeviceClass.ENUM,
+    options=["none", "lobby", "in_call"],
+    translation_key="status",
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: OnAirConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add the sensor of every browser."""
+
+    @callback
+    def add(browser: Browser) -> None:
+        async_add_entities([OnAirStatus(browser, STATUS)], config_subentry_id=browser.id)
+
+    entry.runtime_data.follow(add)
+
+
+class OnAirStatus(OnAirEntity, SensorEntity):
+    """Not in a call, in the lobby, or in a call."""
+
+    @property
+    def native_value(self) -> str | None:
+        """Return None for unknown, also after the connection was lost."""
+        return self._browser.state.phase

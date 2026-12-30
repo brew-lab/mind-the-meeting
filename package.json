@@ -1,0 +1,26 @@
+{
+  "name": "onair",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "dev": "bun scripts/build.ts --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src",
+    "test:hook": "bun test/hook-check.ts",
+    "test:ha": "cd test/homeassistant && PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.14 --with pytest-homeassistant-custom-component==0.13.375 --with habluetooth==7.1.2 pytest",
+    "test:browser": "playwright test",
+    "test:e2e": "bun run build && bun run test:browser",
+    "check": "bun scripts/check.ts",
+    "package": "bun scripts/package.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/bun": "^1.5.0",
+    "@types/chrome": "^0.3.10",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

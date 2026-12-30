@@ -1,0 +1,285 @@
+/** From installing the extension to the first message, through the real page of the integration. */
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import type { Page } from '@playwright/test';
+import { FILES } from '../../src/shared/contract';
+import { EXTENSION_ID, FOREIGN_NAME, launch } from '../support/browser';
+import { hears, inCall, NOTHING, pause } from '../support/expected';
+import type { PretendHomeAssistant } from '../support/home-assistant';
+import { KEY, type OnAir } from '../support/on-air';
+import { expect, test } from '../support/test';
+
+test.beforeEach(({ onAir }) => onAir.configure({ haUrl: '', name: '', key: '' }));
+
+/** Opens the link and presses the button, and returns the page and the window that asks. */
+async function follow(onAir: OnAir, link: string): Promise<{ page: Page; asking: Page }> {
+  const page = await onAir.newPage();
+  await page.goto(link);
+  await page.getByRole('button', { name: 'Connect this computer' }).click();
+  await expect.poll(() => onAir.pagesOf(FILES.connect).length).toBe(1);
+  const asking = onAir.pagesOf(FILES.connect)[0]!;
+  await expect(asking.getByRole('heading', { name: 'Connect to Home Assistant?' })).toBeVisible();
+  return { page, asking };
+}
+
+async function connectAs(asking: Page, name: string): Promise<void> {
+  await asking.getByLabel('Your name').fill(name);
+  await asking.getByRole('button', { name: 'Connect', exact: true }).click();
+}
+
+test('the starting page opens by itself, and knows a way for everybody', async ({ onAir }) => {
+  expect(onAir.welcomes).toBe(1);
+  const start = await onAir.openPage(FILES.options);
+  await expect(start.getByText('Who looks after it in yours?')).toBeVisible();
+  await expect(start.getByRole('button', { name: 'Open the guided check' })).toBeHidden();
+
+  await start.getByRole('button', { name: 'I do' }).click();
+  const install = start.getByRole('link', { name: 'Add OnAir to Home Assistant' });
+  await expect(install).toHaveAttribute('href', /\/redirect\/hacs_repository\/.*integration$/);
+  await expect(start.getByText('free GitHub account')).toBeVisible();
+  // Before the integration is there, this one makes Home Assistant ask for an update. So it comes second.
+  await expect(start.getByRole('link', { name: 'Already installed?' })).toHaveAttribute(
+    'href',
+    /config_flow_start\/\?domain=onair$/,
+  );
+
+  await start.getByRole('button', { name: 'Someone else' }).click();
+  await expect(install).toBeHidden();
+  await expect(start.getByLabel('Send them this message.')).toHaveValue(
+    /redirect\/hacs_repository[^]*send it to me/,
+  );
+  await start.getByRole('button', { name: 'Copy the message' }).click();
+  await expect(start.getByText(/^Cop(ied|y the marked)/)).toBeVisible();
+
+  const popup = await onAir.openPage(FILES.popup);
+  await expect(popup.getByRole('heading', { name: 'Not connected yet' })).toBeVisible();
+  await expect(popup.getByText('Microphone')).toBeHidden();
+
+  // Once is enough, and not again at every start of the browser.
+  await onAir.restart();
+  await pause(1500);
+  expect(onAir.pagesOf(FILES.options)).toEqual([]);
+});
+
+test('a click, a name and a click, and a call that is going on shows', async ({ onAir, home }) => {
+  await onAir.openMeet({ look: { screen: 'in-call' } });
+  const { page, asking } = await follow(onAir, home.invitation);
+  await expect(page.getByText('Go on in the OnAir window')).toBeVisible();
+  // Everything that has to be known before saying yes.
+  await expect(asking.getByText(home.homeUrl, { exact: true })).toBeVisible();
+  await expect(asking.getByText('Only continue if you or someone you live with')).toBeVisible();
+  await expect(asking.getByText('Everyone who can sign in to this Home Assistant')).toBeVisible();
+  await expect(asking.getByText("isn't encrypted, so others on the same network")).toBeVisible();
+  await expect(asking.getByText('OnAir already tells')).toBeHidden();
+
+  await asking.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(asking.getByText('Type a name')).toBeVisible();
+  await pause(500);
+  expect(home.arrivals).toEqual([]);
+
+  await asking.getByLabel('Your name').fill('Anna');
+  await expect(asking.getByText('"Anna Google Meet"')).toBeVisible();
+  await asking.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(asking.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
+  await hears(home, inCall(true, true));
+  expect([...home.browsers.values()]).toEqual(['Anna']);
+
+  const popup = await onAir.openPage(FILES.popup);
+  await expect(popup.getByText(`Sends to ${home.homeUrl} as Anna.`)).toBeVisible();
+  const closed = asking.waitForEvent('close');
+  await asking.getByRole('button', { name: 'Close' }).click();
+  await closed;
+});
+
+test('a taken name can be replaced, kept twice or changed', async ({ onAir, home }) => {
+  home.browsers.set('b'.repeat(64), 'Anna').set('c'.repeat(64), 'Ben');
+  const { asking } = await follow(onAir, home.invitation);
+  await connectAs(asking, 'Anna');
+  await expect(
+    asking.getByRole('heading', { name: 'Home Assistant already knows Anna' }),
+  ).toBeVisible();
+  expect((await onAir.status()).configured).toBe(false);
+
+  await asking.getByRole('button', { name: 'Choose another name' }).click();
+  await connectAs(asking, 'Ben');
+  await asking.getByRole('button', { name: 'Keep both' }).click();
+  await expect(asking.getByRole('heading', { name: 'Connected as Ben 2' })).toBeVisible();
+
+  // Opened again, it recognises this browser. With a new key, as after a reinstall, it asks.
+  await onAir.configure({ haUrl: '', key: '' });
+  const { asking: again } = await follow(onAir, home.invitation);
+  await connectAs(again, 'Anna');
+  await again.getByRole('button', { name: 'Replace it' }).click();
+  await expect(again.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
+  expect(home.browsers.has('b'.repeat(64))).toBe(false);
+});
+
+test('what does not work is said, and nothing counts as connected', async ({ onAir, home }) => {
+  const wrong = home.invitation.replace(home.code, 'ZZZZZZZZZZ');
+  const { asking } = await follow(onAir, wrong);
+  await connectAs(asking, 'Anna');
+  await expect(asking.getByText('This invitation no longer works.')).toBeVisible();
+
+  home.mood = { kind: 'absent' };
+  await asking.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(asking.getByText("Home Assistant doesn't answer for OnAir")).toBeVisible();
+  expect((await onAir.status()).configured).toBe(false);
+  expect(home.payloads).toEqual([]);
+
+  // A newer invitation takes the place of this one, in the same window.
+  home.mood = { kind: 'fine' };
+  const { asking: newer } = await follow(onAir, home.invitation);
+  await connectAs(newer, 'Anna');
+  await expect(newer.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
+  await hears(home, NOTHING);
+  await newer.reload();
+  await expect(newer.getByRole('heading', { name: 'Open your invitation again' })).toBeVisible();
+});
+
+test('the page waits for the extension, and one window is enough', async ({ onAir, home }) => {
+  const start = await onAir.openPage(FILES.options);
+  const page = await onAir.newPage();
+  await page.goto(home.invitation);
+  const button = page.getByRole('button', { name: 'Connect this computer' });
+  for (let click = 0; click < 4; click++) await button.click();
+  // The starting page is not needed any more, so it makes room.
+  await expect.poll(() => start.url()).toContain(FILES.connect);
+  await page.reload();
+  await expect(button).toBeVisible();
+  await pause(1000);
+  expect(onAir.pagesOf(FILES.connect)).toEqual([start]);
+});
+
+test('a link that the page cannot hand over can be pasted', async ({ onAir, home }) => {
+  const start = await onAir.openPage(FILES.options);
+  await start.getByText('I have a link').click();
+  const field = start.getByLabel('Link from Home Assistant');
+  await field.fill(home.homeUrl);
+  await start.getByRole('button', { name: 'Go on' }).click();
+  await expect(start.getByText("That isn't the whole link.")).toBeVisible();
+  await field.fill(` ${home.invitation} `);
+  await start.getByRole('button', { name: 'Go on' }).click();
+  await connectAs(start, 'Anna');
+  await expect(start.getByRole('heading', { name: 'Connected as Anna' })).toBeVisible();
+});
+
+test('another home takes the place of this one, after saying so', async ({ onAir, home }) => {
+  await onAir.configure({ haUrl: home.url, name: 'Anna', key: KEY });
+  const { asking } = await follow(onAir, home.invitation);
+  await expect(asking.getByText(`OnAir already tells ${home.url}, as Anna.`)).toBeVisible();
+  await expect(asking.getByLabel('Your name')).toHaveValue('Anna');
+});
+
+test.describe("somebody's website", () => {
+  /** Serves the same path as the integration does, with a script that does not wait for a click. */
+  async function serve(path: string) {
+    const server = createServer((request, response) => {
+      response.setHeader('content-type', 'text/html');
+      const script = `<script>
+        window.answers = [];
+        for (let i = 0; i < 5; i++)
+          chrome.runtime?.sendMessage('${EXTENSION_ID}',
+            { type: 'connect', code: 'ABCDEFGH23', origin: 'http://homeassistant.local:8123' },
+            (answer) => window.answers.push(answer ?? chrome.runtime.lastError.message));
+      </script>`;
+      const inside = request.url?.startsWith('/api/onair/join');
+      response.end(inside ? script : '<h1>News</h1><iframe src="/api/onair/join"></iframe>');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    const origin = `http://${FOREIGN_NAME}:${port}`;
+    return { origin, url: `${origin}${path}`, close: () => server.close() };
+  }
+
+  test('cannot open the window from a hidden frame', async ({ onAir }) => {
+    const site = await serve('/');
+    const page = await onAir.newPage();
+    await page.goto(site.url);
+    await expect.poll(() => page.frames()[1]?.evaluate('window.answers.length')).toBe(5);
+    await pause(1000);
+    expect(onAir.pagesOf(FILES.connect)).toEqual([]);
+    site.close();
+  });
+
+  test('can open one, which names the website and not what it claims to be', async ({ onAir }) => {
+    const site = await serve('/api/onair/join');
+    const page = await onAir.newPage();
+    await page.goto(site.url);
+    await expect.poll(() => onAir.pagesOf(FILES.connect).length).toBe(1);
+    await pause(1000);
+    const [asking, ...more] = onAir.pagesOf(FILES.connect);
+    expect(more).toEqual([]);
+    await expect(asking!.getByText(site.origin, { exact: true })).toBeVisible();
+    await expect(asking!.getByText('homeassistant.local')).toBeHidden();
+    await expect(asking!.getByText("doesn't look like one on your own network")).toBeVisible();
+    expect((await onAir.status()).configured).toBe(false);
+    site.close();
+  });
+});
+
+test.describe('the page for people who are not there yet', () => {
+  const open = async (
+    home: PretendHomeAssistant,
+    folder: string,
+    { link = home.invitation, userAgent }: { link?: string; userAgent?: string } = {},
+  ) => {
+    const context = await launch(folder, null);
+    const page = await context.newPage();
+    if (userAgent)
+      await page.addInitScript(
+        (value) => Object.defineProperty(navigator, 'userAgent', { value }),
+        userAgent,
+      );
+    await page.goto(link);
+    return { page, close: () => context.close() };
+  };
+
+  test('leads to the extension, and invites others', async ({ home }, info) => {
+    const { page, close } = await open(home, info.outputPath('plain'));
+    await expect(page.getByRole('link', { name: 'Get OnAir' })).toHaveAttribute(
+      'href',
+      `https://chromewebstore.google.com/detail/${EXTENSION_ID}`,
+    );
+    await expect(page.getByRole('button', { name: 'Connect this computer' })).toBeHidden();
+    // Plain http, where the modern way to copy does not exist.
+    expect(await page.evaluate(() => isSecureContext)).toBe(false);
+    await page.getByRole('button', { name: 'Copy an invitation' }).click();
+    await expect(page.getByText('Copied. Paste it into a message.')).toBeVisible();
+    const invitation = await page.getByLabel('Invitation').inputValue();
+    expect(invitation).toContain(`\n${home.invitation}\n`);
+    expect(invitation).toContain("while you're at home");
+    await close();
+  });
+
+  test('sends phones and other browsers to the right place', async ({ home }, info) => {
+    const phone = await open(home, info.outputPath('phone'), {
+      userAgent: 'Mozilla/5.0 (Linux; Android 16) Chrome/161.0.0.0 Mobile Safari/537.36',
+    });
+    await expect(phone.page.getByText('Open this on the computer you use')).toBeVisible();
+    await expect(phone.page.getByRole('textbox', { name: 'Link' })).toHaveValue(home.invitation);
+    await expect(phone.page.getByRole('link', { name: 'Get OnAir' })).toBeHidden();
+    await phone.close();
+
+    const firefox = await open(home, info.outputPath('firefox'), {
+      userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0',
+    });
+    await expect(firefox.page.getByText("OnAir doesn't work in this browser.")).toBeVisible();
+    await firefox.close();
+  });
+
+  test('notices half a link, and an address that nobody else can use', async ({ home }, info) => {
+    const half = await open(home, info.outputPath('half'), {
+      link: home.invitation.slice(0, -4),
+    });
+    await expect(half.page.getByText('Part of the link is missing.')).toBeVisible();
+    await expect(half.page.getByRole('button', { name: 'Copy an invitation' })).toBeHidden();
+    await half.close();
+
+    const here = await open(home, info.outputPath('here'), {
+      link: home.invitation.replace(home.homeUrl, home.url),
+    });
+    await expect(here.page.getByText('only works on this computer')).toBeVisible();
+    await expect(here.page.getByRole('button', { name: 'Copy an invitation' })).toBeHidden();
+    await here.close();
+  });
+});

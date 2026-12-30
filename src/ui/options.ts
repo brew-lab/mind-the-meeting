@@ -1,0 +1,112 @@
+/** The starting page, which opens by itself after installing, and the settings once connected. */
+import { FILES, KEYS, type Settings } from '../shared/contract';
+import { readLink } from '../shared/invitation';
+import { DISCONNECTED } from '../shared/settings';
+import { CONNECT, INSTALL, REQUEST } from './install';
+import { ask, busy, element, NOT_ANSWERING, openCheck } from './page';
+import { loadSettings, saveSettings } from './settings';
+import { describeTest } from './wording';
+
+const link = element<HTMLInputElement>('link');
+const request = element<HTMLTextAreaElement>('request');
+
+function render({ haUrl, name, enabled }: Settings): void {
+  const connected = haUrl !== '';
+  element('start').hidden = connected;
+  element('connected').hidden = !connected;
+  element('check').hidden = !connected;
+  element('origin').textContent = `OnAir sends to ${haUrl} as ${name}.`;
+  element('paused').hidden = enabled;
+}
+
+function say(id: string, text: string): void {
+  element(id).textContent = text;
+}
+
+const ANSWERS = { me: 'for-me', someone: 'for-someone' } as const;
+
+function choose(chosen: keyof typeof ANSWERS): void {
+  for (const [button, steps] of Object.entries(ANSWERS)) {
+    element(button).ariaExpanded = String(button === chosen);
+    element(steps).hidden = button !== chosen;
+  }
+}
+
+async function copyRequest(): Promise<void> {
+  const copied = await navigator.clipboard.writeText(request.value).then(
+    () => true,
+    () => false,
+  );
+  if (!copied) request.select();
+  say('copied', copied ? 'Copied.' : 'Copy the marked text yourself, for example with Ctrl+C.');
+}
+
+/** For when the page behind the link cannot reach OnAir. */
+async function followLink(): Promise<void> {
+  const invitation = readLink(link.value);
+  if (!invitation) {
+    link.setAttribute('aria-invalid', 'true');
+    link.focus();
+    say(
+      'link-result',
+      "That isn't the whole link. Copy it again, from http to the last character.",
+    );
+    return;
+  }
+  await chrome.storage.session.set({ [KEYS.invitation]: invitation });
+  location.href = FILES.connect;
+}
+
+async function test(): Promise<void> {
+  say('test-result', 'Sending…');
+  const { haUrl } = await loadSettings();
+  const delivery = await ask({ type: 'send-test' }).catch(() => null);
+  say('test-result', delivery ? describeTest(delivery, haUrl) : NOT_ANSWERING);
+}
+
+async function disconnect(): Promise<void> {
+  await saveSettings(DISCONNECTED);
+  // Makes the background say goodbye before this page says that it is done.
+  await ask({ type: 'send-test' }).catch(() => null);
+  say('test-result', '');
+  say(
+    'disconnected',
+    'Disconnected. To remove your sensors too, delete this browser in Home Assistant, under Devices & services, OnAir.',
+  );
+  element('start-heading').focus();
+}
+
+/** Says what is wrong before anyone presses a button. */
+async function warnWhenBroken(): Promise<void> {
+  const { configured, delivery } = await ask({ type: 'get-status' });
+  if (!configured || delivery.status !== 'failed') return;
+  say('test-result', describeTest(delivery, (await loadSettings()).haUrl));
+}
+
+async function start(): Promise<void> {
+  element<HTMLAnchorElement>('install').href = INSTALL;
+  element<HTMLAnchorElement>('connect').href = CONNECT;
+  request.value = REQUEST;
+  for (const answer of ['me', 'someone'] as const)
+    element(answer).addEventListener('click', () => choose(answer));
+  element('copy').addEventListener('click', () => void copyRequest());
+  link.addEventListener('input', () => {
+    link.removeAttribute('aria-invalid');
+    say('link-result', '');
+  });
+  element('link-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    void followLink();
+  });
+  element('test').addEventListener('click', () => void busy('test', test));
+  element('disconnect').addEventListener('click', () => void busy('disconnect', disconnect));
+  element('open-check').addEventListener('click', () => openCheck(FILES.check));
+  // Connecting happens in another window, and pausing in the popup.
+  chrome.storage.onChanged.addListener(async (changes) => {
+    if (KEYS.settings in changes) render(await loadSettings());
+  });
+  render(await loadSettings());
+  await warnWhenBroken().catch(() => say('test-result', NOT_ANSWERING));
+}
+
+void start();

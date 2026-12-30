@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>OnAir for Google Meet</title>
+    <style>
+      /* The same look as the extension, see src/ui/style.css. */
+      :root {
+        color-scheme: light dark;
+        --page: light-dark(#ffffff, #1b1918);
+        --ink: light-dark(#1f1c1a, #f0edea);
+        --line: light-dark(#d9d5d1, #3d3936);
+        --edge: light-dark(#8a837d, #7d7670);
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 5rem;
+        box-sizing: border-box;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.625rem;
+        font-weight: 650;
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 650;
+        line-height: 1.3;
+      }
+      #others {
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--line);
+      }
+      [role='status'] {
+        font-weight: 550;
+      }
+      a.button,
+      button {
+        display: inline-block;
+        box-sizing: border-box;
+        min-height: 2.5rem;
+        padding: 0.375rem 1rem;
+        border: 1px solid var(--edge);
+        border-radius: 0.5rem;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 550;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button.primary,
+      button.primary {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--page);
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 1rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--edge);
+        border-radius: 0.5rem;
+        background: none;
+        color: inherit;
+        font: inherit;
+        resize: vertical;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Connect OnAir to this Home Assistant</h1>
+      <p>
+        OnAir is a browser extension. It tells Home Assistant when you're in a Google Meet call, and
+        whether your camera and microphone are on, so that a light by your door can show it.
+      </p>
+
+      <noscript><p>This page needs JavaScript.</p></noscript>
+
+      <section data-state="incomplete" hidden>
+        <p>
+          <strong>Part of the link is missing.</strong> Copy all of it, up to the last character, or
+          ask for it again.
+        </p>
+      </section>
+
+      <section data-state="phone" hidden>
+        <p>
+          <strong>Open this on the computer you use for Google Meet.</strong> Send yourself this
+          link, for example by email:
+        </p>
+        <textarea id="phone-link" rows="3" readonly aria-label="Link"></textarea>
+        <p><button id="copy-phone-link" type="button">Copy the link</button></p>
+      </section>
+
+      <section data-state="other-browser" hidden>
+        <p>
+          <strong>OnAir doesn't work in this browser.</strong> Open this link in Chrome, Edge or
+          Brave, whichever you use for Google Meet:
+        </p>
+        <textarea id="browser-link" rows="3" readonly aria-label="Link"></textarea>
+        <p><button id="copy-browser-link" type="button">Copy the link</button></p>
+      </section>
+
+      <section data-state="missing" hidden>
+        <p>First add the extension to this browser. Then come back to this page.</p>
+        <p>
+          <a id="store" class="button primary" target="_blank" rel="noreferrer"
+            >Get OnAir from the Chrome Web Store</a
+          >
+        </p>
+      </section>
+
+      <section data-state="ready" hidden>
+        <p><button id="connect" class="primary" type="button">Connect this computer</button></p>
+      </section>
+
+      <p id="status" role="status"></p>
+
+      <section id="others" hidden>
+        <h2>For the people you live with</h2>
+        <p id="only-here" hidden>
+          This address only works on this computer. To invite others, open Home Assistant at the
+          address they would use, such as http://homeassistant.local:8123, and get the invitation
+          there.
+        </p>
+        <div id="invite">
+          <p>Everyone connects their own computer, and needs no Home Assistant account for it.</p>
+          <button id="copy-invitation" type="button">Copy an invitation for someone else</button>
+          <textarea id="invitation" rows="8" readonly aria-label="Invitation" hidden></textarea>
+        </div>
+        <p id="copied" role="status"></p>
+      </section>
+    </main>
+    <script>
+      const EXTENSION = 'mkmmjpfkkhkefjddniepaihhmjmddidc';
+
+      const element = (id) => document.getElementById(id);
+      // Some mail and chat programs add something of their own to the end of a link.
+      const code = /^#([A-Z2-9]{10})(?![A-Z0-9])/.exec(location.hash)?.[1];
+      const link = `${location.origin}/api/onair/join#${code}`;
+
+      const atHome = location.protocol === 'http:' ? ", while you're at home" : '';
+      const invitation =
+        `Shall our home know when you're in a Google Meet call? Open this link in Chrome, Edge or Brave on the computer you use for Meet${atHome}:
+
+      ${link}
+
+      It adds OnAir, a browser extension that tells our Home Assistant whether you're in a call and whether your camera and microphone are on. The link works for 7 days.`.replace(
+          /^ +/gm,
+          '',
+        );
+
+      function show(state) {
+        for (const part of document.querySelectorAll('[data-state]'))
+          part.hidden = part.dataset.state !== state;
+      }
+
+      /** Null when the extension is not there. */
+      function tell(message) {
+        return new Promise((resolve) => {
+          try {
+            chrome.runtime.sendMessage(EXTENSION, message, (answer) =>
+              resolve(chrome.runtime.lastError ? null : answer),
+            );
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      /** Home Assistant is often on plain http, where browsers have only the old way to copy. */
+      async function copy(field, status) {
+        field.hidden = false;
+        field.select();
+        const copied =
+          document.execCommand('copy') ||
+          (await navigator.clipboard?.writeText(field.value).then(
+            () => true,
+            () => false,
+          ));
+        status.textContent = copied
+          ? 'Copied. Paste it into a message.'
+          : "Your browser didn't allow copying. Select the text above and copy it yourself.";
+      }
+
+      async function waitForExtension() {
+        while (!(await tell({ type: 'hello' }))) {
+          show('missing');
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+        show('ready');
+      }
+
+      element('connect').addEventListener('click', async () => {
+        const answer = await tell({ type: 'connect', code });
+        element('status').textContent = answer ? 'Go on in the OnAir window that opened.' : '';
+        // It was removed in the meantime.
+        if (!answer) await waitForExtension();
+      });
+      element('copy-invitation').addEventListener('click', () =>
+        copy(element('invitation'), element('copied')),
+      );
+      for (const kind of ['phone', 'browser'])
+        element(`copy-${kind}-link`).addEventListener('click', () =>
+          copy(element(`${kind}-link`), element('status')),
+        );
+      addEventListener('hashchange', () => location.reload());
+
+      element('store').href = `https://chromewebstore.google.com/detail/${EXTENSION}`;
+      element('invitation').value = invitation;
+      element('phone-link').value = element('browser-link').value = link;
+      const onlyHere = /^(localhost|127\..*|\[::1\])$/.test(location.hostname);
+      element('only-here').hidden = !onlyHere;
+      element('invite').hidden = onlyHere;
+      element('others').hidden = !code;
+
+      // An iPad says that it is a Mac, but no Mac has a touch screen.
+      const phone =
+        /Android|iPhone|iPad|Mobile/.test(navigator.userAgent) ||
+        (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      if (!code) show('incomplete');
+      else if (phone) show('phone');
+      else if (!/Chrom(e|ium)\//.test(navigator.userAgent)) show('other-browser');
+      else void waitForExtension();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+blueprint:
+  name: OnAir light
+  description: >-
+    Turns a light on, in red if it can, while a camera is on in a Google Meet call, and off
+    afterwards. When a browser stops answering, or the extension cannot tell, the light stays as it
+    was for a while and then turns off. The light is a warning when it is on. When it is off it
+    promises nothing, which is why it never shows green.
+  domain: automation
+  homeassistant:
+    min_version: '2024.10.0'
+  input:
+    cameras:
+      name: Whose camera
+      description: >-
+        Choose the entity that ends in "Google Meet Camera". Choose several if you share the light.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: onair
+              domain: binary_sensor
+    light:
+      name: Light
+      description: Choose one with no other job, because this automation also turns it off.
+      selector:
+        entity:
+          filter:
+            - domain: light
+    brightness:
+      name: Brightness
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: '%'
+    hold:
+      name: When unsure, keep the light as it was for
+      description: Used when the connection is lost or the extension cannot tell. Then the light turns off.
+      default:
+        minutes: 5
+      selector:
+        duration:
+
+# Every trigger only means "look again". What to do depends on the states at that moment.
+mode: restart
+triggers:
+  # Also when only the status beside the camera changes, as on joining a call with the camera on.
+  - trigger: state
+    entity_id: !input cameras
+  - trigger: homeassistant
+    event: start
+  # Editing automations stops a running wait, which would leave the light on.
+  - trigger: event
+    event_type: automation_reloaded
+  # The light was out of reach, so it may have missed something.
+  - trigger: state
+    entity_id: !input light
+    from: unavailable
+
+variables:
+  cameras: !input cameras
+  # Whom to be unsure about: a browser that fell silent last week must not hold up everybody else.
+  changed: "{{ [trigger.entity_id] if trigger.entity_id | default('') in cameras else cameras }}"
+
+actions:
+  - choose:
+      - conditions: >-
+          {{ cameras | select('is_state', 'on') | select('is_state_attr', 'status', 'in_call')
+             | list | count > 0 }}
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: !input light
+            data:
+              brightness_pct: !input brightness
+              rgb_color: [255, 0, 0]
+    default:
+      - if: >-
+          {{ changed | map('state_attr', 'status') | select('none') | list | count > 0
+             or changed | reject('has_value') | list | count > 0 }}
+        then:
+          - delay: !input hold
+      - action: light.turn_off
+        target:
+          entity_id: !input light

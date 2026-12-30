@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "OnAir for Google Meet",
+  "version": "0.3.0",
+  "description": "Tells Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on.",
+  "minimum_chrome_version": "142",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxjjyeeg5A24gOrenEIeG1Ne/yTGsC2TzbUbCM9rMLycaQ8mqV4zsLEwHyqrF6QuEwtro5BK8uoNzf1CVkZRiFTcXSz7X3YEBwQffAj3U/IC4CEoKuBt1+5rE9HpOD7AdjkWF+5Xs1hM6Kfft8bFW8YgiEm6gng/eiFhYzqoMY0EoEEJDswg5S2Iuqmr6F2Wj3V3wE4H1XxJ36JvX/tv8N1fkzkE46lNcZQQgVWHe030bAbTsgSyiDCgtckHDEpZhN9QNEftI1E+Ebr7HoBFUPqU248urewloRG514C4/pXp2fk4bLABMoZelDLOtyTDJETcTaK7X7tJ6stjm5XEkuwIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": ["storage", "alarms", "scripting"],
+  "host_permissions": ["https://meet.google.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "externally_connectable": {
+    "matches": ["http://*/api/onair/join*", "https://*/api/onair/join*"]
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "OnAir"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

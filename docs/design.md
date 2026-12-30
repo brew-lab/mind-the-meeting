@@ -1,0 +1,178 @@
+# OnAir for Google Meet: design
+
+A browser extension (Chrome, Brave, Edge; Manifest V3) that tells Home Assistant whether you are in a Google Meet call,
+whether your camera is on in Meet and whether your microphone is live in Meet. A small Home Assistant integration receives
+that, for everyone in the household. Nothing else is needed: no desktop app, no broker, no YAML.
+
+## Promises
+
+1. **Honest.** `unknown` is a real answer. Never report "off" because something could not be read.
+2. **Read-only.** It never clicks, mutes, joins or sends anything to Meet.
+3. **Private.** It never stores or sends meeting codes, titles, names from Meet, URLs, words from the page, audio or video. It
+   reads nothing before the user has connected it.
+4. **Fails safe.** When the browser dies or the laptop sleeps, Home Assistant clears the state itself.
+5. **Small.** No runtime dependencies. Plain TypeScript, built with Bun.
+
+## Parts
+
+| Path                      | What                                                                 |
+| ------------------------- | -------------------------------------------------------------------- |
+| `src/shared/contract.ts`  | Every type, message, storage key and file name shared between parts  |
+| `src/content/`            | Reads Meet's page (isolated world, DOM only)                         |
+| `src/background/`         | Merges tabs, sends to Home Assistant, heartbeat, badge               |
+| `src/diagnostics/`        | Off by default: page hook, pretend headset, recorder, summary        |
+| `src/ui/`                 | Popup, starting and settings page, connect window, guided check      |
+| `custom_components/onair` | The Home Assistant integration                                       |
+| `homeassistant/`          | What to do in Home Assistant, and a blueprint for a light            |
+| `test/`                   | Pretend Meet page, pretend Home Assistant, browser tests, hook check |
+
+## Reading the page
+
+- Runs on `https://meet.google.com/*`. DOM only, no hooks into Meet's code in normal use, so it cannot break a call.
+- A meeting URL has a meeting code anywhere in its path, so `/meet/<code>` counts as well as `/<code>`.
+- `in_call` = leave button + at least one admitted-only sign + no exit heading, on any page that Meet has not set aside for
+  something else (`/`, `/landing`, `/new`, `/lookup`, `/unsupported`). One-to-one calls may have an address without a code.
+  `lobby` = meeting URL + a toggle or leave button, but not in call, no exit heading.
+  `unknown` = clear signs of a call (captions, chat, a participant's tile) but no leave button. Otherwise `none`.
+- A call that turns into a `lobby` without having ended is `unknown`: when the connection is lost, Meet shows only what the
+  waiting room has too.
+- While Meet is in the background its tiles are in its floating window, so the tab's own buttons have to be enough.
+- Mic and camera are Meet's own toggles: `on` means Meet is set to send. In `none` both are `off`. In `lobby` they show the
+  setting you would join with. A toggle that is missing, ambiguous or shows a device problem is `unknown`. Hidden toggles do
+  not count, and two visible ones that disagree are `unknown`.
+- Watch with a MutationObserver plus a 2 s safety poll. Evaluate at most every 150 ms. Do not use requestAnimationFrame:
+  it stops in hidden tabs. Meet's page changes constantly, so evaluation must be cheap.
+- Steps towards a call, and toggles that can be read, are reported at once. Leaving `in_call` or `lobby`, turning `unknown`
+  and losing sight of a toggle must hold for 1.5 s first, so that a redraw is not news.
+- A page that goes away says `none` at once. A reading that nobody took is sent again at the next poll, and so is one that
+  was the answer to a question, because an answer can come too late to count.
+- It can only read what Meet has drawn. In a hidden tab without a floating window Meet may draw nothing, so a change made
+  elsewhere can go unseen until the tab is shown. Nothing on the page tells, so this is a limit and not a case of `unknown`.
+
+## Merging and sending
+
+- One state for the browser: any tab in a call wins, then unknown, then lobby, then none. A lobby does not win from
+  unknown: it is certain, but only about its own tab. Among tabs in the winning phase, a device is `on` if any says on,
+  else `unknown` if any says unknown, else `off`.
+- `health` is `degraded` when a meeting tab has been audible for 20 s while no call is read from it, unless it left a call
+  in the last 30 s: probably in a call that can no longer be read. Pauses are left out of the 20 s, and a quiet minute
+  starts the count again: a browser calls a tab silent after two seconds, and people pause longer than that. Before tabs
+  are merged, the phase of such a tab becomes `unknown`. Its mic and camera become `unknown` too if the page read `none`,
+  and stay as read if it read `lobby`. A call in another tab stays `in_call`.
+- `degraded` ends when the page shows another phase, or after a quiet minute. Not at the first silence: people pause, and
+  "off" in the middle of an unreadable call would break the first promise.
+- A tab that does not answer for two heartbeats is `unknown`, unless it showed `none`. A meeting that nothing is known
+  about yet and that does not answer is `unknown` at once. Nobody waits longer than 3 s for a tab, neither for an answer nor
+  for the script to get in. A tab that the browser has put to sleep counts as one without a page: nothing runs in it, and
+  browsers do not do that to a tab with a call.
+- POST to `<address>/api/onair/report` on every change; heartbeat every 30 s by `chrome.alarms` while phase is not `none`. On
+  each heartbeat ask every known Meet tab to read again, and drop tabs that are gone.
+- There can be two addresses: the one in the invitation, and Home Assistant's `https` address for outside. The one that worked
+  last goes first. The other is tried even after a refusal, because away from home somebody else's Home Assistant can have the
+  same address.
+- Only the newest state matters: never queue old ones, never send out of order. 5 s timeout, no cookies, no redirects.
+- An undelivered final `none` is retried every 30 s for 5 min, then every 5 min, and at browser start.
+- Pausing sends one last `none`, then nothing until sending is turned on again.
+- The service worker can die at any moment: keep state in `chrome.storage.session`, re-read it on wake. What Home Assistant
+  was last told is in `chrome.storage.local` as well, so that a call cut off by a browser crash is still ended at the next
+  start. When the disk is full only that is lost, and everything is sent as usual.
+- After an install, update or browser start nothing is sent until the Meet tabs already open have been read. Otherwise an
+  update during a call would say that the call is over.
+- Only `accepted` from OnAir itself counts as delivered. Anything else is a failure, shown as such and tried again, so nothing
+  is lost while Home Assistant restarts. After `removed` there is nobody left to say goodbye to.
+- The extension's pages change settings by writing them to storage, and the background reacts to that. Storage is closed to
+  content scripts, because the key is in it.
+- The script that reads Meet is registered when a browser is connected, and unregistered when it is not. Open tabs are told to
+  stop. What tabs say in between is ignored, and read again after connecting.
+- The user can take away access to Meet in the browser. Open tabs that were being read go on, new ones cannot be read. The
+  button and popup say so instead of "not in a call". Home Assistant is told nothing about tabs that cannot be read.
+
+## Connecting
+
+The administrator adds the integration, and it shows one link for the whole household:
+`<address>/api/onair/join#<code>`. The page behind it is the same for everyone and holds nothing secret. The code comes after
+the `#`, so it is not sent when the page is opened and does not end up in logs.
+
+1. The page asks the extension whether it is there (`externally_connectable`, only for this path). If not, it links to the
+   store and waits.
+2. **Connect this computer** hands over the code. The address comes from the browser, not from the page, so a page cannot
+   pretend to be another. Only a page of its own can do this, not a frame inside another website, and there is one window at
+   most.
+3. The extension's own window shows the address, what Home Assistant will know and who can see it, and asks for a name. That is
+   the consent: nothing is read or sent before.
+4. The browser makes its own key of 256 bits and sends it with the code and the name. Home Assistant stores only its SHA-256.
+
+Why this and not something else:
+
+- **Not signing in from the extension.** That would give a browser extension the rights of an administrator, and usually one
+  person looks after Home Assistant for several others.
+- **Not a pasted link for each browser**, as before. Somebody had to make a new one in Home Assistant for every person.
+- **Not finding Home Assistant by itself.** Extensions cannot search the network, and it would not say who may join.
+
+Choices that follow:
+
+- A code has 10 of 32 letters and digits (50 bits) and works for 7 days. Showing the invitation again gives it 7 new
+  days, so links that were sent before go on working. Wrong codes are not counted, because a limit would let a stranger lock
+  the family out.
+- Removing a browser makes a new code. Otherwise whoever was removed could come straight back.
+- A browser that is in already is recognised by its key, also when the invitation is over.
+- A name that is taken is a question: replace it (the same sensors, for a reinstall), or keep both ("Anna 2").
+- Nothing is kept in the extension until Home Assistant has said yes.
+- The link opens in a new tab. In place of the window it would leave the administrator on the dashboard with nothing connected.
+- The answers carry `Access-Control-Allow-Origin`, so the extension needs no access to the address and the browser asks nothing.
+  The page has a strict content security policy, because it shares its address with Home Assistant.
+
+## What goes over the line
+
+| Request                  | Body                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `POST /api/onair/join`   | `version`, `code`, `key`, `name`, `choice` (null, `replace` or `keep-both`)                    |
+| `POST /api/onair/report` | `version`, `key`, `reason`, `phase`, `in_call`, `lobby`, `camera`, `mic`, `healthy`, `sent_at` |
+
+Every answer is `{"app":"onair","result":…}`:
+
+| Result           | Status | Meaning                                                            |
+| ---------------- | ------ | ------------------------------------------------------------------ |
+| `accepted`       | 200    | Done. After joining also `name`, and `outside` if there is one     |
+| `not-understood` | 400    | Not a message of this version, so one of the two halves is too old |
+| `no-invitation`  | 403    | The code is wrong or over                                          |
+| `taken`          | 409    | Somebody has this name                                             |
+| `removed`        | 410    | This key is not known                                              |
+| `starting`       | 503    | Home Assistant is starting, or OnAir is switched off in it         |
+
+A body may be 4 KB at most. The extension sends it as plain text, which spares a question beforehand (preflight).
+
+## Home Assistant side
+
+- One entry is the household and holds the invitation. Every browser is a subentry with a device of its own.
+- Requests are taken from any network. Home Assistant can refuse those from outside, but it takes some home networks for
+  outside ones (IPv6, VPNs). A key cannot be guessed, and all it allows is faking the sensors of one person.
+- A message with an unknown `version`, or with anything missing or of the wrong kind, is refused as a whole.
+- After 2 minutes without a message during a call or lobby, everything is cleared. Connection turns off first, so that an
+  automation can tell "off" from "lost".
+- `null` in the message shows as `unknown`. `healthy: false` shows as Reading problem.
+- What was last heard is stored and shown again after a restart, because between calls the extension has no reason to say
+  anything. If that was a call, two minutes of silence clear it as always.
+- The camera and microphone carry the phase as the attribute `status`, so that the light needs only one thing to be chosen for
+  each person.
+
+## Guided check (diagnostics)
+
+Off by default. The user opens it, joins a solo meeting, and is walked through: pre-join, joined, mute, unmute, camera off,
+camera on, Meet in the background, left. At each step it compares what the user says with what was detected, and shows the
+result. A step that does not match is looked at once more after 2 s, because the end of a call is only believed after 1.5 s.
+
+The user has to make that call by hand, so one report must be enough to repair the reader. With every step, matched or not,
+it holds what each Meet tab and its floating window showed: how many of each sign were found and how many could be seen, and
+what each toggle had to go by. That is made of a fixed list of words, booleans and small numbers too. So a report from a
+renamed Meet says which sign was not found, but not its new name: that can be looked up in Meet's public code.
+
+While it runs, a page hook also records how Meet's tracks and connections behave, and optionally offers Meet a pretend
+headset, so we learn whether better signals exist. The window sums that up under "What else changed in Meet". The report can
+be saved as a file, contains no meeting codes, names or page words, and never leaves the browser by itself. The page could
+forge what the hook says, so only events made of a fixed list of words and small numbers are kept.
+
+The pretend headset only listens: it never sends a button press to Meet. It is a separate built file, so the page never sees
+a setting. The hook goes into pages that load while a check runs, and is out of them after a reload. When no page has loaded
+with it, the window says so before the first step, and the summary says "not recorded" instead of "no sign". A check ends by
+itself after an hour, by an alarm, and when the browser restarts.

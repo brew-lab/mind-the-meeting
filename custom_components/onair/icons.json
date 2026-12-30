@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "camera": { "default": "mdi:webcam-off", "state": { "on": "mdi:webcam" } },
+      "in_call": { "default": "mdi:phone-off", "state": { "on": "mdi:phone-in-talk" } },
+      "microphone": { "default": "mdi:microphone-off", "state": { "on": "mdi:microphone" } }
+    },
+    "sensor": {
+      "status": {
+        "default": "mdi:account-voice-off",
+        "state": { "in_call": "mdi:account-voice", "lobby": "mdi:door-open" }
+      }
+    }
+  }
+}

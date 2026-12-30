@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OnAir</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body class="popup">
+    <p id="broken" class="note" role="alert" hidden></p>
+    <main id="content" hidden>
+      <div id="reading" role="status">
+        <h1 id="title"></h1>
+        <p id="detail" class="quiet"></p>
+        <ul class="lamp">
+          <li id="camera" class="pane">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                class="body"
+                d="M5 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm10 4 6-3.5v10l-6-3.5"
+              />
+              <path class="gap" d="M4.5 3.5 21 20" />
+              <path class="slash" d="M3.5 4.5 19.5 20.5" />
+            </svg>
+            <span class="pane-name">Camera</span>
+            <span class="pane-text"></span>
+          </li>
+          <li id="mic" class="pane">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path class="body" d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z" />
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+              <path class="gap" d="M4.5 3.5 21 20" />
+              <path class="slash" d="M3.5 4.5 19.5 20.5" />
+            </svg>
+            <span class="pane-name">Microphone</span>
+            <span class="pane-text"></span>
+          </li>
+        </ul>
+      </div>
+
+      <section id="access" hidden>
+        <button id="allow" class="primary" type="button">Allow Google Meet</button>
+      </section>
+
+      <section id="setup" hidden>
+        <h1>Not connected yet</h1>
+        <p>OnAir has no Home Assistant to tell, so it reads nothing from Meet.</p>
+        <button id="open-setup" class="primary" type="button">Set up</button>
+      </section>
+
+      <section id="sending" hidden>
+        <label class="switch">
+          <span>Send to Home Assistant</span>
+          <input id="enabled" type="checkbox" role="switch" />
+        </label>
+        <p id="delivery" class="quiet"></p>
+        <p id="connection" class="quiet"></p>
+      </section>
+
+      <nav aria-label="More">
+        <button id="open-settings" class="link" type="button">Settings</button>
+        <button id="open-check" class="link" type="button">Guided check</button>
+      </nav>
+    </main>
+  </body>
+</html>

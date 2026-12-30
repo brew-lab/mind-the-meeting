@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "invite": {
+        "title": "Connect or invite",
+        "description": "{link}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
+      }
+    },
+    "create_entry": {
+      "invite": "No computer is connected yet.\n\n{link}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
+    },
+    "abort": {
+      "invited": "You can close this window. Computers appear here as soon as they connect.",
+      "removed": "OnAir was removed in the meantime. Add it again."
+    }
+  },
+  "config_subentries": {
+    "browser": {
+      "entry_type": "Browser",
+      "initiate_flow": {
+        "user": "Connect or invite"
+      },
+      "step": {
+        "user": {
+          "title": "Connect or invite",
+          "description": "{link}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
+        }
+      },
+      "abort": {
+        "invited": "You can close this window. Computers appear here as soon as they connect."
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "camera": {
+        "name": "Camera"
+      },
+      "connected": {
+        "name": "Connection"
+      },
+      "in_call": {
+        "name": "In call"
+      },
+      "microphone": {
+        "name": "Microphone"
+      },
+      "reading_problem": {
+        "name": "Reading problem"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "in_call": "In a call",
+          "lobby": "In the lobby",
+          "none": "Not in a call"
+        }
+      }
+    }
+  }
+}

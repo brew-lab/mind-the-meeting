@@ -1,0 +1,298 @@
+/** What arrives at Home Assistant, whatever state it is in. */
+import type { HaPayload } from '../../src/shared/contract';
+import {
+  hears,
+  hearsNothingNew,
+  inCall,
+  lobby,
+  NOTHING,
+  pause,
+  story,
+  toldIn,
+} from '../support/expected';
+import type { PretendHomeAssistant } from '../support/home-assistant';
+import type { Meet } from '../support/meet';
+import { KEY } from '../support/on-air';
+import { expect, test } from '../support/test';
+
+const IN_CALL = { screen: 'in-call' } as const;
+
+/** Payloads must arrive in the order they were made, each with what was on the page when it was sent. */
+async function expectFreshAndInOrder(home: PretendHomeAssistant, meet: Meet): Promise<void> {
+  const sent = home.payloads.map((payload) => Date.parse(payload.sent_at));
+  expect(sent).toEqual([...sent].sort((a, b) => a - b));
+  const history = await meet.history();
+  for (const payload of home.payloads.filter(({ in_call }) => in_call)) {
+    const at = Date.parse(payload.sent_at);
+    // Reading the page takes a moment, so what was on it up to a second earlier is fine too.
+    const recent = history.filter((entry, index) => {
+      const until = history[index + 1]?.at ?? Infinity;
+      return entry.at <= at && until >= at - 1000;
+    });
+    expect(recent.map(({ mic }) => mic)).toContain(payload.mic);
+  }
+}
+
+test('sends exactly what the contract says, and nothing that identifies you', async ({
+  onAir,
+  home,
+}) => {
+  await onAir.openMeet();
+  await hears(home, lobby(true, true));
+  const [arrival] = home.arrivals;
+  expect(arrival?.method).toBe('POST');
+  expect(arrival?.path).toBe('/api/onair/report');
+  expect(JSON.parse(arrival?.text ?? '')).toEqual({ ...arrival?.payload, key: KEY });
+  expect(arrival?.headers.cookie).toBeUndefined();
+  expect(arrival?.headers.referer).toBeUndefined();
+  const { sent_at, ...rest } = arrival?.payload ?? ({} as HaPayload);
+  expect(rest).toEqual({ version: 1, reason: 'change', ...lobby(true, true) });
+  expect(sent_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/);
+  expect(Math.abs(Date.parse(sent_at) - (arrival?.at ?? 0))).toBeLessThan(2000);
+  expect((await onAir.status()).delivery.status).toBe('delivered');
+});
+
+test('repeats the same state at every heartbeat until the call is over', async ({
+  onAir,
+  home,
+}) => {
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  for (const count of [2, 3, 4]) {
+    expect(await onAir.tick()).toBe(1);
+    await expect.poll(() => home.payloads.length).toBe(count);
+  }
+  expect(home.payloads.map(({ reason }) => reason)).toEqual([
+    'change',
+    'heartbeat',
+    'heartbeat',
+    'heartbeat',
+  ]);
+  expect(home.payloads.map(toldIn)).toEqual(Array(4).fill(inCall(true, true)));
+
+  await meet.click('leave');
+  await hears(home, NOTHING);
+  await expect.poll(() => onAir.tick()).toBe(0);
+  const { length } = home.arrivals;
+  await pause(1500);
+  expect(home.arrivals.length).toBe(length);
+});
+
+test('a slow Home Assistant gets the newest state, never an old one or one out of order', async ({
+  onAir,
+  home,
+}) => {
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  home.mood = { kind: 'slow', ms: 1500 };
+  // An odd number of clicks, so it ends muted.
+  for (let click = 0; click < 9; click++) {
+    await meet.click('mic');
+    await pause(250);
+  }
+  await hears(home, inCall(false, true));
+  await hearsNothingNew(home, 4000);
+  await expectFreshAndInOrder(home, meet);
+});
+
+test('a Home Assistant that never answers is given up on, and told later', async ({
+  onAir,
+  home,
+}) => {
+  home.mood = { kind: 'slow', ms: Infinity };
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  const delivery = async () => (await onAir.status()).delivery;
+  await expect.poll(delivery, { timeout: 12_000 }).toMatchObject({
+    status: 'failed',
+    problem: 'no-answer',
+  });
+  const [first] = home.arrivals;
+  expect(first?.answered).toBe(false);
+
+  await meet.click('mic');
+  home.mood = { kind: 'fine' };
+  await onAir.tick();
+  await hears(home, inCall(false, true));
+  await expect.poll(async () => (await delivery()).status).toBe('delivered');
+  await expectFreshAndInOrder(home, meet);
+});
+
+test('catches up when Home Assistant comes back during a call', async ({ onAir, home }) => {
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  await home.goAway();
+  await meet.click('mic');
+  await expect
+    .poll(async () => (await onAir.status()).delivery)
+    .toMatchObject({ status: 'failed', problem: 'no-answer' });
+  await meet.click('camera');
+  await home.comeBack();
+  await onAir.tick();
+  await hears(home, inCall(false, false));
+  await expectFreshAndInOrder(home, meet);
+});
+
+test('keeps trying to say that the call is over', async ({ onAir, home }) => {
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  await home.goAway();
+  await meet.click('leave');
+  await expect.poll(async () => (await onAir.status()).state.phase).toBe('none');
+  await expect.poll(async () => (await onAir.status()).delivery.status).toBe('failed');
+  await meet.page.close();
+
+  // It is still down at the first try, and the worker does not live to see the second.
+  expect(await onAir.tick()).toBe(1);
+  await pause(500);
+  await onAir.stopWorker();
+  await home.comeBack();
+  expect(await onAir.tick()).toBe(1);
+  await hears(home, NOTHING);
+
+  await expect.poll(() => onAir.tick()).toBe(0);
+  const { length } = home.arrivals;
+  await pause(1000);
+  expect(home.arrivals.length).toBe(length);
+});
+
+for (const [mood, problem] of [
+  [{ kind: 'refuse' }, 'no-answer'],
+  [{ kind: 'error', status: 502 }, 'no-answer'],
+  [{ kind: 'redirect' }, 'no-answer'],
+  [{ kind: 'absent' }, 'no-answer'],
+  [{ kind: 'says', result: 'starting', status: 503 }, 'starting'],
+  [{ kind: 'says', result: 'removed', status: 410 }, 'removed'],
+  [{ kind: 'says', result: 'not-understood', status: 400 }, 'version'],
+] as const)
+  test(`a problem is named and then forgotten: ${mood.kind}, ${problem}`, async ({
+    onAir,
+    home,
+  }) => {
+    home.mood = mood;
+    await onAir.openMeet({ look: IN_CALL });
+    await expect
+      .poll(async () => (await onAir.status()).delivery)
+      .toMatchObject({ status: 'failed', problem });
+    // A redirect could lead anywhere, so what is on must not follow it.
+    expect(home.arrivals.map(({ path }) => path)).not.toContain('/elsewhere');
+    home.mood = { kind: 'fine' };
+    await onAir.tick();
+    await expect.poll(async () => (await onAir.status()).delivery.status).toBe('delivered');
+    await hears(home, inCall(true, true));
+  });
+
+test('before it is connected, it neither reads Meet nor tells anyone', async ({ onAir, home }) => {
+  await onAir.configure({ haUrl: '' });
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await meet.click('mic');
+  await pause(1000);
+  expect(await onAir.status()).toMatchObject({ configured: false, state: { phase: 'none' } });
+  expect(await onAir.everythingKept()).not.toContain('in_call');
+  expect(home.arrivals).toEqual([]);
+
+  // The tab is already open, and need not be reloaded.
+  await onAir.configure({ haUrl: home.url });
+  await hears(home, inCall(false, true));
+  expect(home.payloads.length).toBe(1);
+
+  await onAir.configure({ haUrl: '' });
+  await hears(home, NOTHING);
+  await meet.click('mic');
+  await pause(1000);
+  expect((await onAir.status()).state.phase).toBe('none');
+  expect(home.payloads.length).toBe(2);
+});
+
+test('pausing during a call stops everything, and resuming tells the newest state', async ({
+  onAir,
+  home,
+}) => {
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  await onAir.configure({ enabled: false });
+  // One last message, so that a light does not stay on. After that, nothing.
+  await hears(home, NOTHING);
+  const { length } = home.arrivals;
+  expect(length).toBe(2);
+
+  await meet.click('mic');
+  await onAir.tick();
+  await pause(1500);
+  expect(home.arrivals.length).toBe(length);
+  expect(await onAir.status()).toMatchObject({ enabled: false, state: { phase: 'in_call' } });
+
+  await onAir.configure({ enabled: true });
+  await hears(home, inCall(false, true));
+});
+
+test.describe('the service worker is stopped during a call', () => {
+  test('and the next change, heartbeat and end still arrive', async ({ onAir, home }) => {
+    const meet = await onAir.openMeet({ look: IN_CALL });
+    await hears(home, inCall(true, true));
+
+    await onAir.stopWorker();
+    await meet.click('mic');
+    await hears(home, inCall(false, true));
+
+    await onAir.stopWorker();
+    const { length } = home.payloads;
+    expect(await onAir.tick()).toBe(1);
+    await expect.poll(() => home.payloads.length).toBeGreaterThan(length);
+    expect(home.payloads.slice(length).map(toldIn)).toEqual([inCall(false, true)]);
+
+    await onAir.stopWorker();
+    await meet.page.close();
+    await hears(home, NOTHING);
+  });
+
+  test('and forgets neither tab', async ({ onAir, home }) => {
+    const first = await onAir.openMeet({ look: IN_CALL });
+    await onAir.openMeet({ look: { ...IN_CALL, mic: { on: false, trouble: 'none' } } });
+    await hears(home, inCall(true, true));
+    await onAir.stopWorker();
+    await first.page.close();
+    await hears(home, inCall(false, true));
+  });
+});
+
+test('an update of the extension during a call goes unnoticed', async ({ onAir, home }) => {
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  await onAir.reload();
+  // The script of the old version is still in the page, with nobody to talk to. It must not complain there.
+  await meet.click('mic');
+  await hears(home, inCall(false, true));
+  await meet.click('mic');
+  await hears(home, inCall(true, true));
+  await pause(2500);
+  expect(meet.console).toEqual([]);
+  expect(await meet.intrusions()).toEqual([]);
+});
+
+test('an update while the page is too busy to answer does not end the call', async ({
+  onAir,
+  home,
+}) => {
+  const meet = await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  await meet.page.evaluate(() => {
+    setTimeout(() => {
+      for (const end = Date.now() + 7000; Date.now() < end;);
+    }, 100);
+  });
+  await pause(200);
+  await onAir.reload();
+  await expect.poll(() => home.last?.phase, { timeout: 15_000 }).toBe('unknown');
+  // Free again. The next heartbeat finds it, and puts the new script in.
+  await meet.click('mic');
+  await onAir.tick();
+  await hears(home, inCall(false, true));
+  expect(story(home).map(({ phase }) => phase)).toEqual(['in_call', 'unknown', 'in_call']);
+});
+
+test('a browser that ended during a call says so when it starts again', async ({ onAir, home }) => {
+  await onAir.openMeet({ look: IN_CALL });
+  await hears(home, inCall(true, true));
+  await onAir.restart();
+  await hears(home, NOTHING);
+});
