@@ -52,7 +52,7 @@ test('asking for telephony gives the pretend headset even when nothing is chosen
 });
 
 test("the browser's own errors come through", async () => {
-  expect(hid.requestDevice()).rejects.toThrow('1 argument required');
+  await expect(hid.requestDevice()).rejects.toThrow('1 argument required');
 });
 
 test('a forgotten headset is gone', async () => {
@@ -67,7 +67,7 @@ test('reads the lights from any kind of buffer', async () => {
   await pretend.sendReport(2, new Uint8Array([9, 3, 9]).subarray(1, 2));
   await pretend.sendReport(2, new Uint8Array([2]).buffer);
   await pretend.sendReport(7, new Uint8Array(4));
-  expect(pretend.sendReport(2, 'text')).rejects.toThrow(TypeError);
+  await expect(pretend.sendReport(2, 'text')).rejects.toThrow(TypeError);
   expect(reports.slice(2)).toEqual([
     'headset lights {"mute":true,"offHook":true}',
     'headset lights {"mute":false,"offHook":true}',

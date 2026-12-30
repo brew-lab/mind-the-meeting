@@ -82,7 +82,7 @@ test('a refused start is an error, and leaves no check running', async () => {
   const recorder = createRecorder();
   await recorder.start({ pretendHeadset: false });
   refuse = true;
-  expect(recorder.start({ pretendHeadset: true })).rejects.toThrow('Could not load');
+  await expect(recorder.start({ pretendHeadset: true })).rejects.toThrow('Could not load');
   expect(await recorder.status()).toMatchObject({ running: false });
 });
 

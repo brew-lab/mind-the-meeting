@@ -63,6 +63,7 @@ export class World {
   broadcasts: Broadcast[] = [];
   complaints: string[] = [];
   recorded: Reading[] = [];
+  checksEnded = 0;
   wakeAt: number | null = null;
   local = new Map<string, unknown>([[KEYS.settings, SETTINGS]]);
   session = new Map<string, unknown>();
@@ -139,6 +140,10 @@ export class World {
         matched: true,
         signs,
       }),
+      stop: async () => {
+        this.checksEnded++;
+        return { running: false, pretendHeadset: false, hooked: false, steps: [], eventCount: 0 };
+      },
     } satisfies Parameters<typeof createBackground>[1];
     return createBackground(ports, recorder, { answerMs: 50, settleMs: 50 });
   }

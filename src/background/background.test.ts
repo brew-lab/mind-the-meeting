@@ -446,8 +446,10 @@ describe('settings', () => {
   test('disconnecting says goodbye, and stops reading Meet', async () => {
     const { world, bg } = await started();
     await show(world, bg, CALL);
+    expect([world.session.get('route'), world.checksEnded]).toEqual(['http://ha.local:8123', 0]);
     world.settings = { ...SETTINGS, haUrl: '', outsideUrl: '', name: '' };
     await bg.setupChanged();
+    expect([world.session.get('route'), world.checksEnded]).toEqual([null, 1]);
     expect(world.last).toMatchObject(shown(NONE));
     expect([world.reads, world.dismissed]).toEqual([false, [1]]);
     expect(world.alarm).toBeNull();

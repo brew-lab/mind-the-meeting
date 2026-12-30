@@ -93,7 +93,7 @@ const WAITS = { answerMs: 3000, settleMs: 2000 };
 
 export function createBackground(
   ports: Ports,
-  recorder: Pick<ReturnType<typeof createRecorder>, 'add' | 'step'>,
+  recorder: Pick<ReturnType<typeof createRecorder>, 'add' | 'step' | 'stop'>,
   waits = WAITS,
 ) {
   const sender = createSender({
@@ -135,7 +135,9 @@ export function createBackground(
   async function send(target: Target, payload: HaPayload): Promise<Delivery> {
     const last = ((await ports.session.get(KEYS.route)) as string | undefined) ?? null;
     const { delivery, route } = await post(target, payload, last, ports.now, ports.fetch);
-    if (route && route !== last) await ports.session.set(KEYS.route, route);
+    // The goodbye after disconnecting must not bring the address back.
+    if (route && route !== last && (await loadSettings()).haUrl)
+      await ports.session.set(KEYS.route, route);
     return delivery;
   }
 
@@ -279,8 +281,12 @@ export function createBackground(
       if ((await ports.session.get(KEYS.reads)) === on) return;
       const before = ignored;
       await ports.setReader(on);
-      if (!on)
+      if (!on) {
         for (const { id } of await ports.meetTabs()) await ports.dismiss(id).catch(() => undefined);
+        // A guided check looks at Meet too.
+        await recorder.stop().catch(() => ports.complain('Could not end the check'));
+        await ports.session.set(KEYS.route, null);
+      }
       await refreshTabs();
       // Last, so that a worker that dies before this starts over.
       await ports.session.set(KEYS.reads, on && ignored !== before ? null : on);
