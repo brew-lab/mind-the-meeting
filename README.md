@@ -128,6 +128,7 @@ bun run test        # unit tests
 bun run test:hook   # proves that the guided check's page hook changes nothing for the page
 bun run test:ha     # the integration, in a Home Assistant that exists only in memory
 bun run test:e2e    # browser tests
+bun run looks       # pictures of every page in every state, to look at, in test-results/looks/
 bun run package     # the zip for the Chrome Web Store, see docs/release.md
 bunx prettier --write .
 ```
@@ -140,3 +141,6 @@ integration need [uv](https://docs.astral.sh/uv/), which downloads Home Assistan
 - [`docs/meet-evidence.md`](docs/meet-evidence.md): what is known about Meet's page, and how. When Meet changes, start here
   and in `src/content/read.ts` and `src/content/toggles.ts`.
 - [`docs/release.md`](docs/release.md): what is left before others can install it, and the texts for the store.
+
+The font is [Google Sans Flex](static/fonts/OFL.txt), under the SIL Open Font License 1.1. The icons are Google's
+[Material Symbols](static/symbols/LICENSE.txt), under the Apache License 2.0. Google has nothing to do with Mind the Meeting.
