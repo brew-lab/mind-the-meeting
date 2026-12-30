@@ -3,10 +3,13 @@
 import asyncio
 import json
 import re
+from base64 import b64encode
+from hashlib import sha256
+from html.parser import HTMLParser
 from http import HTTPStatus
 from importlib import import_module
 from pathlib import Path
-from shutil import copy
+from shutil import copy, copytree
 
 import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryDisabler, ConfigEntryState
@@ -15,7 +18,12 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entityfilter import (
+    INCLUDE_EXCLUDE_BASE_FILTER_SCHEMA,
+    convert_include_exclude_filter,
+)
 from homeassistant.setup import async_setup_component
+from homeassistant.util.yaml import parse_yaml
 
 # Before Home Assistant looks for it, or versions before 2026.11 find only the examples of their test package.
 import custom_components  # noqa: F401
@@ -29,6 +37,10 @@ except ImportError:  # Home Assistant before 2026.11, whose test package was mad
     )
 
 PROJECT = Path(__file__).parents[2]
+INTEGRATION = PROJECT / "custom_components" / "onair"
+PAGE = (INTEGRATION / "join.html").read_text("utf-8")
+TEXTS = INTEGRATION / "invitation_texts"
+ENGLISH = json.loads((INTEGRATION / "translations" / "en.json").read_text("utf-8"))
 DOMAIN = "onair"
 HOME = "http://homeassistant.local:8123"
 EXTENSION = {"Origin": "chrome-extension://mkmmjpfkkhkefjddniepaihhmjmddidc"}
@@ -66,8 +78,18 @@ def hass_config_dir(tmp_path):
     return str(tmp_path)
 
 
+@pytest.fixture
+def more_languages(request, tmp_path, monkeypatch):
+    """Files beside those of the invitation's page, for a test that names them."""
+    views = import_module("custom_components.onair.views")
+    folder = copytree(views.TEXTS, tmp_path / "invitation_texts")
+    for name, text in getattr(request, "param", {}).items():
+        (folder / name).write_bytes(text)
+    monkeypatch.setattr(views, "TEXTS", folder)
+
+
 @pytest.fixture(autouse=True)
-async def home(hass, enable_custom_integrations):
+async def home(hass, enable_custom_integrations, more_languages):
     """A Home Assistant that knows its own address and can load custom integrations."""
     hass.config.internal_url = HOME
     # OnAir too, because the test client allows no new addresses once it has started. Home Assistant itself does.
@@ -83,8 +105,10 @@ class Extension:
         self._client = client
         self.answer = {}
 
-    async def post(self, path, **body):
-        response = await self._client.post(f"/api/onair/{path}", headers=EXTENSION, **body)
+    async def post(self, path, headers=None, **body):
+        response = await self._client.post(
+            f"/api/onair/{path}", headers={**EXTENSION, **(headers or {})}, **body
+        )
         await self._hass.async_block_till_done()
         # Without this the browser keeps the answer from the extension.
         assert response.headers["Access-Control-Allow-Origin"] == EXTENSION["Origin"]
@@ -115,7 +139,7 @@ async def add(hass):
 def code_in(window):
     return re.search(
         r'^<a href="http[^"]+/api/onair/join#([A-Z2-9]{10})" target="_blank"',
-        window["description_placeholders"]["link"],
+        window["description_placeholders"]["link_start"],
     )[1]
 
 
@@ -198,7 +222,7 @@ async def test_the_link_uses_the_address_in_the_browser(hass, hass_client):
         json={"handler": DOMAIN},
         headers={"HA-Frontend-Base": 'https://home.example/"><b>'},
     )
-    link = (await response.json())["description_placeholders"]["link"]
+    link = (await response.json())["description_placeholders"]["link_start"]
     assert link.startswith('<a href="https://home.example/&quot;&gt;&lt;b&gt;/api/onair/join#')
 
 
@@ -228,6 +252,38 @@ async def test_the_button_on_the_page_of_the_integration(hass, extension, code, 
     done = await subentries.async_configure(window["flow_id"], {})
     assert (done["type"], done["reason"]) == (FlowResultType.ABORT, "invited")
     assert names(hass) == ["Anna", "Ben"]
+
+
+async def test_a_window_left_open_in_another_tab_is_not_in_the_way(hass, code):
+    for _ in range(2):
+        window, again = await add(hass)
+        assert (window["type"], again) == (FlowResultType.FORM, code)
+
+
+async def test_every_text_has_its_words(hass, extension, code):
+    """Home Assistant shows nothing, or a bare key, where they are missing."""
+    link = f'<a href="{HOME}/api/onair/join#{code}" target="_blank" rel="noreferrer">'
+    start = f"{link}Connect a computer or invite someone</a>\n\nIt opens in a new tab."
+    config, invite = ENGLISH["config"], ENGLISH["config_subentries"]["browser"]
+    window, _ = await add(hass)
+    placeholders = window["description_placeholders"]
+    for text in (config["step"]["invite"], invite["step"]["user"]):
+        assert text["description"].format(**placeholders).startswith(start)
+    assert start in config["create_entry"]["invite"].format(**placeholders)
+    # What the flows can end with, see config_flow.py.
+    assert (*config["abort"], *invite["abort"]) == ("invited", "removed", "invited")
+
+    entities = er.async_get(hass).entities.values()
+    assert len(entities) == 6
+    for entity in entities:
+        texts = ENGLISH["entity"][entity.domain][entity.translation_key]
+        assert entity.original_name == texts["name"]
+    phases = set(hass.states.get("sensor.anna_google_meet_status").attributes["options"])
+    status = ENGLISH["entity"]["sensor"]["status"]
+    assert set(status["state"]) == phases
+    for device in ("camera", "microphone"):
+        attributes = ENGLISH["entity"]["binary_sensor"][device]["state_attributes"]
+        assert attributes == {"status": status}
 
 
 # ---- Letting browsers in ---------------------------------------------------------------------------------------------------
@@ -318,6 +374,23 @@ async def test_names_are_cleaned(hass, extension, code):
     assert extension.answer["name"] == "x" * 40
 
 
+@pytest.mark.parametrize(
+    ("typed", "kept"),
+    [
+        ("علی\u200cرضا", "علی\u200cرضا"),
+        ("ශ්\u200dරී", "ශ්\u200dරී"),
+        ("👨\u200d👩\u200d👧", "👨\u200d👩\u200d👧"),
+        # Between nothing they are only invisible.
+        ("\u200cAnna \u200d Lee\u200d", "Anna Lee"),
+        ("x" * 39 + "\u200dx", "x" * 39),
+    ],
+)
+async def test_names_in_every_script_keep_their_spelling(hass, extension, code, typed, kept):
+    assert await extension.join(code, BEN, typed) == ACCEPTED
+    assert extension.answer["name"] == kept
+    assert await extension.join(code, CARA, "\u200c\u200d") == NOT_UNDERSTOOD
+
+
 async def test_the_outside_address_is_only_named_when_it_is_safe(hass, extension, code):
     for address, named in [
         ("https://home.example", "https://home.example"),
@@ -380,6 +453,12 @@ async def test_nonsense_from_strangers(extension, code, path):
         assert await extension.post(path, data=body) == NOT_UNDERSTOOD
 
 
+@pytest.mark.parametrize("path", ["join", "report"])
+async def test_a_body_that_cannot_be_unpacked(extension, code, path):
+    answer = await extension.post(path, data=b"not packed", headers={"Content-Encoding": "gzip"})
+    assert answer == NOT_UNDERSTOOD
+
+
 async def test_silence_clears_everything_and_says_why(hass, extension, code, pass_time):
     await extension.report(ANNA, said("in_call", camera=True, mic=True))
     changes = []
@@ -426,6 +505,71 @@ async def test_a_restart_keeps_the_state_but_not_forever(hass, extension, code, 
     assert shown(hass, "ben") == "unknown unknown unknown unknown unknown unknown"
 
 
+@pytest.mark.parametrize(
+    ("stored", "expected"),
+    [
+        (
+            {"phase": "in_call", "in_call": True, "camera": True, "hand_raised": True},
+            "in_call on on unknown unknown unknown",
+        ),
+        (
+            {"phase": "elsewhere", "in_call": True, "camera": "on", "connected": True},
+            "unknown on unknown unknown on unknown",
+        ),
+        (
+            {"phase": "lobby", "in_call": False, "camera": True, "microphone": True},
+            "lobby off on on unknown unknown",
+        ),
+        (
+            {"phase": "presenting", "in_call": None, "camera": True, "microphone": True},
+            "unknown unknown on on unknown unknown",
+        ),
+    ],
+)
+async def test_what_another_version_stored_is_understood_as_far_as_possible(
+    hass, extension, code, hass_storage, pass_time, stored, expected
+):
+    await extension.report(ANNA)
+    await pass_time(2)
+    entry = household(hass)
+    [anna] = entry.subentries
+    hass_storage[f"{DOMAIN}.{anna}"]["data"] = stored
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert shown(hass) == expected
+    # It ends by itself too, when nothing more is heard.
+    await pass_time(121)
+    assert shown(hass) == "unknown off off off off unknown"
+    assert await extension.report(ANNA) == ACCEPTED
+    assert shown(hass) == "none off off off unknown off"
+
+
+@pytest.mark.parametrize(
+    "file",
+    [{"version": 2}, {"data": ["in_call"]}, {"data": "in_call"}, {"data": 7}],
+)
+async def test_one_file_that_cannot_be_read_stops_nobody(
+    hass, extension, code, hass_storage, pass_time, file
+):
+    await extension.join(code, BEN, "Ben")
+    for key in (ANNA, BEN):
+        await extension.report(key, said("in_call", camera=True))
+    await pass_time(2)
+    entry = household(hass)
+    [ben] = [one.subentry_id for one in entry.subentries.values() if one.title == "Ben"]
+    hass_storage[f"{DOMAIN}.{ben}"].update(file)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert shown(hass) == "in_call on on off on off"
+    assert shown(hass, "ben") == "unknown unknown unknown unknown unknown unknown"
+    # And it is kept again from now on.
+    await extension.report(BEN)
+    await pass_time(2)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert shown(hass, "ben") == "none off off off unknown off"
+
+
 # ---- Removing --------------------------------------------------------------------------------------------------------------
 
 
@@ -467,6 +611,29 @@ async def test_a_removed_browser_cannot_return_with_the_old_link(
     assert await extension.join(new, BEN, "Ben") == ACCEPTED
 
 
+async def test_nor_when_it_was_removed_while_onair_was_off(
+    hass, extension, code, hass_storage, pass_time
+):
+    await extension.join(code, BEN, "Ben")
+    await extension.report(BEN)
+    await pass_time(2)
+    entry = household(hass)
+    [ben] = [one.subentry_id for one in entry.subentries.values() if one.title == "Ben"]
+    disable = hass.config_entries.async_set_disabled_by
+    await disable(entry.entry_id, ConfigEntryDisabler.USER)
+    await remove(hass, "Ben")
+    await disable(entry.entry_id, None)
+    await hass.async_block_till_done()
+    assert await extension.join(code, BEN, "Ben") == NO_INVITATION
+    assert f"{DOMAIN}.{ben}" not in hass_storage
+    assert await extension.report(ANNA) == ACCEPTED
+
+    # Once: the new invitation outlives the next restart.
+    _, new = await add(hass)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await extension.join(new, BEN, "Ben") == ACCEPTED
+
+
 async def test_removing_everything_leaves_nothing(hass, extension, code, hass_storage, pass_time):
     await extension.report(ANNA, said("in_call", camera=True, mic=True))
     await pass_time(2)
@@ -489,6 +656,25 @@ async def test_the_key_itself_is_not_kept(hass, extension, code):
     assert ANNA not in kept
 
 
+async def test_the_guide_keeps_every_call_out_of_the_history(hass, extension, code):
+    """With the globs in homeassistant/README.md, also when nothing of a name is left in the entities."""
+    for key, name in ((BEN, "😀"), (CARA, ".")):
+        assert await extension.join(code, key, name) == ACCEPTED
+    guide = (PROJECT / "homeassistant" / "README.md").read_text("utf-8")
+    recorder, purge = (
+        parse_yaml(block) for block in re.findall(r"```yaml\n(.*?)```", guide, re.DOTALL)
+    )
+    globs = recorder["recorder"]["exclude"]["entity_globs"]
+    assert purge["data"]["entity_globs"] == globs
+    records = convert_include_exclude_filter(
+        INCLUDE_EXCLUDE_BASE_FILTER_SCHEMA({"exclude": {"entity_globs": globs}})
+    )
+    entities = er.async_get(hass).entities
+    assert len(entities) == 18
+    assert "binary_sensor.google_meet_camera" in entities
+    assert not [entity_id for entity_id in entities if records(entity_id)]
+
+
 # ---- The page behind the link ----------------------------------------------------------------------------------------------
 
 
@@ -498,7 +684,9 @@ async def test_the_page_allows_only_itself(hass, hass_client_no_auth, code):
     page = await response.text()
     assert response.status == HTTPStatus.OK
     # Nothing that came with the request, and nothing about this household.
-    assert page == (PROJECT / "custom_components/onair/join.html").read_text("utf-8")
+    before, after = re.split(r"(?<=json\">)\s*{}\s*(?=<)", PAGE)
+    assert page.startswith(before)
+    assert page.endswith(after)
     assert code not in page
     policy = response.headers["Content-Security-Policy"]
     assert re.fullmatch(
@@ -507,6 +695,85 @@ async def test_the_page_allows_only_itself(hass, hass_client_no_auth, code):
         policy,
     )
     assert "unsafe" not in policy
+
+
+class Words(HTMLParser):
+    """The words in the page, by their key."""
+
+    def __init__(self):
+        super().__init__()
+        self.found = {}
+        self._key = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self._key = attrs.get("data-text")
+        if label := attrs.get("data-label"):
+            self._keep(label, attrs["aria-label"])
+
+    def handle_data(self, data):
+        if self._key:
+            self._keep(self._key, " ".join(data.split()))
+            self._key = None
+
+    def _keep(self, key, text):
+        assert self.found.setdefault(key, text) == text
+
+
+async def test_the_english_in_the_page_is_the_english_in_its_file():
+    """The page has it too, so that it works without its script and with a broken file."""
+    words = Words()
+    words.feed(PAGE)
+    assert words.found == json.loads((TEXTS / "en.json").read_text("utf-8"))
+
+
+async def languages_of(client):
+    response = await client.get("/api/onair/join")
+    page = await response.text()
+    script = re.search(r"<script>(.*?)</script>", page, re.DOTALL)[1]
+    seal = b64encode(sha256(script.encode()).digest()).decode()
+    assert f"script-src 'sha256-{seal}'" in response.headers["Content-Security-Policy"]
+    assert f"<script>{script}</script>" in PAGE
+    texts = re.search(r'<script id="texts" type="application/json">(.*?)</script>', page)[1]
+    # Nothing in it can end the element, or start another.
+    assert "<" not in texts
+    return json.loads(texts)
+
+
+async def test_the_page_has_every_language_that_has_a_file(hass_client_no_auth):
+    languages = await languages_of(await hass_client_no_auth())
+    assert languages == {file.stem: json.loads(file.read_text("utf-8")) for file in TEXTS.iterdir()}
+    for language, texts in languages.items():
+        assert not texts.keys() - languages["en"].keys(), language
+
+
+@pytest.mark.parametrize(
+    "more_languages",
+    [
+        {
+            "xx.json": '{"title": "Žlutý </script><b>&", "link": "", "phone": 7}'.encode(),
+            "broken.json": b'{"title": "Half a',
+            "list.json": b"[]",
+            "bytes.json": b"\xff\xfe",
+            "empty.json": b"",
+            "nothing.json": b"{}",
+            "notes.txt": b"Not a language.",
+        }
+    ],
+    indirect=True,
+)
+async def test_a_language_is_a_file_and_a_bad_one_is_left_out(hass, hass_client_no_auth):
+    languages = await languages_of(await hass_client_no_auth())
+    assert languages.keys() == {file.stem for file in TEXTS.iterdir()} | {"xx"}
+    # Only what is translated, so that the rest stays English.
+    assert languages["xx"] == {"title": "Žlutý </script><b>&"}
+    window, _ = await add(hass)
+    assert window["type"] is FlowResultType.CREATE_ENTRY
+
+
+@pytest.mark.parametrize("more_languages", [{"en.json": b"oops"}], indirect=True)
+async def test_the_page_works_without_any_file(hass_client_no_auth):
+    assert "en" not in await languages_of(await hass_client_no_auth())
 
 
 # ---- The ready-made automation ---------------------------------------------------------------------------------------------

@@ -11,11 +11,15 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .browser import Browser
 from .entity import OnAirEntity
 from .household import OnAirConfigEntry
+from .message import KNOWN_PHASES
+
+# Nothing is polled and nothing is written to a device.
+PARALLEL_UPDATES = 0
 
 STATUS = SensorEntityDescription(
     key="status",
     device_class=SensorDeviceClass.ENUM,
-    options=["none", "lobby", "in_call"],
+    options=list(KNOWN_PHASES),
     translation_key="status",
 )
 

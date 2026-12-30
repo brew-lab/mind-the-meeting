@@ -6,179 +6,430 @@
     <meta name="robots" content="noindex" />
     <title>OnAir for Google Meet</title>
     <style>
-      /* The same look as the extension, see src/ui/style.css. */
+      /* The same colours as in the extension, see src/ui/style.css. Its font is not here: this page may load nothing. */
       :root {
         color-scheme: light dark;
-        --page: light-dark(#ffffff, #1b1918);
-        --ink: light-dark(#1f1c1a, #f0edea);
-        --line: light-dark(#d9d5d1, #3d3936);
-        --edge: light-dark(#8a837d, #7d7670);
+
+        --primary: light-dark(#705a4c, #dec1b0);
+        --on-primary: light-dark(#ffffff, #3e2d21);
+        --secondary: light-dark(#6a5b52, #d7c3b7);
+        --secondary-container: light-dark(#f3ded3, #52443b);
+        --on-secondary-container: light-dark(#52443b, #f3ded3);
+        --surface: light-dark(#fff8f5, #161311);
+        --surface-container-low: light-dark(#faf2ef, #1e1b19);
+        --surface-container: light-dark(#f4ece9, #221f1d);
+        --surface-container-high: light-dark(#eee7e3, #2d2927);
+        --surface-container-highest: light-dark(#e9e1de, #383432);
+        --on-surface: light-dark(#1e1b19, #e9e1de);
+        --on-surface-variant: light-dark(#4a4644, #ccc5c2);
+        --outline: light-dark(#7b7673, #958f8d);
+        --outline-variant: light-dark(#ccc5c2, #4a4644);
+        --live: light-dark(#c22e1a, #d13a24); /* only for a camera or microphone that is on */
+        --on-live: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: var(--page);
-        color: var(--ink);
+        background: var(--surface);
+        color: var(--on-surface);
         font:
-          1rem/1.5 system-ui,
+          400 1rem/1.5rem system-ui,
           sans-serif;
-        overflow-wrap: break-word;
+        overflow-wrap: anywhere; /* and not break-word, or a long word makes its card wider than the page */
       }
       main {
-        max-width: 40rem;
-        margin: 0 auto;
-        padding: 3rem 1.5rem 5rem;
-        box-sizing: border-box;
+        max-inline-size: 35rem;
+        margin-inline: auto;
+        padding: clamp(1.5rem, 8vw, 3rem) clamp(1rem, 5vw, 1.5rem);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
       }
       h1 {
-        margin: 0;
-        font-size: 1.625rem;
-        font-weight: 650;
-        line-height: 1.2;
+        font-size: 1.5rem;
+        font-weight: 400;
+        line-height: 2rem;
         text-wrap: balance;
       }
-      h2 {
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 650;
-        line-height: 1.3;
-      }
-      #others {
-        margin-top: 2.5rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--line);
-      }
+      /* Material asks for 500, but Segoe UI, the system font of Windows, has no 500 and would show 400. */
+      h2,
+      strong,
+      .button,
       [role='status'] {
         font-weight: 550;
       }
-      a.button,
-      button {
-        display: inline-block;
-        box-sizing: border-box;
-        min-height: 2.5rem;
-        padding: 0.375rem 1rem;
-        border: 1px solid var(--edge);
-        border-radius: 0.5rem;
+      h2 {
+        font-size: 1rem;
+      }
+      h1 + p {
+        margin-block-start: 0.5rem;
+        color: var(--on-surface-variant);
+      }
+      section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        justify-items: start;
+        margin-block-start: 1.5rem;
+        padding: clamp(1rem, 5vw, 1.5rem);
+        border: 1px solid transparent;
+        border-radius: 1.75rem;
+        background: var(--surface-container);
+      }
+      #others {
+        border-color: var(--outline-variant);
         background: none;
-        color: inherit;
-        font: inherit;
-        font-weight: 550;
+      }
+      #invite {
+        display: contents;
+      }
+      .note {
+        padding: 1rem;
+        border-radius: 0.75rem;
+        background: var(--surface-container);
+      }
+      .with-icon {
+        display: flex;
+        gap: 0.75rem;
+      }
+      .icon {
+        flex: none;
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        fill: currentcolor;
+      }
+      .with-icon .icon {
+        margin-block: 0.125rem;
+      }
+      #status:not(:empty) {
+        margin-block-start: 1rem;
+      }
+      /* Takes no room, but stays there: a screen reader only reads out what changes in a part that it knows. */
+      #copied:empty {
+        position: absolute;
+      }
+
+      .button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-block-size: 2.5rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid transparent; /* seen when somebody has colours of their own */
+        border-radius: 1.25rem;
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+        font-family: inherit;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        text-align: start;
         text-decoration: none;
         cursor: pointer;
+        transition: border-radius 150ms;
       }
-      .button.primary,
-      button.primary {
-        border-color: var(--ink);
-        background: var(--ink);
-        color: var(--page);
+      .button.primary {
+        background: var(--primary);
+        color: var(--on-primary);
       }
-      textarea {
-        box-sizing: border-box;
-        width: 100%;
-        margin-top: 1rem;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--edge);
+      .button:active {
         border-radius: 0.5rem;
+      }
+      /* Hovered, focused and pressed: a layer in the colour of the words. */
+      .button::before {
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: currentcolor;
+        content: '';
+        opacity: 0;
+      }
+      .button:hover::before {
+        opacity: 0.08;
+      }
+      .button:focus-visible::before,
+      .button:active::before {
+        opacity: 0.1;
+      }
+      /* 48px for a finger. */
+      .button::after {
+        position: absolute;
+        inset-block: -0.3125rem;
+        inset-inline: 0;
+        content: '';
+      }
+
+      textarea {
+        display: block;
+        inline-size: 100%;
+        field-sizing: content; /* as high as what is in it; other browsers go by its rows */
+        padding: 1rem;
+        border: 1px solid var(--outline);
+        border-radius: 1rem;
         background: none;
         color: inherit;
         font: inherit;
         resize: vertical;
       }
       :focus-visible {
-        outline: 2px solid var(--ink);
+        outline: 3px solid var(--secondary);
         outline-offset: 2px;
       }
+      textarea:focus-visible {
+        outline-color: var(--primary);
+        outline-offset: -3px;
+      }
+
       [hidden] {
         display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .button {
+          transition: none;
+        }
       }
     </style>
   </head>
   <body>
+    <!-- Material Symbols by Google, Apache License 2.0. -->
+    <svg hidden>
+      <symbol id="open_in_new" viewBox="0 -960 960 960">
+        <path
+          d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h240q17 0 28.5 11.5T480-800q0 17-11.5 28.5T440-760H200v560h560v-240q0-17 11.5-28.5T800-480q17 0 28.5 11.5T840-440v240q0 33-23.5 56.5T760-120H200Zm560-584L416-360q-11 11-28 11t-28-11q-11-11-11-28t11-28l344-344H600q-17 0-28.5-11.5T560-800q0-17 11.5-28.5T600-840h200q17 0 28.5 11.5T840-800v200q0 17-11.5 28.5T800-560q-17 0-28.5-11.5T760-600v-104Z"
+        />
+      </symbol>
+      <symbol id="link" viewBox="0 -960 960 960">
+        <path
+          d="M280-280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h120q17 0 28.5 11.5T440-640q0 17-11.5 28.5T400-600H280q-50 0-85 35t-35 85q0 50 35 85t85 35h120q17 0 28.5 11.5T440-320q0 17-11.5 28.5T400-280H280Zm80-160q-17 0-28.5-11.5T320-480q0-17 11.5-28.5T360-520h240q17 0 28.5 11.5T640-480q0 17-11.5 28.5T600-440H360Zm200 160q-17 0-28.5-11.5T520-320q0-17 11.5-28.5T560-360h120q50 0 85-35t35-85q0-50-35-85t-85-35H560q-17 0-28.5-11.5T520-640q0-17 11.5-28.5T560-680h120q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H560Z"
+        />
+      </symbol>
+      <symbol id="content_copy" viewBox="0 -960 960 960">
+        <path
+          d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-520q0-17 11.5-28.5T160-720q17 0 28.5 11.5T200-680v520h400q17 0 28.5 11.5T640-120q0 17-11.5 28.5T600-80H200Zm160-240v-480 480Z"
+        />
+      </symbol>
+      <symbol id="check_circle" viewBox="0 -960 960 960">
+        <path
+          d="m424-408-86-86q-11-11-28-11t-28 11q-11 11-11 28t11 28l114 114q12 12 28 12t28-12l226-226q11-11 11-28t-11-28q-11-11-28-11t-28 11L424-408Zm56 328q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"
+        />
+      </symbol>
+      <symbol id="error" viewBox="0 -960 960 960">
+        <path
+          d="M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm0-160q17 0 28.5-11.5T520-480v-160q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v160q0 17 11.5 28.5T480-440Zm0 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"
+        />
+      </symbol>
+    </svg>
+
+    <!-- The words here are those of invitation_texts/en.json, and what everybody reads whose language has no file. -->
     <main>
-      <h1>Connect OnAir to this Home Assistant</h1>
-      <p>
+      <h1 data-text="title">Connect OnAir to this Home Assistant</h1>
+      <p data-text="what_it_does">
         OnAir is a browser extension. It tells Home Assistant when you're in a Google Meet call, and
-        whether your camera and microphone are on, so that a light by your door can show it.
+        whether your camera and microphone are on, so that a light by your door can warn people
+        before they open it.
       </p>
 
-      <noscript><p>This page needs JavaScript.</p></noscript>
+      <noscript>
+        <section><p>This page needs JavaScript.</p></section>
+      </noscript>
 
       <section data-state="incomplete" hidden>
-        <p>
-          <strong>Part of the link is missing.</strong> Copy all of it, up to the last character, or
-          ask for it again.
-        </p>
+        <div class="with-icon">
+          <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
+          <div>
+            <p><strong data-text="incomplete">Part of the link is missing.</strong></p>
+            <p data-text="incomplete_help">
+              Copy all of it, up to the last character, or ask for it again.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section data-state="phone" hidden>
-        <p>
-          <strong>Open this on the computer you use for Google Meet.</strong> Send yourself this
-          link, for example by email:
-        </p>
-        <textarea id="phone-link" rows="3" readonly aria-label="Link"></textarea>
-        <p><button id="copy-phone-link" type="button">Copy the link</button></p>
+        <div>
+          <p>
+            <strong data-text="phone">Open this on the computer you use for Google Meet.</strong>
+          </p>
+          <p data-text="phone_help">Send yourself this link, for example by email:</p>
+        </div>
+        <textarea
+          id="phone-link"
+          rows="3"
+          dir="ltr"
+          readonly
+          data-label="link"
+          aria-label="Link"
+        ></textarea>
+        <button id="copy-phone-link" class="button primary" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#content_copy" /></svg>
+          <span data-text="copy_link">Copy the link</span>
+        </button>
       </section>
 
       <section data-state="other-browser" hidden>
-        <p>
-          <strong>OnAir doesn't work in this browser.</strong> Open this link in Chrome, Edge or
-          Brave, whichever you use for Google Meet:
-        </p>
-        <textarea id="browser-link" rows="3" readonly aria-label="Link"></textarea>
-        <p><button id="copy-browser-link" type="button">Copy the link</button></p>
+        <div class="with-icon">
+          <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
+          <div>
+            <p><strong data-text="other_browser">OnAir doesn't work in this browser.</strong></p>
+            <p data-text="other_browser_help">
+              Open this link in Chrome, Edge or Brave, whichever you use for Google Meet:
+            </p>
+          </div>
+        </div>
+        <textarea
+          id="browser-link"
+          rows="3"
+          dir="ltr"
+          readonly
+          data-label="link"
+          aria-label="Link"
+        ></textarea>
+        <button id="copy-browser-link" class="button primary" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#content_copy" /></svg>
+          <span data-text="copy_link">Copy the link</span>
+        </button>
       </section>
 
       <section data-state="missing" hidden>
-        <p>First add the extension to this browser. Then come back to this page.</p>
-        <p>
-          <a id="store" class="button primary" target="_blank" rel="noreferrer"
-            >Get OnAir from the Chrome Web Store</a
-          >
+        <p data-text="missing">
+          First add the extension to this browser. Then come back to this page.
         </p>
+        <a id="store" class="button primary" target="_blank" rel="noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#open_in_new" /></svg>
+          <span data-text="add_extension">Add the OnAir extension</span>
+        </a>
       </section>
 
       <section data-state="ready" hidden>
-        <p><button id="connect" class="primary" type="button">Connect this computer</button></p>
+        <button id="connect" class="button primary" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#link" /></svg>
+          <span data-text="connect">Connect this computer</span>
+        </button>
       </section>
 
-      <p id="status" role="status"></p>
+      <div id="status" role="status"></div>
 
       <section id="others" hidden>
-        <h2>For the people you live with</h2>
-        <p id="only-here" hidden>
+        <h2 data-text="others">For the people you live with</h2>
+        <p id="only-here" class="note" data-text="only_here" hidden>
           This address only works on this computer. To invite others, open Home Assistant at the
           address they would use, such as http://homeassistant.local:8123, and get the invitation
           there.
         </p>
         <div id="invite">
-          <p>Everyone connects their own computer, and needs no Home Assistant account for it.</p>
-          <button id="copy-invitation" type="button">Copy an invitation for someone else</button>
-          <textarea id="invitation" rows="8" readonly aria-label="Invitation" hidden></textarea>
+          <p data-text="others_help">
+            Everyone connects their own computer, and needs no Home Assistant account for it.
+          </p>
+          <button id="copy-invitation" class="button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#content_copy" /></svg>
+            <span data-text="copy_invitation">Copy an invitation for someone else</span>
+          </button>
+          <textarea
+            id="invitation"
+            rows="11"
+            readonly
+            data-label="invitation"
+            aria-label="Invitation"
+            hidden
+          ></textarea>
         </div>
-        <p id="copied" role="status"></p>
+        <div id="copied" role="status"></div>
       </section>
     </main>
+
+    <!-- What the script says later. -->
+    <template>
+      <p data-text="go_on">Go on in the OnAir window that opened.</p>
+      <p class="with-icon">
+        <svg class="icon" aria-hidden="true"><use href="#check_circle" /></svg>
+        <span data-text="copied">Copied. Paste it into a message.</span>
+      </p>
+      <p class="with-icon">
+        <svg class="icon" aria-hidden="true"><use href="#error" /></svg>
+        <span data-text="not_copied">
+          Your browser didn't allow copying. Select the text above and copy it yourself.
+        </span>
+      </p>
+      <p data-text="message">
+        Would you like our home to know when you're in a Google Meet call? Open this link in Chrome,
+        Edge or Brave on the computer you use for Meet:
+      </p>
+      <p data-text="message_at_home">
+        Would you like our home to know when you're in a Google Meet call? Open this link in Chrome,
+        Edge or Brave on the computer you use for Meet, while you're at home:
+      </p>
+      <p data-text="message_about">
+        It adds OnAir, a browser extension that tells our Home Assistant whether you're in a call
+        and whether your camera and microphone are on. The link works for 7 days.
+      </p>
+    </template>
+
+    <!-- Every file in invitation_texts, by its name. views.py puts them in. -->
+    <script id="texts" type="application/json">
+      {}
+    </script>
     <script>
       const EXTENSION = 'mkmmjpfkkhkefjddniepaihhmjmddidc';
+      const RIGHT_TO_LEFT = ['ar', 'ckb', 'dv', 'fa', 'he', 'ps', 'sd', 'ug', 'ur', 'yi'];
+      /** Where Home Assistant, and so our files, have another name than the browser. */
+      const FILE_OF = {
+        no: 'nb',
+        zh: 'zh-Hans',
+        'zh-HK': 'zh-Hant',
+        'zh-MO': 'zh-Hant',
+        'zh-TW': 'zh-Hant',
+      };
 
       const element = (id) => document.getElementById(id);
+      const later = document.querySelector('template').content;
+
+      const languages = JSON.parse(element('texts').textContent);
+      const language = bestLanguage();
+      document.documentElement.lang = language;
+      document.documentElement.dir = RIGHT_TO_LEFT.includes(language.split('-')[0]) ? 'rtl' : 'ltr';
+      for (const part of [document, later]) translate(part, languages[language] ?? {});
+
       // Some mail and chat programs add something of their own to the end of a link.
       const code = /^#([A-Z2-9]{10})(?![A-Z0-9])/.exec(location.hash)?.[1];
       const link = `${location.origin}/api/onair/join#${code}`;
 
-      const atHome = location.protocol === 'http:' ? ", while you're at home" : '';
-      const invitation =
-        `Shall our home know when you're in a Google Meet call? Open this link in Chrome, Edge or Brave on the computer you use for Meet${atHome}:
+      /** The first of the person's languages that there is, also without its country: pt-BR, else pt, else the next. */
+      function bestLanguage() {
+        for (const wanted of navigator.languages)
+          for (let parts = wanted.split('-'); parts.length > 0; parts.pop()) {
+            const tag = parts.join('-');
+            for (const name of [tag, FILE_OF[tag]])
+              if (name === 'en' || languages[name]) return name;
+          }
+        return 'en';
+      }
 
-      ${link}
+      /** What a file does not have stays English. */
+      function translate(part, texts) {
+        for (const each of part.querySelectorAll('[data-text]'))
+          each.textContent = texts[each.dataset.text] ?? each.textContent;
+        for (const each of part.querySelectorAll('[data-label]'))
+          each.ariaLabel = texts[each.dataset.label] ?? each.ariaLabel;
+      }
 
-      It adds OnAir, a browser extension that tells our Home Assistant whether you're in a call and whether your camera and microphone are on. The link works for 7 days.`.replace(
-          /^ +/gm,
-          '',
-        );
+      const lineOf = (key) => later.querySelector(`[data-text="${key}"]`);
+      const textOf = (key) =>
+        lineOf(key)
+          .textContent.replace(/[ \n]+/g, ' ')
+          .trim();
 
       function show(state) {
         for (const part of document.querySelectorAll('[data-state]'))
           part.hidden = part.dataset.state !== state;
+      }
+
+      function say(place, key) {
+        place.replaceChildren(lineOf(key).closest('p').cloneNode(true));
       }
 
       /** Null when the extension is not there. */
@@ -204,9 +455,7 @@
             () => true,
             () => false,
           ));
-        status.textContent = copied
-          ? 'Copied. Paste it into a message.'
-          : "Your browser didn't allow copying. Select the text above and copy it yourself.";
+        say(status, copied ? 'copied' : 'not_copied');
       }
 
       async function waitForExtension() {
@@ -218,10 +467,13 @@
       }
 
       element('connect').addEventListener('click', async () => {
-        const answer = await tell({ type: 'connect', code });
-        element('status').textContent = answer ? 'Go on in the OnAir window that opened.' : '';
+        if (await tell({ type: 'connect', code })) {
+          say(element('status'), 'go_on');
+          return;
+        }
         // It was removed in the meantime.
-        if (!answer) await waitForExtension();
+        element('status').replaceChildren();
+        await waitForExtension();
       });
       element('copy-invitation').addEventListener('click', () =>
         copy(element('invitation'), element('copied')),
@@ -233,7 +485,11 @@
       addEventListener('hashchange', () => location.reload());
 
       element('store').href = `https://chromewebstore.google.com/detail/${EXTENSION}`;
-      element('invitation').value = invitation;
+      element('invitation').value = [
+        textOf(location.protocol === 'http:' ? 'message_at_home' : 'message'),
+        link,
+        textOf('message_about'),
+      ].join('\n\n');
       element('phone-link').value = element('browser-link').value = link;
       const onlyHere = /^(localhost|127\..*|\[::1\])$/.test(location.hostname);
       element('only-here').hidden = !onlyHere;

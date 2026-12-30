@@ -41,15 +41,15 @@ def lets_in(data: Mapping[str, Any], code: str) -> bool:
 
 
 def link_placeholders(hass: HomeAssistant, code: str) -> dict[str, str]:
-    """Return the link for a window in Home Assistant.
+    """Return what goes around the words of the link, which are in the translations.
 
     As HTML, because it must open a new tab: Home Assistant opens an ordinary link in place of the window, and the person
     ends up on the dashboard with nothing connected.
     """
     link = escape(f"{_address(hass)}{JOIN_PATH}#{code}")
     return {
-        "link": f'<a href="{link}" target="_blank" rel="noreferrer">'
-        "Connect a computer or invite someone</a>"
+        "link_start": f'<a href="{link}" target="_blank" rel="noreferrer">',
+        "link_end": "</a>",
     }
 
 

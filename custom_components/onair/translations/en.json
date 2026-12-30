@@ -1,13 +1,16 @@
 {
   "config": {
+    "initiate_flow": {
+      "user": "Show the invitation"
+    },
     "step": {
       "invite": {
         "title": "Connect or invite",
-        "description": "{link}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
+        "description": "{link_start}Connect a computer or invite someone{link_end}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
       }
     },
     "create_entry": {
-      "invite": "No computer is connected yet.\n\n{link}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
+      "invite": "No computer is connected yet.\n\n{link_start}Connect a computer or invite someone{link_end}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
     },
     "abort": {
       "invited": "You can close this window. Computers appear here as soon as they connect.",
@@ -23,7 +26,7 @@
       "step": {
         "user": {
           "title": "Connect or invite",
-          "description": "{link}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
+          "description": "{link_start}Connect a computer or invite someone{link_end}\n\nIt opens in a new tab. There you can connect this computer and copy an invitation for the people you live with. The invitation works for 7 days, and opening this window again gives it 7 new ones."
         }
       },
       "abort": {
@@ -34,7 +37,17 @@
   "entity": {
     "binary_sensor": {
       "camera": {
-        "name": "Camera"
+        "name": "Camera",
+        "state_attributes": {
+          "status": {
+            "name": "Status",
+            "state": {
+              "in_call": "In a call",
+              "lobby": "In the lobby",
+              "none": "Not in a call"
+            }
+          }
+        }
       },
       "connected": {
         "name": "Connection"
@@ -43,7 +56,17 @@
         "name": "In call"
       },
       "microphone": {
-        "name": "Microphone"
+        "name": "Microphone",
+        "state_attributes": {
+          "status": {
+            "name": "Status",
+            "state": {
+              "in_call": "In a call",
+              "lobby": "In the lobby",
+              "none": "Not in a call"
+            }
+          }
+        }
       },
       "reading_problem": {
         "name": "Reading problem"

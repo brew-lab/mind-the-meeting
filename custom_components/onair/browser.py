@@ -1,16 +1,21 @@
 """Keeps what one browser last said, and lets go of it when the browser falls silent."""
 
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from datetime import datetime, timedelta
+from logging import getLogger
+from typing import Any, Self
 
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
-from .message import Message
+from .message import KNOWN_PHASES, Message
+
+_LOGGER = getLogger(__name__)
 
 # Four missed heartbeats.
 SILENCE = timedelta(minutes=2)
@@ -32,6 +37,17 @@ class State:
     connected: bool | None = None
     reading_problem: bool | None = None
 
+    @classmethod
+    def restore(cls, stored: dict[str, Any]) -> Self:
+        """Take what this version understands. The rest is unknown: a newer version may have stored it."""
+        phase = stored.get("phase")
+        known = {
+            field.name: stored[field.name]
+            for field in fields(cls)
+            if isinstance(stored.get(field.name), bool) and field.name != "phase"
+        }
+        return cls(phase=phase if phase in KNOWN_PHASES else None, **known)
+
 
 class Browser:
     """One browser."""
@@ -41,16 +57,24 @@ class Browser:
         self.id = subentry.subentry_id
         self.name = subentry.title
         self._hass = hass
-        self._store: Store[dict] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{self.id}")
+        self._store = _store_of(hass, self.id)
         self._listeners: list[Callable[[], None]] = []
         self._cancel_silence: CALLBACK_TYPE | None = None
         self.state = State()
 
     async def async_load(self) -> None:
         """Pick up where Home Assistant stopped: between calls the extension has no reason to say anything."""
-        if stored := await self._store.async_load():
-            self.state = State(**stored)
-        if self.state.connected:
+        try:
+            stored = await self._store.async_load()
+        except HomeAssistantError as error:
+            # One file must not keep everybody else's browsers from starting.
+            _LOGGER.warning("Starting with nothing known about %s: %s", self.name, error)
+            return
+        if not isinstance(stored, dict):
+            return
+        self.state = State.restore(stored)
+        # All but a known end: another version may have stored less, and a call or lobby has to end by itself all the same.
+        if self.state.phase != "none":
             self._expect_more()
 
     async def async_forget(self) -> None:
@@ -119,3 +143,12 @@ class Browser:
         self._store.async_delay_save(lambda: asdict(self.state), SAVE_DELAY)
         for listener in list(self._listeners):
             listener()
+
+
+async def async_forget_file(hass: HomeAssistant, browser_id: str) -> None:
+    """Remove what is kept on disk of a browser that is not running."""
+    await _store_of(hass, browser_id).async_remove()
+
+
+def _store_of(hass: HomeAssistant, browser_id: str) -> Store[dict[str, Any]]:
+    return Store(hass, STORAGE_VERSION, f"{DOMAIN}.{browser_id}")

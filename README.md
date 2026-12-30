@@ -46,7 +46,7 @@ It needs Chrome 142 or newer, or a Brave or Edge of that age. The tests have bee
 
 ### 2. Add the integration to Home Assistant
 
-Only one person does this, once. It needs Home Assistant 2025.12 or newer.
+Only one person does this, once. It needs Home Assistant 2026.3 or newer.
 
 1. Copy the folder [`custom_components/onair`](custom_components/onair) into the `custom_components` folder next to your
    `configuration.yaml`, and restart Home Assistant. Make that folder if it isn't there.

@@ -1,5 +1,6 @@
 """The addresses that the extension and the invitation use. Anyone can reach them, without signing in."""
 
+import json
 import re
 from base64 import b64encode
 from hashlib import sha256
@@ -9,8 +10,10 @@ from pathlib import Path
 from aiohttp.web import Request, Response
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.http import KEY_HASS, HomeAssistantView
 from homeassistant.helpers.network import NoURLAvailableError, get_url
+from homeassistant.util.json import load_json_object
 
 from .const import DOMAIN
 from .household import OnAirConfigEntry
@@ -18,13 +21,36 @@ from .invitation import JOIN_PATH, lets_in
 from .message import Join, Message, is_key, read_body
 
 PAGE = Path(__file__).parent / "join.html"
+# The words of the page, with a file for each language, named as in translations: de.json, pt-BR.json, zh-Hans.json. A new
+# language needs nothing else.
+TEXTS = Path(__file__).parent / "invitation_texts"
+PLACE_FOR_TEXTS = re.compile(
+    r'(?<=<script id="texts" type="application/json">)\s*{}\s*(?=</script>)'
+)
 
 
 async def async_register_views(hass: HomeAssistant) -> None:
     """Start listening."""
-    page = await hass.async_add_executor_job(PAGE.read_text, "utf-8")
+    page = await hass.async_add_executor_job(read_page)
     hass.http.register_view(JoinView(page))
     hass.http.register_view(ReportView())
+
+
+def read_page() -> str:
+    """Return the page with its words in every language there is. It is written in English, and works without them too."""
+    languages = {}
+    for file in sorted(TEXTS.glob("*.json")):
+        try:
+            texts = load_json_object(file)
+        except HomeAssistantError:
+            # It is in the log now, and one bad translation must not keep everybody out.
+            continue
+        # What is not translated yet is empty in some tools, and has to stay English.
+        if texts := {key: text for key, text in texts.items() if text and isinstance(text, str)}:
+            languages[file.stem] = texts
+    # With "<" as a code, no text can end the script element that it is in.
+    block = json.dumps(languages, ensure_ascii=False).replace("<", r"\u003c")
+    return PLACE_FOR_TEXTS.sub(lambda _: block, PAGE.read_text("utf-8"))
 
 
 class OnAirView(HomeAssistantView):

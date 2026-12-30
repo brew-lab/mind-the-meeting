@@ -9,8 +9,8 @@ from typing import Literal
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
 
-from .browser import Browser
-from .const import CONF_FINGERPRINT, SUBENTRY_BROWSER
+from .browser import Browser, async_forget_file
+from .const import CONF_FINGERPRINT, CONF_LET_IN, SUBENTRY_BROWSER
 from .invitation import new_invitation
 
 type OnAirConfigEntry = ConfigEntry[Household]
@@ -31,6 +31,7 @@ class Household:
         for subentry in self._entry.subentries.values():
             browser = self._browsers[subentry.subentry_id] = Browser(self._hass, subentry)
             await browser.async_load()
+        await self.async_drop_removed()
 
     @callback
     def stop(self) -> None:
@@ -83,6 +84,9 @@ class Household:
             unique_id=None,
         )
         self._hass.config_entries.async_add_subentry(self._entry, subentry)
+        self._hass.config_entries.async_update_entry(
+            self._entry, data={**self._entry.data, CONF_LET_IN: list(self._entry.subentries)}
+        )
         # Added to what runs, and not by a reload, which would make everybody else's sensors blink.
         browser = self._browsers[subentry.subentry_id] = Browser(self._hass, subentry)
         for follower in self._followers:
@@ -91,13 +95,20 @@ class Household:
 
     async def async_drop_removed(self) -> None:
         """Let go of browsers that were removed in Home Assistant, and keep them from returning with the old link."""
-        gone = self._browsers.keys() - self._entry.subentries.keys()
+        left = self._entry.subentries.keys()
+        gone = {*self._entry.data.get(CONF_LET_IN, ()), *self._browsers} - left
         if not gone:
             return
-        browsers = [self._browsers.pop(subentry_id) for subentry_id in gone]
-        self._hass.config_entries.async_update_entry(self._entry, data=new_invitation())
-        for browser in browsers:
-            await browser.async_forget()
+        # Not in here if it was removed while OnAir was switched off.
+        browsers = {browser_id: self._browsers.pop(browser_id, None) for browser_id in gone}
+        self._hass.config_entries.async_update_entry(
+            self._entry, data={**new_invitation(), CONF_LET_IN: list(left)}
+        )
+        for browser_id, browser in browsers.items():
+            if browser:
+                await browser.async_forget()
+            else:
+                await async_forget_file(self._hass, browser_id)
 
     def _subentry_of(self, mark: str) -> ConfigSubentry | None:
         entries = self._entry.subentries.values()

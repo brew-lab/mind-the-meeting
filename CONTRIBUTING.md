@@ -43,7 +43,9 @@ When you add a text to a page: the HTML has only its name, in `data-i18n`, and c
 whole sentences, with a placeholder where something is filled in. `bun run build --pseudo` adds a made-up translation with longer
 words, for a browser in Russian or Hebrew, and a browser test looks at every page with it.
 
-The integration's texts are in `custom_components/onair/translations`.
+The integration's texts are in `custom_components/onair/translations`, and those of the invitation's page in
+`custom_components/onair/invitation_texts`. A new language needs one file in each, with Home Assistant's code for it, such as
+`de.json` or `zh-Hans.json`.
 
 ## Commits and pull requests
 

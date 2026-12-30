@@ -15,6 +15,9 @@ from .browser import Browser
 from .entity import OnAirEntity
 from .household import OnAirConfigEntry
 
+# Nothing is polled and nothing is written to a device.
+PARALLEL_UPDATES = 0
+
 # The key is both the translation and the field of `State`.
 SENSORS = [
     BinarySensorEntityDescription(

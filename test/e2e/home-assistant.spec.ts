@@ -1,5 +1,9 @@
-/** What arrives at Home Assistant, whatever state it is in. */
+/** What arrives at Home Assistant, whatever state it is in, and the languages of the page behind its invitation. */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import type { BrowserContext } from '@playwright/test';
 import type { HaPayload } from '../../src/shared/contract';
+import { launch } from '../support/browser';
 import {
   hears,
   hearsNothingNew,
@@ -295,4 +299,148 @@ test('a browser that ended during a call says so when it starts again', async ({
   await hears(home, inCall(true, true));
   await onAir.restart();
   await hears(home, NOTHING);
+});
+
+test.describe('the page behind the invitation', () => {
+  type Texts = Record<string, string>;
+  const file = (path: string) =>
+    readFileSync(new URL(`../../custom_components/onair/${path}`, import.meta.url), 'utf8');
+  const ENGLISH = JSON.parse(file('invitation_texts/en.json')) as Texts;
+
+  /** Every text of the page, marked, so that one that is not translated stands out. */
+  const pretend = (language: string): Texts =>
+    Object.fromEntries(
+      Object.entries(ENGLISH).map(([key, text]) => [key, `[${language} ${text}]`]),
+    );
+
+  /** Opens it with these languages and the policy, as views.py sends it. The tests of the integration check that it does. */
+  async function open(
+    context: BrowserContext,
+    link: string,
+    languages: Record<string, Texts>,
+    wanted: string[],
+  ) {
+    const block = JSON.stringify(languages).replaceAll('<', '\\u003c');
+    const body = file('join.html').replace(/(?<=json">)\s*{}\s*(?=<)/, () => block);
+    const seal = (tag: string) => {
+      const inside = new RegExp(`<${tag}>([^]*?)</${tag}>`).exec(body)?.[1] ?? '';
+      return `'sha256-${createHash('sha256').update(inside).digest('base64')}'`;
+    };
+    const policy =
+      "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
+      `script-src ${seal('script')}; style-src ${seal('style')}`;
+    const page = await context.newPage();
+    const complaints: string[] = [];
+    page.on('console', (message) => complaints.push(message.text()));
+    page.on('pageerror', (error) => complaints.push(error.message));
+    await page.addInitScript(
+      (value) => Object.defineProperty(navigator, 'languages', { value }),
+      wanted,
+    );
+    await page.route('**/api/onair/join', (route) =>
+      route.fulfill({
+        body,
+        contentType: 'text/html',
+        headers: { 'content-security-policy': policy },
+      }),
+    );
+    await page.goto(link);
+    return { page, complaints };
+  }
+
+  test('speaks the first language of the person that it knows', async ({ home }, info) => {
+    const context = await launch(info.outputPath('languages'), null);
+    const languages = Object.fromEntries(
+      ['en', 'de', 'pt', 'pt-BR', 'ar', 'nb', 'zh-Hans', 'zh-Hant'].map((language) => [
+        language,
+        pretend(language),
+      ]),
+    );
+    for (const [wanted, language, direction] of [
+      [['en-GB', 'de'], 'en', 'ltr'],
+      [['pt-BR', 'en'], 'pt-BR', 'ltr'],
+      [['pt-PT', 'en'], 'pt', 'ltr'],
+      [['ja', 'de-AT', 'en'], 'de', 'ltr'],
+      [['ja'], 'en', 'ltr'],
+      [['ar-EG'], 'ar', 'rtl'],
+      // Named after a script by Home Assistant, and after a country by browsers.
+      [['zh-CN', 'zh'], 'zh-Hans', 'ltr'],
+      [['zh-TW', 'zh', 'en-US', 'en'], 'zh-Hant', 'ltr'],
+      [['zh-Hant-HK', 'en'], 'zh-Hant', 'ltr'],
+      [['no', 'en'], 'nb', 'ltr'],
+    ] as const) {
+      const { page, complaints } = await open(context, home.invitation, languages, [...wanted]);
+      const title = `[${language} ${ENGLISH.title}]`;
+      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await expect(page.locator('html')).toHaveAttribute('dir', direction);
+      expect(complaints).toEqual([]);
+      await page.close();
+    }
+    // Without any file at all, which is also how a file is tried that cannot be read.
+    const { page } = await open(context, home.invitation, {}, ['de']);
+    await expect(page.getByRole('heading', { name: ENGLISH.title, exact: true })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await context.close();
+  });
+
+  test('has no words of its own, and the message is in its language', async ({ home }, info) => {
+    const context = await launch(info.outputPath('words'), null);
+    const { page } = await open(context, home.invitation, { de: pretend('de') }, ['de']);
+    await page.getByRole('button', { name: ENGLISH.copy_invitation }).click();
+    await expect(page.getByRole('status').getByText(ENGLISH.copied!)).toBeVisible();
+    const message = [ENGLISH.message_at_home, ENGLISH.message_about].map((text) => `[de ${text}]`);
+    await expect(page.getByLabel('[de Invitation]')).toHaveValue(
+      message.join(`\n\n${home.invitation}\n\n`),
+    );
+    const words = await page.evaluate(() => {
+      // Hidden parts too: they are shown to other people.
+      const all = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+      const found: string[] = [];
+      while (all.nextNode())
+        if (!all.currentNode.parentElement?.closest('noscript, textarea'))
+          found.push(all.currentNode.textContent!.trim());
+      for (const each of document.querySelectorAll('[aria-label]')) found.push(each.ariaLabel!);
+      return found.filter(Boolean);
+    });
+    expect(words.length).toBeGreaterThan(20);
+    expect(words.filter((text) => !/^\[de [^]*\]$/.test(text))).toEqual([]);
+    await context.close();
+  });
+
+  test('shows a text as text, and English where one is missing', async ({ home }, info) => {
+    const context = await launch(info.outputPath('text'), null);
+    const title = '</script><img src=x onerror=alert(1)><b>Titel</b>';
+    const { page, complaints } = await open(context, home.invitation, { de: { title } }, ['de']);
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(page.getByText(ENGLISH.others!)).toBeVisible();
+    expect(await page.locator('h1 *, img').count()).toBe(0);
+    expect(complaints).toEqual([]);
+    await context.close();
+  });
+
+  test('has room for long words on a narrow screen', async ({ home }, info) => {
+    const context = await launch(info.outputPath('narrow'), null);
+    const long = 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerk';
+    const de: Texts = Object.fromEntries(
+      Object.keys(ENGLISH).map((key) => [key, `${long} ${long}`]),
+    );
+    // By this address the note with a long address of its own shows, too.
+    const link = home.invitation.replace(home.homeUrl, home.url);
+    for (const languages of [{ en: ENGLISH }, { de }] as Record<string, Texts>[]) {
+      const { page } = await open(context, link, languages, ['de']);
+      await page.setViewportSize({ width: 320, height: 800 });
+      await expect(page.locator('#only-here')).toBeVisible();
+      await expect(page.locator('#store')).toBeVisible();
+      const tooWide = await page.evaluate(() =>
+        // The margin of the page and that of the card, 16px each.
+        [...document.querySelectorAll('section *')]
+          .filter((each) => each.getBoundingClientRect().right > innerWidth - 32)
+          .map((each) => each.id || each.tagName),
+      );
+      expect(tooWide).toEqual([]);
+      await page.close();
+    }
+    await context.close();
+  });
 });

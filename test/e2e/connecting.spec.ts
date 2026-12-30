@@ -236,7 +236,7 @@ test.describe('the page for people who are not there yet', () => {
 
   test('leads to the extension, and invites others', async ({ home }, info) => {
     const { page, close } = await open(home, info.outputPath('plain'));
-    await expect(page.getByRole('link', { name: 'Get OnAir' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Add the OnAir extension' })).toHaveAttribute(
       'href',
       `https://chromewebstore.google.com/detail/${EXTENSION_ID}`,
     );
@@ -257,7 +257,7 @@ test.describe('the page for people who are not there yet', () => {
     });
     await expect(phone.page.getByText('Open this on the computer you use')).toBeVisible();
     await expect(phone.page.getByRole('textbox', { name: 'Link' })).toHaveValue(home.invitation);
-    await expect(phone.page.getByRole('link', { name: 'Get OnAir' })).toBeHidden();
+    await expect(phone.page.getByRole('link', { name: 'Add the OnAir extension' })).toBeHidden();
     await phone.close();
 
     const firefox = await open(home, info.outputPath('firefox'), {

@@ -4,15 +4,19 @@ import re
 from dataclasses import dataclass
 from typing import Any, Literal, Self
 
-from aiohttp.web import Request
+from aiohttp.web import Request, RequestPayloadError
 from homeassistant.util.json import json_loads
 
 VERSION = 1
-PHASES = ("none", "lobby", "in_call", "unknown")
+KNOWN_PHASES = ("none", "lobby", "in_call")
+PHASES = (*KNOWN_PHASES, "unknown")
 
 # Home Assistant itself would read megabytes from anyone.
 LONGEST_BODY = 4096
 LONGEST_NAME = 40
+
+# Not printable, but part of how names are spelled in Persian and Sinhala, and of emoji that are made of several.
+JOINERS = "\u200c\u200d"
 
 KEY = re.compile(r"[0-9a-f]{64}")
 
@@ -72,19 +76,20 @@ def is_key(value: Any) -> bool:
 
 def clean(name: str) -> str:
     """Return a name as one short line."""
-    printable = "".join(letter if letter.isprintable() else " " for letter in name)
-    return " ".join(printable.split())[:LONGEST_NAME].strip()
+    kept = "".join(one if one.isprintable() or one in JOINERS else " " for one in name)
+    words = " ".join(word.strip(JOINERS) for word in kept.split())
+    return " ".join(words.split())[:LONGEST_NAME].strip(f" {JOINERS}")
 
 
 async def read_body(request: Request) -> dict[str, Any]:
-    """Read a request from anyone at all. Empty when it is too long or not a JSON object."""
+    """Read a request from anyone at all. Empty when it is too long, broken or not a JSON object."""
     body = bytearray()
-    async for chunk in request.content.iter_any():
-        body += chunk
-        if len(body) > LONGEST_BODY:
-            return {}
     try:
+        async for chunk in request.content.iter_any():
+            body += chunk
+            if len(body) > LONGEST_BODY:
+                return {}
         data = json_loads(bytes(body))
-    except ValueError:
+    except (RequestPayloadError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}

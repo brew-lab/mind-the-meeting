@@ -4,8 +4,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .browser import Browser
-from .const import DOMAIN, PLATFORMS
+from .browser import async_forget_file
+from .const import CONF_LET_IN, DOMAIN, PLATFORMS
 from .household import Household, OnAirConfigEntry
 from .views import async_register_views
 
@@ -35,8 +35,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: OnAirConfigEntry) -> bo
 
 async def async_remove_entry(hass: HomeAssistant, entry: OnAirConfigEntry) -> None:
     """Leave nothing behind."""
-    for subentry in entry.subentries.values():
-        await Browser(hass, subentry).async_forget()
+    for browser_id in {*entry.subentries, *entry.data.get(CONF_LET_IN, ())}:
+        await async_forget_file(hass, browser_id)
 
 
 async def _async_changed(hass: HomeAssistant, entry: OnAirConfigEntry) -> None:

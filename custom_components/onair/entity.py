@@ -22,8 +22,8 @@ class OnAirEntity(Entity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, browser.id)},
             entry_type=DeviceEntryType.SERVICE,
-            model="Browser extension",
-            # Only "Anna" would give "Anna Camera", which sounds like a security camera.
+            # Only "Anna" would give "Anna Camera", which sounds like a security camera. Not translated: the extension shows
+            # this name too, and the README's way to keep calls out of the history goes by it.
             name=f"{browser.name} Google Meet",
         )
 

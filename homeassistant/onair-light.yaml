@@ -7,7 +7,7 @@ blueprint:
     promises nothing, which is why it never shows green.
   domain: automation
   homeassistant:
-    min_version: '2024.10.0'
+    min_version: '2026.3.0'
   input:
     cameras:
       name: Whose camera

@@ -27,7 +27,8 @@ class OnAirConfigFlow(ConfigFlow, domain=DOMAIN):
         So the same button works every time. With `single_config_entry` in the manifest, Home Assistant would tell someone
         with a second computer that nothing more is needed.
         """
-        if await self.async_set_unique_id(DOMAIN):
+        # A window that was left open in another tab must not get in the way.
+        if await self.async_set_unique_id(DOMAIN, raise_on_progress=False):
             return await self.async_step_invite()
         data = new_invitation()
         return self.async_create_entry(
