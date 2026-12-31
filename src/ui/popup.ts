@@ -23,6 +23,8 @@ function render(status: Status): void {
   element('setup').hidden = reads;
   element('trying').hidden = !trying;
   element('sending').hidden = !configured;
+  // Until then, there is another button to the same page.
+  element('open-settings').hidden = !configured;
   enabled.checked = status.enabled;
   renderDelivery(status);
 

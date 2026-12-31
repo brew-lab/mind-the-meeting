@@ -1,6 +1,10 @@
 /** What is the same in every language. The address of the website itself is in astro.config.ts. */
 export const REPOSITORY = 'https://github.com/brew-lab/mind-the-meeting';
 
+/** Opens the integration in the Home Assistant of whoever follows it. */
+export const ADD_TO_HOME_ASSISTANT =
+  'https://my.home-assistant.io/redirect/hacs_repository/?owner=brew-lab&repository=mind-the-meeting&category=integration';
+
 /** The address of the extension in the Chrome Web Store, or null as long as it is not there. Three places depend on it. */
 const IN_STORE: string | null = null;
 

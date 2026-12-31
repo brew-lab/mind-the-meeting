@@ -237,12 +237,7 @@ const CHECKS: Look[] = [
   check('first step', diag([]), {}, click('#prepared')),
   check('third step', diag([step(0), step(1)])),
   check('no match', diag([step(0)]), { 'diag-step': wrong(1) }, click('#done')),
-  check(
-    'all matched',
-    diag(report.steps, { running: false }),
-    { 'diag-report': report },
-    click('#more summary'),
-  ),
+  check('all noticed', diag(report.steps, { running: false })),
   check('some wrong', diag([step(0), wrong(1), step(2), step(5)], { running: false })),
 ];
 

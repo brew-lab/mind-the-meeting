@@ -1,18 +1,16 @@
 blueprint:
   name: Mind the Meeting light
   description: >-
-    Turns a light on, in red if it can, while a camera is on in a Google Meet call, and off
-    afterwards. When a browser stops answering, or the extension cannot tell, the light stays as it
-    was for a while and then turns off. The light is a warning when it is on. When it is off it
-    promises nothing, which is why it never shows green.
+    Turns a light on while a camera is on in a Google Meet call, in red if the light can, and off
+    afterwards. If the connection is lost or Mind the Meeting can't tell, a light that is on stays
+    on for a while and then turns off. The camera may still be on by then.
   domain: automation
   homeassistant:
     min_version: '2026.3.0'
   input:
     cameras:
       name: Whose camera
-      description: >-
-        Choose the entity that ends in "Google Meet Camera". Choose several if you share the light.
+      description: Choose the "Camera" of a computer, or of several if they share the light.
       selector:
         entity:
           multiple: true
@@ -35,8 +33,9 @@ blueprint:
           max: 100
           unit_of_measurement: '%'
     hold:
-      name: When unsure, keep the light as it was for
-      description: Used when the connection is lost or the extension cannot tell. Then the light turns off.
+      name: When unsure, wait before turning off
+      description: >-
+        How long the light stays on when the connection is lost or Mind the Meeting can't tell.
       default:
         minutes: 5
       selector:

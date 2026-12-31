@@ -90,7 +90,7 @@ test('the popup opens at its full height, and its windows stay where they are', 
     popup.evaluate(() => (window as unknown as { heights: number[] }).heights.length);
   for (let opened = 0; opened < 10; opened++) {
     await popup.reload();
-    await expect(popup.getByRole('heading', { name: 'In the lobby' })).toBeVisible();
+    await expect(popup.getByRole('heading', { name: 'About to join' })).toBeVisible();
     await popup.waitForTimeout(150);
     expect(await heights()).toBe(1);
   }

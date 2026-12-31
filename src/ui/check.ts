@@ -1,4 +1,3 @@
-import { summarize } from '../diagnostics/summary';
 import { type DiagReport, type DiagStatus, type StepResult } from '../shared/contract';
 import { sentences, t, type Plain } from '../shared/words';
 import {
@@ -33,18 +32,12 @@ function render(): void {
   const stage = recorded === 'prepare' && prepared ? 'steps' : recorded;
   for (const name of STAGES) element(name).hidden = name !== stage;
   element('results').hidden = stage !== 'steps' && stage !== 'finished';
-  element('more').hidden = stage !== 'finished';
   element('stop').hidden = stage !== 'steps' && stage !== 'prepare';
   say('broken', '');
 
-  // One of the two, because the warning says it again.
   element('not-loaded').hidden = !warned || status.hooked;
-  element('only-new').hidden = !element('not-loaded').hidden;
   if (stage === 'steps') renderStep();
-  if (stage === 'finished') {
-    renderConclusion();
-    void renderSigns();
-  }
+  if (stage === 'finished') renderConclusion();
   renderResults(stage === 'steps' ? currentStep() : null);
 
   // Moves keyboard and screen reader users along, but not when the window has only just opened.
@@ -85,26 +78,11 @@ function renderConclusion(): void {
   const wrong = [...results.values()].filter((result) => !result.matched).length;
   const skipped = STEPS.length - results.size;
   element('summary').textContent = summary(status.steps);
+  element('send').hidden = wrong === 0;
   element('conclusion').textContent = sentences(
     wrong === 0 && skipped === 0 && t('check_all_matched'),
     wrong > 0 && t('check_some_wrong'),
     skipped > 0 && t('check_some_skipped'),
-  );
-}
-
-/** For the curious, and for what a later version could use. The check is complete without it. */
-async function renderSigns(): Promise<void> {
-  const report = await ask({ type: 'diag-report' }).catch(() => null);
-  const nameOf = (id: string) => {
-    const step = STEPS.find((each) => each.step === id);
-    return step ? t(step.name) : id;
-  };
-  element('signs').replaceChildren(
-    ...(report ? summarize(report, nameOf) : []).map((line) => {
-      const item = document.createElement('li');
-      item.textContent = line;
-      return item;
-    }),
   );
 }
 

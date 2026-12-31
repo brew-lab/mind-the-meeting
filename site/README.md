@@ -25,9 +25,8 @@ popup after a change there.
 
 These sentences get old:
 
-- **`setting_up.home_assistant.account`** says that the Marketplace asks for a free GitHub account. That ends when the integration is in
-  the Marketplace's own list. HACS goes on asking.
-- **"checked in one real call, in Brave"**, under `questions`, has to say the same as `docs/limits.md`.
+- **`setting_up.home_assistant.account`** says that the Marketplace and HACS ask for a free GitHub account. When the integration is in
+  the Marketplace's own list, only HACS does.
 - **The numbers of the versions**, in `setting_up`.
 
 ## Add a language

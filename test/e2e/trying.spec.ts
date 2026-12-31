@@ -105,7 +105,7 @@ test('the guided check works too, and not once it has stopped', async ({ extensi
   await done.click();
   await expect(check.getByText('Step 1 of 8')).toBeVisible();
   await done.click();
-  await expect(check.getByText('Before you join: matched.')).toBeVisible();
+  await expect(check.getByText('Before you join: noticed.')).toBeVisible();
   await check.getByRole('button', { name: 'End the check here' }).click();
   await check.getByRole('button', { name: 'Start again' }).click();
 

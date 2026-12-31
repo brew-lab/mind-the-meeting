@@ -1,67 +1,52 @@
 # What it can and cannot see
 
-Mind the Meeting looks at the buttons on Google Meet's own page. Everything below follows from that.
+Mind the Meeting looks at Google Meet's own page, mainly at its buttons. What the page doesn't show, it doesn't know.
 
-## What it reports
+## What it tells you
 
-| It reports                    | Meaning                                                                      |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| In a call                     | You have joined. Waiting to be let in counts as the lobby, and not as a call |
-| In the lobby                  | You are on the screen before joining, or waiting to be let in                |
-| Camera, microphone: on or off | What Meet is set to send. In the lobby: what you would join with             |
-| Unknown                       | It could not tell. Treat it as "maybe on"                                    |
+| It says                       | It means                                                            |
+| ----------------------------- | ------------------------------------------------------------------- |
+| In a call                     | You have joined                                                     |
+| About to join                 | You're on the screen before joining, or waiting to be let in        |
+| Camera, microphone: on or off | What Meet is set to send. Before you join: what you would join with |
+| Can't tell                    | Treat it as "maybe on". Home Assistant shows it as Unknown          |
 
-When it notices that something cannot be read, it says "unknown", and not "off".
+## What it can't see
 
-## What it cannot see
-
-- **Anything but Meet, in this browser.** Calls in Teams or Zoom, in Meet on your phone, and in other browsers or profiles go
-  unnoticed. So does a call in the side panel of Docs, Sheets or Slides: the call needs its own Meet tab.
-- **The hardware.** It does not notice the mute switch on your headset, or that you mute in your system's settings. A camera with
-  its cover closed can still be on in Meet.
-- **What is said, shown or typed.** It does not know which call you are in, who else is in it, or what happens there.
+- **Calls anywhere else.** It only knows Google Meet in a tab of the browser you added it to. Teams, Zoom, Meet on your phone, and other
+  browsers or profiles go unnoticed. So does a Meet call in the side panel of Docs, Sheets or Slides.
+- **Your devices.** It doesn't notice the mute switch on your headset, or a microphone that you mute in your system's
+  settings. A camera with its cover closed can still be on in Meet.
+- **What is said, shown or typed.** It doesn't know which call you're in, who else is in it, or what happens there.
 
 ## When it can be wrong
 
-- **Google can change Meet at any time.** When a call can no longer be recognised, it says "unknown" and shows a `!` on its
-  button, which you only see if you have pinned it. It notices this by sound: a meeting tab makes sound for 20 seconds in all,
-  no call is found in it, and there is no quiet minute in between. A silent call that it cannot recognise can go unnoticed.
-- **It can only read what Meet has drawn.** While the Meet tab is hidden and Meet's floating window is closed, a change of
-  microphone or camera that was made elsewhere may show only when you return to the tab.
-- **When the connection is lost for about ten seconds**, Meet takes the call off its page until it is back. Meanwhile the answer is
-  "unknown". This comes from Meet's code. We have not seen it in a real call.
-- **When the browser closes or the computer sleeps**, nobody is left to say that the call is over. Home Assistant clears the
-  sensors by itself after two minutes without a message, whatever the camera does.
-- **When Home Assistant cannot be reached**, for example away from home, it hears nothing until it can be.
-- **Leaving a call** is reported after about two seconds, because Meet's page sometimes redraws itself. Other changes are usually
-  reported within a second.
+If the light is off, ask people to knock anyway. The light only knows what it has been told, and that can be wrong or late:
 
-So a light that is off promises nothing. It can also mean that the connection was lost.
-
-## What has been tried
-
-One real call so far, on 30 December 2026: in Brave 159, in English, with nobody else in it. Every step of the guided check was read
-correctly. Everything else is tested against a pretend Meet page.
-
-[What we know about Meet's page](meet-evidence.md) has what was seen, what was read in Meet's code, and what is still open. If you
-use Meet in another language, or in calls with other people, the report of your guided check helps.
+- **Google has changed Meet.** When Mind the Meeting notices that it can no longer read a call, it says that it can't tell, and shows a
+  `!` on its button. You only see the `!` if you have pinned the button. It notices because the tab makes sound, so it can miss a
+  silent call.
+- **Meet is out of sight.** If the host mutes you while Meet's tab is hidden and its floating window is closed, that may not
+  show until you go back to the tab.
+- **Your connection was lost.** After about ten seconds, Meet takes the call off its page. Until the call is back, Mind the
+  Meeting can't tell.
+- **The messages have stopped.** When the browser closes, the computer sleeps or the network fails, nobody is left to say how
+  the call goes on. After two minutes, Home Assistant clears the sensors, even if your camera is still on.
+- **You're away from home**, and Home Assistant can't be reached from there. It hears nothing about your calls until it can be.
 
 ## The guided check
 
-The guided check takes you through a call of your own and shows whether each step was noticed. Do it once before you rely on a lamp,
-and again when a status looks wrong. You do not need Home Assistant: **Try it here first** is enough.
+Meet doesn't look the same for everybody. The guided check takes you through a call of your own in eight steps, and shows
+whether Mind the Meeting noticed each one. Do it once before you rely on a lamp, and again when a status looks wrong. You don't
+need Home Assistant for it: **Try it here first** is enough.
 
-1. Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Then choose **Guided
-   check**.
-2. Choose **Start the check**. It asks you to open a new meeting, or to reload the Meet tab that you have.
-3. Follow the eight steps: before you join, joined, muted, unmuted, camera off, camera on, Meet in the background, left.
-4. At the end, choose **Save report**. If a step did not match, attach the file to
+1. Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. If you aren't connected,
+   choose **Try it here first**. Then choose **Guided check**.
+2. Choose **Start the check** and follow the steps.
+3. If Mind the Meeting missed a step, choose **Save report** at the end, and attach the file to
    [an issue about a wrong status](https://github.com/brew-lab/mind-the-meeting/issues/new?template=wrong_status.yml).
 
-The report has times, what was on or off, which of Meet's known buttons were found, how many people Meet showed, how wide its
-window was and your browser's version. It also has when Meet opened, switched or stopped cameras, microphones and screen
-sharing, and how its sound volumes and connections behaved, but not what anybody said or showed. It has no meeting codes,
-names or words from the page. It stays in your browser unless you save it and give it to somebody. Issues on GitHub are
-public.
-
-The check ends by itself after an hour, and also when you disconnect, stop trying or restart the browser.
+The report says when each step happened, what was on or off, how many people Meet showed, and how Meet used cameras,
+microphones and connections. That includes when somebody else's was switched, but not whose. It has no meeting codes, names or
+words from the page, and stays in your browser unless you save it and give it to somebody. Issues on GitHub are public. The
+[privacy policy](../PRIVACY.md#the-guided-check) lists everything in it.

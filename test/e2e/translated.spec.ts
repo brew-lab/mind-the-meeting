@@ -155,14 +155,14 @@ for (const language of PSEUDO_LANGUAGES)
 
     // Trying it.
     let meet = await extension.openMeet();
-    await inspect(popup, '#detail');
+    await inspect(popup, '#camera');
     await inspectButton();
     await meet.click('join');
     await expect(popup.locator('#camera')).toHaveAttribute('data-live');
     await inspect(popup, '#trying');
     await inspectButton();
 
-    // The guided check, with a step that does not match, and with connections that say how they are.
+    // The guided check, with a step that is missed.
     const check = await open(FILES.check);
     await inspect(check, '#intro');
     await check.locator('#start').click();
@@ -172,10 +172,6 @@ for (const language of PSEUDO_LANGUAGES)
     meet = await extension.openMeet({ plumbing: { media: true } });
     await meet.click('join');
     await meet.settled();
-    const recorded = async () => (await extension.ask({ type: 'diag-report' }))?.events ?? [];
-    await expect
-      .poll(async () => (await recorded()).map(({ detail }) => detail?.state))
-      .toContain('connected');
     await check.locator('#prepared').click();
     await check.locator('#done').click();
     await inspect(check, '#continue');
@@ -187,8 +183,7 @@ for (const language of PSEUDO_LANGUAGES)
     await check.locator('#done').click();
     await inspect(check, '#step-before');
     await check.locator('#stop').click();
-    await check.locator('summary').click();
-    await inspect(check, '#signs');
+    await inspect(check, '#send');
 
     // Connecting.
     home.browsers.set('b'.repeat(64), 'Anna');

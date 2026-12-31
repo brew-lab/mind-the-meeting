@@ -6,28 +6,27 @@
   },
   "name": "Mind the Meeting",
   "head": {
-    "title": "Mind the Meeting for Google Meet™: a closed door does not say why",
-    "description": "A browser extension that tells your own Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on. Free and open source.",
-    "social_title": "A closed door does not say why.",
-    "social_description": "A browser extension that tells your own Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on.",
-    "social_image_alt": "A closed door with a sign on it: A closed door does not say why. Below it, a smaller sign: Mind the Meeting. Beside the door, a red lamp is on."
+    "title": "Mind the Meeting for Google Meet™ and Home Assistant",
+    "description": "A browser extension that tells your own Home Assistant when you’re in a Google Meet call, and whether your camera and microphone are on. Free and open source.",
+    "social_title": "This door opens into a meeting.",
+    "social_description": "A browser extension that tells your own Home Assistant when you’re in a Google Meet call, and whether your camera and microphone are on.",
+    "social_image_alt": "A closed door with a sign on it: This door opens into a meeting. Below it, a smaller sign: Mind the Meeting. Beside the door, a red lamp is on."
   },
   "top": {
     "skip": "Skip to the content",
-    "navigation": "On this page and elsewhere",
     "set_it_up": "Set it up",
     "github": "GitHub"
   },
   "opening": {
-    "headline": "A\u00a0closed\u00a0door does\u00a0not say\u00a0why.",
-    "text": "Mind the Meeting is a browser extension. It tells your Home Assistant when you are in a Google Meet call, and whether your camera and microphone are on. A lamp by the door can then say so.",
+    "headline": "This\u00a0door\u00a0opens into\u00a0a\u00a0meeting.",
+    "text": "Mind the Meeting is a browser extension. It tells your Home Assistant when you’re in a Google Meet call, and whether your camera and microphone are on. A lamp by the door can then say so.",
     "not_in_store": {
       "button": "See it on GitHub",
-      "note": "Free and open source. It is not in the Chrome Web Store yet. Until it is, the repository says how to load it by hand."
+      "note": "Free and open source. It isn’t in the Chrome Web Store yet, so for now you load it by hand."
     },
     "in_store": {
       "button": "Add it to your browser",
-      "note": "Free and open source. Needs Home Assistant, and Chrome, Edge or Brave on a computer."
+      "note": "Free and open source. You need Home Assistant, and Chrome, Edge or Brave on a computer."
     }
   },
   "hallway": {
@@ -35,17 +34,16 @@
     "problem": "From the hall, a camera that is on looks exactly like a camera that is off. People find out which it is by opening the door.",
     "door": "A closed door",
     "camera_on": "The camera is on.",
-    "camera_off": "The camera is off.",
-    "lamp": "A lamp can tell them sooner. Mind the Meeting looks at the buttons in Google Meet, and tells Home Assistant what they show. The lamp is Home Assistant’s part of the work."
+    "camera_off": "The camera is off."
   },
   "setting_up": {
     "title": "Three steps, done once",
-    "needs": "You need Home Assistant 2026.3 or newer. On the computer that you use for calls, you need Chrome, Edge or Brave, version 142 or newer.",
+    "needs": "You need Home Assistant 2026.3 or newer, and an up-to-date Chrome, Edge or Brave on the computer you use for calls.",
     "extension": {
       "title": "Add the extension",
-      "text": "Everybody who takes calls adds it to their own browser. Its starting page opens by itself and shows you the rest.",
+      "text": "Add it to the browser you use for Google Meet. A starting page opens by itself and shows you the rest.",
       "not_in_store": {
-        "note": "It is not in the Chrome Web Store yet.",
+        "note": "It isn’t in the Chrome Web Store yet.",
         "link": "How to load it by hand"
       },
       "in_store": {
@@ -55,54 +53,54 @@
     "home_assistant": {
       "title": "Add it to Home Assistant",
       "who": "This step is for whoever looks after your Home Assistant. Once is enough for the whole household.",
-      "how": "Home Assistant 2026.11 or newer adds it through its Marketplace. An older one, from 2026.3, needs HACS and a restart.",
-      "account": "HACS needs a free GitHub account. So does the Marketplace, until Mind the Meeting is in its own list."
+      "how": "In Home Assistant 2026.11 or newer, it comes from the Marketplace. An older one needs HACS, the community store, and a restart.",
+      "account": "The Marketplace and HACS both ask for a free GitHub account.",
+      "link": "Add it to your Home Assistant"
     },
     "connect": {
       "title": "Connect",
-      "text": "Home Assistant opens a page in a new tab. Choose **Connect this computer** there, give it any name you like and choose **Connect**. The same page has an invitation for the people you live with."
+      "text": "Home Assistant opens a page in a new tab. Choose **Connect this computer**, give it any name you like, and choose **Connect**. The page also has an invitation for the people you live with."
     },
     "then": {
       "title": "Then give it something to do",
-      "text": "There is an automation, ready to use, that turns a light red while your camera is on in a call. Home Assistant can also stop the vacuum cleaner, which has never once asked whether this is a good time.",
+      "text": "A ready-made automation turns a light red while your camera is on in a call. Home Assistant can also stop the vacuum cleaner, which has never once asked whether this is a good time.",
       "link": "Read the full instructions"
     },
-    "popup": "What you see yourself, when you choose the extension’s button during a call."
+    "popup": "Choose the extension’s button during a call, and this is what you see."
   },
   "knowing": {
-    "title": "What it knows, and what it does not",
+    "title": "What it knows, and what it doesn’t",
     "knows": {
       "title": "It knows",
       "list": [
-        "That you are in a call, or about to join one",
+        "Whether you’re in a call, or about to join one",
         "Whether your camera is on in Meet",
         "Whether your microphone is on in Meet"
       ]
     },
     "does_not_know": {
-      "title": "It does not know",
+      "title": "It doesn’t know",
       "list": [
         "Which call it is, or who else is in it",
         "What anybody says, shows or types",
-        "That you used the mute switch on your headset",
-        "Anything about calls on your phone or in other apps"
+        "That you used the mute switch on your headset"
       ]
     },
     "reads": {
       "title": "What it reads",
       "text": [
-        "Nothing in Meet, until you connect it or choose **Try it here first**. After that, it has to look at a page that also shows names and chat, to find the buttons.",
-        "It never keeps or sends those, nor meeting codes, sound or pictures."
+        "Nothing, until you connect it or choose **Try it here first**. Then it looks for the buttons on Meet’s page.",
+        "Names and chat are on that page too. It never keeps or sends those, nor sound, pictures or meeting codes."
       ]
     },
     "sends": {
       "title": "What it sends",
       "text": [
-        "When you connect: the name you typed, the code from the invitation, and the open half of a key for this browser. After that: what it knows, whether it could read the page, the time, that half of the key, and whether this is a change, a repeat or a test.",
-        "That goes to the addresses of your Home Assistant. Everyone who can sign in there can see when you are in a call. We have no server for it to go to."
+        "The three things it knows, or “can’t tell” when it can’t. When you connect, also the name you typed for this computer.",
+        "All of it goes to your Home Assistant. None of it comes to us, and we have no server to put it on."
       ]
     },
-    "link": "Read the privacy policy"
+    "link": "Read the whole list in the privacy policy"
   },
   "questions": {
     "title": "Before you add it",
@@ -110,34 +108,29 @@
       {
         "question": "Do I need Home Assistant?",
         "answer": [
-          "Yes, to tell your home anything. Home Assistant is free software that controls the lights and devices in a home. You run it yourself.",
-          "You can look at the extension without it. Choose **Try it here first**, and it shows your next call in its own small window. It sends nothing. That ends when you close the browser, choose **Stop**, or connect."
+          "Yes, for the lamp and everything else at home. Home Assistant is free software that controls lights and devices, and you run it yourself.",
+          "You can try the extension without it. Choose **Try it here first**, and its window shows your next call. Nothing is sent."
         ]
       },
       {
-        "question": "Who can see when I am in a call?",
+        "question": "Who can see when I’m in a call?",
         "answer": [
-          "Everyone who can sign in to your Home Assistant: now, and in its history if it keeps one. You can keep your calls out of that. We cannot see anything.",
-          "The messages are encrypted, also when the address of your Home Assistant starts with “http:”. Others on the same network can then still see when they are sent, which is during calls and at every change. Connect on a network that you trust: somebody who can change the traffic at that moment could take the place of your Home Assistant."
+          "Everyone who can sign in to your Home Assistant, now and in its history if it keeps one. You can keep your calls out of the history. We can’t see anything.",
+          "What’s sent is encrypted, even if the address starts with “http:”. Others on your network can still see when something is sent, and guess that you’re in a call. With an “http:” address, connect at home and not in a café, where a stranger could pose as your Home Assistant."
         ]
       },
       {
         "question": "What if Google changes Meet?",
         "answer": [
-          "Google moves buttons, and does not tell us first. When Mind the Meeting notices that it can no longer read the page, it says that it cannot tell, and shows a “!” on its button. Home Assistant shows “Unknown”. Then it is our turn to repair it.",
-          "It does not guess “off”, because that is how somebody in a towel ends up in a meeting."
+          "Then Mind the Meeting may need a repair, and that’s our job. When it notices that it can no longer read the page, its button shows a “!” and Home Assistant shows “Unknown”.",
+          "It doesn’t guess “off”, because that’s how somebody in a towel ends up in a meeting."
         ]
       },
       {
         "question": "Does it work with other meeting apps, or on my phone?",
         "answer": [
-          "No. It is made for Google Meet in a tab of Chrome, Edge or Brave, on a computer.",
-          "So far it has been checked in one real call, in Brave. Its **Guided check** shows in eight steps whether it reads yours correctly."
+          "No. It only knows about Google Meet in a tab of your browser. The browser has to be Chrome, Edge or Brave, on a computer."
         ]
-      },
-      {
-        "question": "What does it cost?",
-        "answer": ["Nothing. There is no paid version. The code is open, under the MIT licence."]
       }
     ]
   },

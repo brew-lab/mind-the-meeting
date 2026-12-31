@@ -2,23 +2,23 @@
   "config": {
     "step": {},
     "create_entry": {
-      "default": "No computer is connected yet. Open **Mind the Meeting** here, and choose **Connect a computer**."
+      "default": "No computer is connected yet. Open **Mind the Meeting** here and choose **Connect a computer**."
     }
   },
   "config_subentries": {
     "browser": {
-      "entry_type": "Browser",
+      "entry_type": "Computer",
       "initiate_flow": {
         "user": "Connect a computer"
       },
       "step": {
         "user": {
           "title": "Connect a computer",
-          "description": "The website is a page of your own Home Assistant, and should be open in a new tab by now. If it isn't, choose **Open website**.\n\nConnect this computer there, or copy an invitation for someone you live with. This window tells you when a computer has connected."
+          "description": "A page of your Home Assistant should now be open in a new tab. If it isn't, choose **Open website**.\n\nConnect this computer there, or copy an invitation for the people you live with. This window tells you when a computer has connected."
         }
       },
       "abort": {
-        "connected": "**{name}** is connected.\n\nTo connect or invite someone else, open **Mind the Meeting** here and choose **Connect a computer**."
+        "connected": "**{name}** is connected.\n\nTo add another computer or invite someone, open **Mind the Meeting** here and choose **Connect a computer**."
       }
     }
   },
@@ -31,7 +31,7 @@
             "name": "Status",
             "state": {
               "in_call": "In a call",
-              "lobby": "In the lobby",
+              "lobby": "About to join",
               "none": "Not in a call"
             }
           }
@@ -50,7 +50,7 @@
             "name": "Status",
             "state": {
               "in_call": "In a call",
-              "lobby": "In the lobby",
+              "lobby": "About to join",
               "none": "Not in a call"
             }
           }
@@ -65,7 +65,7 @@
         "name": "Status",
         "state": {
           "in_call": "In a call",
-          "lobby": "In the lobby",
+          "lobby": "About to join",
           "none": "Not in a call"
         }
       }

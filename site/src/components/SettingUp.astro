@@ -1,6 +1,6 @@
 ---
 import type { Language } from '../languages';
-import { REPOSITORY, STORE } from '../site';
+import { ADD_TO_HOME_ASSISTANT, REPOSITORY, STORE } from '../site';
 import Marked from './Marked.astro';
 import Popup from './Popup.astro';
 
@@ -38,6 +38,9 @@ const { in_store, not_in_store } = texts.extension;
         <h3>{texts.home_assistant.title}</h3>
         <p>{texts.home_assistant.who}</p>
         <p>{texts.home_assistant.how}</p>
+        <a class="link" href={ADD_TO_HOME_ASSISTANT}>
+          {texts.home_assistant.link}
+        </a>
         <p class="aside">{texts.home_assistant.account}</p>
       </li>
       <li>
