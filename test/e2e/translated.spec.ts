@@ -142,6 +142,8 @@ for (const language of PSEUDO_LANGUAGES)
       home.mood = { kind };
       await options.locator('#home').fill(address);
       await options.locator('#find').click();
+      // Its answer, and not that it is still looking.
+      await expect(options.locator('#find')).toHaveAttribute('aria-busy', 'false');
       await inspect(options, visible);
     }
     await options.locator('#someone').click();
