@@ -8,12 +8,12 @@ Home Assistant can tell a lamp by the door, and the lamp can tell everybody else
 It's free and open source, and has two parts: a browser extension for everyone who takes calls, and an integration that is added to
 Home Assistant once.
 
-**[Add the extension]({{STORE_URL}})** · [Website](https://brew-lab.github.io/mind-the-meeting/) ·
+**[Add the extension](https://chromewebstore.google.com/detail/anpojpipfdjgaipfhnhfpolhhmkjlfme)** · [Website](https://brew-lab.github.io/mind-the-meeting/) ·
 [Sensors and automations](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md)
 
 ## Try it first, without Home Assistant
 
-1. [Add the extension]({{STORE_URL}}). Its starting page opens by itself.
+1. [Add the extension](https://chromewebstore.google.com/detail/anpojpipfdjgaipfhnhfpolhhmkjlfme). Its starting page opens by itself.
 2. Choose **Try it here first**, and start a call in Google Meet.
 3. Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Pin it there, and its
    button stays in sight.
@@ -33,7 +33,7 @@ You see whether Mind the Meeting noticed your call, your camera and your microph
 
 ### Add the extension
 
-Get it from the [Chrome Web Store]({{STORE_URL}}). Its starting page leads you through the rest.
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/anpojpipfdjgaipfhnhfpolhhmkjlfme). Its starting page leads you through the rest.
 
 <!-- ha-marketplace:exclude-start -->
 
