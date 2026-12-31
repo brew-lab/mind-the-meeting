@@ -6,4 +6,6 @@ What's new in Mind the Meeting. The extension and the Home Assistant integration
 
 ## Unreleased
 
+## 0.4.0 (2026-12-31)
+
 - The first public version. The browser extension tells your Home Assistant when you're in a Google Meet call, and whether your camera and microphone are on. The integration turns that into sensors.
