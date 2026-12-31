@@ -5,8 +5,9 @@ export const REPOSITORY = 'https://github.com/brew-lab/mind-the-meeting';
 export const ADD_TO_HOME_ASSISTANT =
   'https://my.home-assistant.io/redirect/hacs_repository/?owner=brew-lab&repository=mind-the-meeting&category=integration';
 
-/** The address of the extension in the Chrome Web Store, or null as long as it is not there. Three places depend on it. */
-const IN_STORE: string | null = null;
+/** The address of the extension in the Chrome Web Store, or null when it is not there. Three places depend on it. */
+const IN_STORE: string | null =
+  'https://chromewebstore.google.com/detail/anpojpipfdjgaipfhnhfpolhhmkjlfme';
 
 // `--mode other-store` builds the page for the other case, for the tests.
 const otherCase = IN_STORE ? null : 'https://chromewebstore.google.com/detail/made-up';

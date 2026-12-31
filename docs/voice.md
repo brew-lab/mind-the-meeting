@@ -104,7 +104,6 @@ The headline may be everywhere. Every other line has one home. Look here before 
 | This door opens into a meeting.                                   | Headline: wherever the door is       |
 | What the vacuum cleaner is told is up to you.                     | README, opening                      |
 | A siren also works. We would ask the rest of the household first. | README, what you need                |
-| …somebody has to load it by hand… You can probably guess who.     | README, until it is in the store     |
 | …that you're asleep, or that the wind did it.                     | Store, opening                       |
 | From the hall, a camera that is on looks exactly like…            | Website, under the headline          |
 | …which has never once asked whether this is a good time.          | Website, after the steps             |

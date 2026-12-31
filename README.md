@@ -8,14 +8,12 @@ Home Assistant can tell a lamp by the door, and the lamp can tell everybody else
 It's free and open source, and has two parts: a browser extension for everyone who takes calls, and an integration that is added to
 Home Assistant once.
 
-**The extension isn't in the Chrome Web Store yet.** Until it is, you can [load it by hand](#add-the-extension).
-
-[Website](https://brew-lab.github.io/mind-the-meeting/) ·
+**[Add the extension](https://chromewebstore.google.com/detail/anpojpipfdjgaipfhnhfpolhhmkjlfme)** · [Website](https://brew-lab.github.io/mind-the-meeting/) ·
 [Sensors and automations](https://github.com/brew-lab/mind-the-meeting/blob/main/homeassistant/README.md)
 
 ## Try it first, without Home Assistant
 
-1. [Add the extension](#add-the-extension). Its starting page opens by itself.
+1. [Add the extension](https://chromewebstore.google.com/detail/anpojpipfdjgaipfhnhfpolhhmkjlfme). Its starting page opens by itself.
 2. Choose **Try it here first**, and start a call in Google Meet.
 3. Open your browser's extensions menu, the puzzle piece beside the address bar, and choose Mind the Meeting. Pin it there, and its
    button stays in sight.
@@ -35,24 +33,7 @@ You see whether Mind the Meeting noticed your call, your camera and your microph
 
 ### Add the extension
 
-It isn't in the Chrome Web Store yet. Until it is, build it yourself with [Git](https://git-scm.com) and [Bun](https://bun.sh), and
-load it by hand. Don't use the zip under Releases: it's packed for the store, and your invitation can't find it.
-
-1. Run this in a terminal:
-
-   ```sh
-   git clone https://github.com/brew-lab/mind-the-meeting.git
-   cd mind-the-meeting
-   bun install
-   bun run build
-   ```
-
-2. Open `chrome://extensions` in your browser and turn on **Developer mode**. Leave it on, or the browser switches the extension
-   off.
-3. Choose **Load unpacked** and pick the folder `dist`. The starting page opens and leads you through the rest.
-
-Your browser doesn't update an extension that you loaded by hand. When ours is in the store, remove yours and add that one. Open your
-invitation again, type the same name and choose **Replace it**. Your sensors stay.
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/anpojpipfdjgaipfhnhfpolhhmkjlfme). Its starting page leads you through the rest.
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -78,8 +59,6 @@ computer** there, type any name you like and choose **Connect**. If no tab opens
 
 The same page has an invitation for the people you live with. They connect their own computers, and need no account in your Home
 Assistant.
-
-Until the extension is in the store, somebody has to load it by hand on each of those computers first. You can probably guess who.
 
 ## Give it something to do
 

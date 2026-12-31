@@ -47,10 +47,10 @@ The page is then at `/mind-the-meeting/de/`. The links between the languages, in
 The font has Latin letters only, from Icelandic to Turkish. Other scripts are shown in the font of the reader's system. GitHub Pages has
 one error page for all languages, and it is in English, so leave the texts under `not_found` as they are.
 
-## When the extension is in the Chrome Web Store
+## If the extension is ever not in the Chrome Web Store
 
-Put the address of the store page into `IN_STORE` in `src/site.ts`. The two buttons, the note and step 1 then say so. The words for both
-cases are in the texts, as `not_in_store` and `in_store`.
+`IN_STORE` in `src/site.ts` has the address of the store page. Set it to `null`, and the two buttons, the note and step 1 send people to
+GitHub instead. The words for both cases are in the texts, as `in_store` and `not_in_store`.
 
 ## When the address changes
 
