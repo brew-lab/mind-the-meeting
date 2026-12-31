@@ -54,6 +54,35 @@ test('the starting page opens by itself, and knows a way for everybody', async (
   expect(extension.pagesOf(FILES.options)).toEqual([]);
 });
 
+test('a corrected address is looked for at once, also while the old one still is', async ({
+  extension,
+  home,
+}) => {
+  const silent = createServer(() => {});
+  await new Promise<void>((resolve) => silent.listen(0, '127.0.0.1', resolve));
+  try {
+    const start = await extension.openPage(FILES.options);
+    await start.getByRole('button', { name: 'I do' }).click();
+    const address = start.getByLabel('Address of your Home Assistant');
+    const goOn = start.getByRole('button', { name: 'Continue' });
+    await address.fill(`http://127.0.0.1:${(silent.address() as AddressInfo).port}`);
+    await goOn.click();
+    await expect(goOn).toHaveAttribute('aria-busy', 'true');
+
+    await address.fill(home.homeUrl);
+    await goOn.click();
+    const found = start.getByText(`Home Assistant is at ${home.homeUrl}`);
+    // Sooner than the old search gives up.
+    await expect(found).toBeVisible({ timeout: 3000 });
+    // And its answer, which comes later, changes nothing.
+    await pause(5000);
+    await expect(found).toBeVisible();
+  } finally {
+    silent.closeAllConnections();
+    silent.close();
+  }
+});
+
 test('the starting page finds Home Assistant, and shows only what is left to do', async ({
   extension,
   home,

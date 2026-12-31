@@ -38,8 +38,13 @@ function choose(chosen: keyof typeof ANSWERS): void {
   if (chosen === 'me') home.select();
 }
 
-/** Back to the question, when the address changes. */
+/** Goes up when the address changes, because the answer about the old one is not wanted any more. */
+let search = 0;
+
+/** Back to the question, when the address changes. Also while the old one is still being looked for. */
 function forgetHome(): void {
+  search++;
+  element('find').ariaBusy = 'false';
   home.removeAttribute('aria-invalid');
   say('home-result', '');
   element('find').hidden = false;
@@ -51,11 +56,13 @@ async function look(): Promise<void> {
   // People also have the link at hand, which says more.
   const invitation = readLink(home.value);
   if (invitation) return follow(invitation);
-  const typed = home.value;
+  if (element('find').ariaBusy === 'true') return;
+  element('find').ariaBusy = 'true';
+  const mine = search;
   say('home-result', t('start_home_looking'));
-  const found = await findHome(typed);
+  const found = await findHome(home.value);
   // Somebody went on typing.
-  if (home.value !== typed) return;
+  if (mine !== search) return;
   forgetHome();
   if (found.at === null) {
     home.setAttribute('aria-invalid', 'true');
@@ -141,7 +148,7 @@ async function start(): Promise<void> {
   home.addEventListener('input', forgetHome);
   element('home-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    void busy('find', look);
+    void look();
   });
   document.addEventListener('visibilitychange', () => void lookAgain());
   link.addEventListener('input', () => {
