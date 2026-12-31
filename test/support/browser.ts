@@ -54,7 +54,7 @@ export interface ExtensionCopy {
 }
 
 /** From the key in the manifest, so that it is the same wherever the extension is. A unit test compares the two. */
-export const EXTENSION_ID = 'mkmmjpfkkhkefjddniepaihhmjmddidc';
+export const EXTENSION_ID = 'anpojpipfdjgaipfhnhfpolhhmkjlfme';
 
 /** Copies dist/ to where a test can change it, and adds the page for tests. Everything else stays as people get it. */
 export async function copyExtension(folder: string): Promise<ExtensionCopy> {
