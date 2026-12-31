@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last changed: {{DATE}}
+Last changed: 31 December 2026
 
 Mind the Meeting is made by Brew Studio Pte. Ltd. ([thisisbrew.com](https://thisisbrew.com/)). This policy covers both of its
 parts: the browser extension, and the integration for Home Assistant.
