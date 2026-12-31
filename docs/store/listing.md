@@ -51,9 +51,9 @@ WHAT IT READS AND SENDS
 
 Nothing is read until you connect it or try it, and nothing is sent until you connect it.
 
-Then it looks at Google Meet's page, and tells your own Home Assistant whether you're in a call or about to join one, whether your camera and microphone are on, and the name you typed. It tells us nothing. Everyone who can sign in to that Home Assistant can see it, and it can keep a history.
+Then it looks at Google Meet's page, and tells your own Home Assistant whether you're in a call or about to join one, whether your camera and microphone are on, and the name you typed. It tells us nothing. Everyone who can sign in there can see it, and it can keep a history.
 
-What it sends is encrypted, even when the address of your Home Assistant starts with http. Others on your network can still see when something is sent, and guess that you're in a call.
+What it sends is encrypted, even to an address that starts with http. Others on your network can still see when something is sent, and guess that you're in a call.
 
 Meeting codes, other people's names, chat, sound and pictures are never sent or kept. There are no analytics and no advertising. It stops reading when you disconnect.
 
@@ -87,7 +87,7 @@ Google Meet is a trademark of Google LLC. Use of this trademark is subject to Go
 
 | What        | Size, PNG                  | File                                                                           |
 | ----------- | -------------------------- | ------------------------------------------------------------------------------ |
-| Icon        | 128 x 128                  | In the package. `static/icons/128.png`                                         |
+| Icon        | 128 x 128                  | `static/icons/128.png`. Upload it, although the package has the same one       |
 | Small tile  | 440 x 280                  | `docs/store/tile-440x280.png`. Extensions without one are shown after the rest |
 | Marquee     | 1400 x 560                 | `docs/store/marquee-1400x560.png`. Optional                                    |
 | Screenshots | 1280 x 800, square corners | The five `docs/store/screenshot-*.png`, in the order of their numbers          |
@@ -143,7 +143,7 @@ that the user chose, so tick:
 | ----------------------------------- | ------- | ------------------------------------------------------------------------------- |
 | Personally identifiable information | **Yes** | The name that the user types, which can be anything                             |
 | Website content                     | **Yes** | The state that is read from Meet's page                                         |
-| Other user data, from January 2027  | **Yes** | The call status. Use the text below                                             |
+| Other user data, if the form has it | **Yes** | The call status. Use the text below                                             |
 | Authentication information          | No      | The key is made by the extension. It is not a password or a sign-in of the user |
 | Personal communications             | No      | It reads nothing that people say or write                                       |
 | Web history                         | No      | It looks at Meet's address to recognise a meeting. It does not keep or send it  |
