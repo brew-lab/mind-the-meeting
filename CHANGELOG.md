@@ -6,6 +6,8 @@ What's new in Mind the Meeting. The extension and the Home Assistant integration
 
 ## Unreleased
 
+## 0.5.0 (2027-01-01)
+
 - The browser extension is now in the Chrome Web Store. If you loaded it by hand, remove yours, add that one and connect it again with the same name. Your sensors stay.
 
 ## 0.4.0 (2026-12-31)
