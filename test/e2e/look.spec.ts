@@ -1,11 +1,11 @@
-/** What moves and what must not, what is red, and what has to be in sight. */
+/** What moves and what must not, what is lit, and what has to be in sight. */
 import type { Page } from '@playwright/test';
 import { FILES, type Invitation } from '../../src/shared/contract';
 import { DRIVER_PAGE, SIZES } from '../support/browser';
 import type { Extension } from '../support/extension';
 import { expect, test } from '../support/test';
 
-/** Opens the popup during a call and notes every movement in its two windows, from before anything is drawn. */
+/** Opens the popup during a call and notes every movement of its two devices, from before anything is drawn. */
 async function openPopup(
   extension: Extension,
 ): Promise<{ popup: Page; moved: () => Promise<string[]> }> {
@@ -13,18 +13,18 @@ async function openPopup(
   await popup.addInitScript(() => {
     const moved: string[] = [];
     document.addEventListener('transitionrun', ({ target, propertyName }) => {
-      const lamp = (target as Element).closest('.lamp');
-      if (lamp) moved.push(`${lamp.id} ${propertyName}`);
+      const device = (target as Element).closest('.device');
+      if (device) moved.push(`${device.id} ${propertyName}`);
     });
     Object.assign(window, { moved });
   });
   await popup.reload();
-  await expect(popup.locator('#camera .leaf')).toBeVisible();
+  await expect(popup.locator('#camera .light')).toBeVisible();
   const moved = () => popup.evaluate(() => (window as unknown as { moved: string[] }).moved);
   return { popup, moved };
 }
 
-test('a leaf slides when something changes, but not when the popup opens', async ({
+test('a light comes on when something changes, but not when the popup opens', async ({
   extension,
 }) => {
   const meet = await extension.openMeet({ look: { screen: 'in-call' } });
@@ -32,18 +32,18 @@ test('a leaf slides when something changes, but not when the popup opens', async
   await meet.click('mic');
   await expect.poll(async () => (await extension.status()).state.mic).toBe('off');
   const { popup, moved } = await openPopup(extension);
-  await expect(popup.locator('#mic .leaf')).toBeHidden();
+  await expect(popup.locator('#mic .light')).toBeHidden();
   await popup.waitForTimeout(400);
   expect(await moved()).toEqual([]);
 
   await meet.click('mic');
-  await expect(popup.locator('#mic .leaf')).toBeVisible();
-  await expect.poll(moved).toContain('mic translate');
+  await expect(popup.locator('#mic .light')).toBeVisible();
+  await expect.poll(moved).toContain('mic scale');
   expect((await moved()).filter((what) => what.startsWith('camera'))).toEqual([]);
-  await expect(popup.locator('#mic .leaf')).toHaveCSS('translate', 'none');
+  await expect(popup.locator('#mic .light')).toHaveCSS('scale', 'none');
 });
 
-test('screen readers get the new word at once, and not both while the leaf slides', async ({
+test('screen readers get the new word at once, and not both while the light comes on', async ({
   extension,
 }) => {
   const meet = await extension.openMeet({ look: { screen: 'in-call' } });
@@ -58,7 +58,7 @@ test('screen readers get the new word at once, and not both while the leaf slide
     ['On', 'Off'],
   ] as const) {
     await meet.click('mic');
-    await expect(popup.locator('#mic .leaf')).toBeVisible();
+    await expect(popup.locator('#mic .light')).toBeVisible();
     await expect(reading).toMatchAriaSnapshot(`
       - status:
         - heading "In a call"
@@ -70,7 +70,7 @@ test('screen readers get the new word at once, and not both while the leaf slide
   }
 });
 
-test('the popup opens at its full height, and its windows stay where they are', async ({
+test('the popup opens at its full height, and its devices stay where they are', async ({
   extension,
 }) => {
   const meet = await extension.openMeet();
@@ -95,7 +95,7 @@ test('the popup opens at its full height, and its windows stay where they are', 
     expect(await heights()).toBe(1);
   }
 
-  const place = () => popup.locator('.windows').boundingBox();
+  const place = () => popup.locator('.devices').boundingBox();
   const before = await place();
   await meet.click('join');
   await expect(popup.getByRole('heading', { name: 'In a call' })).toBeVisible();
@@ -218,7 +218,7 @@ test('nothing moves for those who do not want it', async ({ extension }) => {
   const { popup, moved } = await openPopup(extension);
   await popup.emulateMedia({ reducedMotion: 'reduce' });
   await meet.click('mic');
-  await expect(popup.locator('#mic .leaf')).toBeVisible();
+  await expect(popup.locator('#mic .light')).toBeVisible();
   expect(await moved()).toEqual([]);
 });
 
@@ -226,7 +226,7 @@ test('the setting for a call that is not joined yet is not lit', async ({ extens
   await extension.openMeet();
   const popup = await extension.openPage(FILES.popup);
   await expect(popup.locator('#camera')).toContainText('Will be on');
-  await expect(popup.locator('.leaf').filter({ visible: true })).toHaveCount(0);
+  await expect(popup.locator('.light').filter({ visible: true })).toHaveCount(0);
 });
 
 test('the letters are those that come with the extension', async ({ extension }) => {

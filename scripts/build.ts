@@ -5,6 +5,7 @@
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { existsSync, watch } from 'node:fs';
 import { resolve } from 'node:path';
+import { DEVICES } from '../brand/things';
 import { addPseudoLanguages } from './pseudo';
 
 const root = resolve(import.meta.dir, '..');
@@ -47,7 +48,24 @@ async function withSymbols(page: string): Promise<string> {
     .replaceAll('<symbol id="', '<symbol id="symbol-')
     .replace('LICENSE.txt', 'symbols/LICENSE.txt');
   const html = await Bun.file(resolve(root, 'src/ui', page)).text();
-  return html.replace('</body>', () => `${inside}</body>`);
+  const things = html.includes('#thing-') ? drawings() : '';
+  return html.replace('</body>', () => `${inside}${things}</body>`);
+}
+
+/**
+ * The camera and the microphone, for the same reason. Not in an element that is `hidden`: Chrome does not clip with what is
+ * in there.
+ */
+function drawings(): string {
+  const parts = Object.entries(DEVICES).flatMap(([name, { light, ...states }]) => [
+    `<path id="thing-${name}-light" d="${light}"/>`,
+    `<clipPath id="thing-${name}-lit"><path d="${light}"/></clipPath>`,
+    ...Object.entries(states).map(([state, lines]) => {
+      const paths = lines.map((d) => `<path d="${d}"/>`).join('');
+      return `<g id="thing-${name}-${state}" fill-rule="evenodd">${paths}</g>`;
+    }),
+  ]);
+  return `<svg class="things" aria-hidden="true"><defs>${parts.join('')}</defs></svg>`;
 }
 
 export async function build({ pseudo = false } = {}): Promise<void> {

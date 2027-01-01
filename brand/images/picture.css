@@ -1,4 +1,4 @@
-/* What the pictures share. The scene is drawn in each file, the things in it are in parts/. */
+/* What the pictures with words share. Lines and light come from parts/, which scripts/images.ts draws. */
 @font-face {
   font-family: 'Google Sans Flex';
   src: url('../../site/public/fonts/google-sans-flex.woff2') format('woff2');
@@ -13,70 +13,14 @@ html {
 body {
   position: relative;
   margin: 0;
-  color: #1a1c1d;
+  background: #191919;
+  color: #ebe9e6;
   font:
     700 16px/1 'Google Sans Flex',
     system-ui,
     sans-serif;
 }
 
-svg {
+img {
   display: block;
-}
-
-/* An enamel plate: white, a black rule inside the edge, and the shadow it throws on the door. */
-.notice,
-.name {
-  position: absolute;
-  box-sizing: border-box;
-  margin: 0;
-  background: #fff;
-}
-
-.notice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 36px;
-  border-radius: 18px;
-  outline: 5px solid;
-  outline-offset: -18px;
-  box-shadow: 0 9px #0c2f3b;
-  letter-spacing: -0.02em;
-}
-
-.notice span {
-  white-space: nowrap;
-  text-box: trim-both cap alphabetic;
-}
-
-.name {
-  display: flex;
-  align-items: center;
-  padding: 0 30px;
-  translate: -50%;
-  white-space: nowrap;
-  border-radius: 14px;
-  outline: 3px solid;
-  outline-offset: -12px;
-  box-shadow: 0 7px #0c2f3b;
-  font-size: 44px;
-  letter-spacing: -0.015em;
-}
-
-/* The two windows of the mark: one lit, one dark. */
-.name i {
-  box-sizing: border-box;
-  inline-size: 34px;
-  block-size: 34px;
-  margin-inline-end: 6px;
-  border: 5px solid #0c2f3b;
-  border-radius: 3px;
-  background: #e9b345;
-}
-
-.name i + i {
-  margin-inline-end: 16px;
-  background: #0c2f3b;
 }

@@ -1,6 +1,8 @@
 /** What the pages, the invitation's page and the toolbar button have to agree on, though none of them can share a file. */
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
+import { PAINT } from '../../brand/draw';
+import { framePicture } from '../../brand/things';
 import { BADGE_COLORS } from '../background/badge';
 
 const root = new URL('../../', import.meta.url);
@@ -13,9 +15,9 @@ const pages = readdirSync(new URL('src/ui', root)).filter((name) =>
 );
 const ui = pages.map((name) => read(`src/ui/${name}`)).join('\n');
 
-/** The values of each custom property by its name. A second one is for those who want no movement. */
+/** The values of each custom property by its name. A second one is for the dark, or for those who want no movement. */
 function tokens(css: string): Map<string, string[]> {
-  const found = [...css.matchAll(/^\s*(--[\w-]+): ([^;]+);/gm)];
+  const found = [...css.matchAll(/^\s*(--[\w-]+): (url\("[^"]*"\)|[^;]+);/gm)];
   const named = Map.groupBy(found, ([, name]) => name!);
   return new Map([...named].map(([name, all]) => [name, all.map(([, , value]) => value!)]));
 }
@@ -74,15 +76,40 @@ test('every token is used, and every name of one exists', () => {
   }
 });
 
-test('red is only for a camera or microphone that is on in a call', () => {
-  const red = [...style.matchAll(/([^{}]+)\{[^{}]*var\(--live\)[^{}]*\}/g)];
-  expect(red.map(([, selector]) => selector!.trim())).toEqual(['.leaf']);
-  expect(joinPage).not.toContain('--live');
+test('the light is only for a camera or microphone that is on in a call', () => {
+  for (const token of ['--live', '--lit']) {
+    const lit = [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) =>
+      body!.includes(`var(${token})`),
+    );
+    const selectors = lit.map(([, selector]) => selector!.trim());
+    expect(selectors).toEqual([token === '--live' ? '.light' : '.light .lines']);
+    expect(joinPage).not.toContain(token);
+  }
+});
+
+const website = read('site/src/styles/style.css');
+
+test('the brand, the pages and the website have the same colours', () => {
+  const { light, dark } = PAINT;
+  const both = (name: keyof typeof light) => [`light-dark(${light[name]}, ${dark[name]})`];
+  for (const css of [style, website]) {
+    const all = tokens(css);
+    expect(all.get('--surface')).toEqual(both('ground'));
+    expect(all.get('--line')).toEqual(both('line'));
+    expect(all.get('--live')).toEqual(both('light'));
+    expect(all.get('--lit')).toEqual(both('lit'));
+  }
+});
+
+test('the frame of a notice is the one that the brand draws, in the colour of the other lines', () => {
+  const frames = [PAINT.light, PAINT.dark].map(
+    ({ line }) => `url("data:image/svg+xml,${framePicture(line).replaceAll('#', '%23')}")`,
+  );
+  for (const css of [style, joinPage, website]) expect(tokens(css).get('--frame')).toEqual(frames);
 });
 
 /** What a value may say beside tokens and numbers. */
-const NO_COLOR =
-  /^(none|transparent|currentcolor|inherit|solid|dashed|inset|in|srgb|color-mix|repeating-linear-gradient)$/;
+const NO_COLOR = /^(none|transparent|currentcolor|inherit|solid|dashed|inset|in|srgb|color-mix)$/;
 
 test.each(Object.entries({ style, joinPage }))('every colour in %s is a token', (_, css) => {
   const colored = declarations(css).filter(([, property]) =>
@@ -120,7 +147,7 @@ test('every symbol is there once, and none for nothing', () => {
 });
 
 test('no page waits for a file with pictures, because Chrome shows no popup that is still loading', () => {
-  expect(ui).not.toMatch(/<use\s+href="(?!#symbol-)/);
+  expect(ui).not.toMatch(/<use\s[^>]*href="(?!#(symbol|thing)-)/);
   expect(ui).not.toContain('.svg#');
 });
 

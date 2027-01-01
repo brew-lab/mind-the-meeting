@@ -1,0 +1,22 @@
+---
+/** The hall beside the door, and the lamp in it, which is on. Its legs go on below for as long as the door does. */
+import { LAMP_ON_TABLE } from '../../../brand/things';
+import Lines from './Lines.astro';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const { lines, light, leg, secondLeg } = LAMP_ON_TABLE;
+---
+
+<div class="hall" aria-hidden="true">
+  <svg class="lamp" viewBox="0 0 410 434">
+    <Lines {lines} {light} {name} />
+    <g class="lines">
+      <path d={leg}></path>
+      <path d={leg} transform={`translate(${secondLeg})`}></path>
+    </g>
+  </svg>
+</div>

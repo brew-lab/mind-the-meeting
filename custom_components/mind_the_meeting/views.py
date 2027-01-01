@@ -227,7 +227,7 @@ def outside_address(hass: HomeAssistant) -> str | None:
 
 
 def policy_for(page: str) -> str:
-    """Allow the script and the style in the page, and nothing else.
+    """Allow the script, the style and the pictures that are written into the page, and nothing else.
 
     The page shares its address with Home Assistant, where the administrator may be signed in.
     """
@@ -236,6 +236,6 @@ def policy_for(page: str) -> str:
         for tag in ("script", "style")
     )
     return (
-        "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
+        "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; img-src data:; "
         f"script-src 'sha256-{script.decode()}'; style-src 'sha256-{style.decode()}'"
     )

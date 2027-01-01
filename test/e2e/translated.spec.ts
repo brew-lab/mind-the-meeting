@@ -117,7 +117,7 @@ for (const language of PSEUDO_LANGUAGES)
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       expectNoEnglish(await wordsOn(page));
       expect(await mixedInOn(page, names)).toEqual([]);
-      // Again, because a leaf may still be sliding, and a symbol be loading.
+      // Again, because a light may still be coming on, and a symbol be loading.
       await expect.poll(() => cutOffOn(page)).toEqual([]);
       await expect.poll(() => emptyIconsOn(page)).toEqual([]);
       // The connect window scrolls to what went wrong by itself. Everywhere else, the way on is there at once.

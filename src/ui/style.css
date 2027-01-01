@@ -1,5 +1,6 @@
-/* Every page is a notice that somebody hung on a door: the black rule goes around the one thing to read. Sizes and states
-   are those of Material 3, the colours are our own. More in docs/design.md, under "The look". */
+/* Every page is a notice that somebody hung on a door: a line cut by hand goes around the one thing to read. Behind what is
+   on there is a light, and nowhere else. Sizes and states are those of Material 3, the rest is our own. More in
+   docs/design.md, under "The look". */
 
 @font-face {
   font-family: 'Google Sans Flex';
@@ -14,26 +15,27 @@
 :root {
   color-scheme: light dark;
 
-  --primary: light-dark(#1c4c5b, #a0cedf);
-  --on-primary: light-dark(#fff, #003543);
+  --primary: light-dark(#1d1c1b, #ebe9e6);
+  --on-primary: light-dark(#f1f0ee, #191919);
   --secondary: light-dark(#6a5c45, #d7c4a8);
   --secondary-container: light-dark(#f3e0c3, #52452f);
   --on-secondary-container: light-dark(#52452f, #f3e0c3);
-  --surface: light-dark(#f9f9fa, #121415);
-  --surface-container-lowest: light-dark(#fff, #0c0e0f);
-  --surface-container: light-dark(#eeeeef, #1e2021);
-  --surface-container-highest: light-dark(#e2e2e3, #333536);
-  --on-surface: light-dark(#1a1c1d, #e2e2e3);
-  --on-surface-variant: light-dark(#42484a, #c2c7ca);
-  --outline: light-dark(#72787a, #8c9194);
-  --outline-variant: light-dark(#c2c7ca, #42484a);
+  --surface: light-dark(#f1f0ee, #191919);
+  --surface-container: light-dark(#e6e4e1, #242423);
+  --surface-container-highest: light-dark(#d9d6d2, #343331);
+  --on-surface: light-dark(#1d1c1b, #ebe9e6);
+  --on-surface-variant: light-dark(#55524f, #b3b0ac);
+  --outline: light-dark(#7a7672, #8f8b86);
+  --outline-variant: light-dark(#c4c0bb, #474543);
 
-  /* Red is for a camera or microphone that is on in a call. Not for errors, and not for a setting in the lobby. */
-  --live: light-dark(#c22e1a, #d13a24);
-  --on-live: #fff;
+  /* What is cut by hand. The light is for a camera or microphone that is on in a call, and lines are paler or darker where
+     they cross it. Not for errors, and not for a setting in the lobby. */
+  --line: light-dark(#6a6764, #9c9a97);
+  --live: light-dark(#dc6047, #d2553e);
+  --lit: light-dark(#651d10, #f9dcd4);
 
-  /* An unlit window. By night it is darker than Material has it, so that a lit one beside it keeps 3:1. */
-  --window: light-dark(#e2e2e3, #1e2021);
+  /* Around a notice. brand/things.ts draws it, and `bun scripts/images.ts` puts it here. */
+  --frame: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><path fill='%236a6764' fill-rule='evenodd' d='M6.2 18.6q-.1-2.5 .3-4.9q.4-2.3 1.8-4q1.5-1.7 3.6-2.4q2.2-.6 4.6-.6q2.5 .1 5.1 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.2 5.2-.3q2.6-.1 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6-.1 5.2-.1q2.7-.1 5.3-.1q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2 0q2.6-.1 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.2q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6-.1 5.1-.1q2.5 0 4.7 .4q2.2 .4 3.8 1.8q1.6 1.4 2.1 3.6q.6 2.3 .6 4.8q0 2.5 0 5.1q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 -.2 5.2q-.2 2.6 -.2 5.2q-.1 2.6 0 5.2q0 2.7 0 5.3q.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 0 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 .2 5.2q.1 2.6 .1 5.2q.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 .1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.1 4.9q-.1 2.4 -.7 4.3q-.7 1.9 -2.3 3q-1.5 1.1 -3.7 1.4q-2.2 .3 -4.8 .3q-2.5 .1 -5.1 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 .2 -5.2 .3q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.4q-2.6-.2 -5.2-.1q-2.6 0 -5.2 .2q-2.6 .1 -5.2 0q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.3-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .3q-2.6 .2 -5.2 .3q-2.6 .1 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.1q-2.5-.1 -4.8-.4q-2.3-.2 -4-1q-1.6-.9 -2.4-2.6q-.8-1.7 -1.1-4q-.2-2.2 -.3-4.8q-.1-2.5 -.1-5.1q-.1-2.6 -.1-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 -.2-5.2q-.1-2.6 -.2-5.2q-.1-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.2-2.6 -.3-5.2q-.2-2.6 -.2-5.2q.1-2.6 .2-5.3q.1-2.6 .1-5.2q-.1-2.6 -.2-5.2q-.2-2.6 -.2-5.2q-.1-2.6 -.1-5.2q.1-2.6 .1-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 .1-5.2q.1-2.6 .2-5.2q0-2.6 -.1-5.2q-.1-2.6 -.2-5.2zM2.3 18.5q0 2.7 0 5.3q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 .1 5.2q0 2.7 .1 5.3q0 2.6 0 5.2q-.1 2.6 -.1 5.2q0 2.6 .1 5.2q.2 2.6 .3 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q.1 2.6 .1 5.2q0 2.6 .1 5.2q0 2.7 .3 5.4q.3 2.8 1.7 5.4q1.4 2.7 4 4q2.7 1.3 5.4 1.6q2.8 .3 5.4 .5q2.7 .1 5.3 .1q2.6 .1 5.2 .2q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.1 5.2-.1q2.6 .1 5.2 .3q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6 0 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2-.1q2.6-.1 5.2-.3q2.6-.2 5.2-.2q2.6-.1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.2q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.7 0 5.3 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6-.1 5.3-.1q2.6 0 5.4-.4q2.8-.3 5.2-2q2.5-1.6 3.8-4.3q1.3-2.7 1.4-5.5q.2-2.8 .1-5.4q-.1-2.6 -.1-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 -.1-5.2q0-2.6 .1-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.3q0-2.6 0-5.2q-.1-2.6 -.2-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .2-5.2q.2-2.6 .3-5.2q.1-2.6 .2-5.2q0-2.6 .1-5.2q0-2.6 .2-5.2q.1-2.6 .3-5.2q.2-2.6 .2-5.2q0-2.6 -.1-5.4q-.1-2.7 -1-5.6q-.8-3 -3.1-5.1q-2.3-2.1 -5.2-2.7q-2.9-.7 -5.6-.7q-2.8-.1 -5.4 0q-2.6 0 -5.2 .3q-2.6 .2 -5.2 .4q-2.6 .2 -5.2 .2q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.3 -5.2-.4q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6-.1 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.3 .1q-2.6 0 -5.2-.1q-2.6-.2 -5.2-.2q-2.6-.1 -5.2 0q-2.6 .1 -5.2 .2q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .2 -5.2 .2q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 .1q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.4-.2q-2.8 0 -5.8 .9q-3 1 -5 3.6q-2.1 2.5 -2.6 5.5q-.6 3 -.5 5.7z'/></svg>");
 
   /* 600 where Material has 500: many system fonts show anything below that as 400, such as those for Hindi and Japanese. */
   --font: 'Google Sans Flex', system-ui, sans-serif;
@@ -50,6 +52,13 @@
   --corner-large: 1rem;
   --effects-fast: 150ms cubic-bezier(0.31, 0.94, 0.34, 1);
   --spatial-fast: 350ms cubic-bezier(0.27, 1.06, 0.18, 1);
+}
+
+/* A picture cannot use the colours above, so there are two. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --frame: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><path fill='%239c9a97' fill-rule='evenodd' d='M6.2 18.6q-.1-2.5 .3-4.9q.4-2.3 1.8-4q1.5-1.7 3.6-2.4q2.2-.6 4.6-.6q2.5 .1 5.1 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.2 5.2-.3q2.6-.1 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6-.1 5.2-.1q2.7-.1 5.3-.1q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2 0q2.6-.1 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.2q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6-.1 5.1-.1q2.5 0 4.7 .4q2.2 .4 3.8 1.8q1.6 1.4 2.1 3.6q.6 2.3 .6 4.8q0 2.5 0 5.1q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 -.2 5.2q-.2 2.6 -.2 5.2q-.1 2.6 0 5.2q0 2.7 0 5.3q.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 0 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 .2 5.2q.1 2.6 .1 5.2q.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 .1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.1 4.9q-.1 2.4 -.7 4.3q-.7 1.9 -2.3 3q-1.5 1.1 -3.7 1.4q-2.2 .3 -4.8 .3q-2.5 .1 -5.1 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 .2 -5.2 .3q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.4q-2.6-.2 -5.2-.1q-2.6 0 -5.2 .2q-2.6 .1 -5.2 0q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.3-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .3q-2.6 .2 -5.2 .3q-2.6 .1 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.1q-2.5-.1 -4.8-.4q-2.3-.2 -4-1q-1.6-.9 -2.4-2.6q-.8-1.7 -1.1-4q-.2-2.2 -.3-4.8q-.1-2.5 -.1-5.1q-.1-2.6 -.1-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 -.2-5.2q-.1-2.6 -.2-5.2q-.1-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.2-2.6 -.3-5.2q-.2-2.6 -.2-5.2q.1-2.6 .2-5.3q.1-2.6 .1-5.2q-.1-2.6 -.2-5.2q-.2-2.6 -.2-5.2q-.1-2.6 -.1-5.2q.1-2.6 .1-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 .1-5.2q.1-2.6 .2-5.2q0-2.6 -.1-5.2q-.1-2.6 -.2-5.2zM2.3 18.5q0 2.7 0 5.3q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 .1 5.2q0 2.7 .1 5.3q0 2.6 0 5.2q-.1 2.6 -.1 5.2q0 2.6 .1 5.2q.2 2.6 .3 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q.1 2.6 .1 5.2q0 2.6 .1 5.2q0 2.7 .3 5.4q.3 2.8 1.7 5.4q1.4 2.7 4 4q2.7 1.3 5.4 1.6q2.8 .3 5.4 .5q2.7 .1 5.3 .1q2.6 .1 5.2 .2q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.1 5.2-.1q2.6 .1 5.2 .3q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6 0 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2-.1q2.6-.1 5.2-.3q2.6-.2 5.2-.2q2.6-.1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.2q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.7 0 5.3 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6-.1 5.3-.1q2.6 0 5.4-.4q2.8-.3 5.2-2q2.5-1.6 3.8-4.3q1.3-2.7 1.4-5.5q.2-2.8 .1-5.4q-.1-2.6 -.1-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 -.1-5.2q0-2.6 .1-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.3q0-2.6 0-5.2q-.1-2.6 -.2-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .2-5.2q.2-2.6 .3-5.2q.1-2.6 .2-5.2q0-2.6 .1-5.2q0-2.6 .2-5.2q.1-2.6 .3-5.2q.2-2.6 .2-5.2q0-2.6 -.1-5.4q-.1-2.7 -1-5.6q-.8-3 -3.1-5.1q-2.3-2.1 -5.2-2.7q-2.9-.7 -5.6-.7q-2.8-.1 -5.4 0q-2.6 0 -5.2 .3q-2.6 .2 -5.2 .4q-2.6 .2 -5.2 .2q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.3 -5.2-.4q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6-.1 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.3 .1q-2.6 0 -5.2-.1q-2.6-.2 -5.2-.2q-2.6-.1 -5.2 0q-2.6 .1 -5.2 .2q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .2 -5.2 .2q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 .1q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.4-.2q-2.8 0 -5.8 .9q-3 1 -5 3.6q-2.1 2.5 -2.6 5.5q-.6 3 -.5 5.7z'/></svg>");
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -84,7 +93,6 @@ main,
 section,
 form,
 .card,
-.lamp,
 .results li {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -150,7 +158,7 @@ p:empty {
   position: absolute;
 }
 
-/* For screen readers, where everybody else has a picture. */
+/* For screen readers, where everybody else sees it elsewhere. */
 .spoken {
   position: absolute;
   inset: 0;
@@ -163,6 +171,13 @@ p:empty {
   inline-size: 1.25rem;
   block-size: 1.25rem;
   fill: currentcolor;
+}
+
+/* What the build draws for others to use. */
+.things {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
 }
 
 .directional:dir(rtl) {
@@ -186,16 +201,19 @@ p:empty {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
-  margin: 5px;
-  padding: 0.875rem 1rem;
-  border: 2px solid var(--on-surface);
-  border-radius: 7px;
-  background: var(--surface-container-lowest);
-  box-shadow:
-    0 0 0 4px var(--surface-container-lowest),
-    0 0 0 5px var(--outline-variant);
+  padding: 1.125rem 1.25rem;
   text-align: center;
   text-wrap: balance;
+}
+
+/* One picture, cut in nine: the corners keep their size, and the edges stretch. */
+.notice::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid;
+  border-image: var(--frame) 16 / 1rem;
+  pointer-events: none;
 }
 
 .notice :is(h1, h2) {
@@ -212,120 +230,67 @@ p:empty {
   font-size: 1.125rem;
 }
 
-/* ---- The two windows. Behind each, a red leaf slides like the one in the lock of a lavatory door. ---- */
+/* ---- The camera and the microphone. Behind one that is on, a light comes on. ---- */
 
-.windows {
+.devices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  margin: 0.5rem -0.375rem -0.25rem;
+  gap: 0.5rem;
+  margin-block-start: 0.25rem;
   padding: 0;
   list-style: none;
 }
 
-/* Below the windows and not above, or they would jump at the moment when a leaf slides. */
-.windows + p:not(:empty) {
+/* Below them and not above, or they would jump at the moment when a light comes on. */
+.devices + p:not(:empty) {
   margin-block-start: 0.5rem;
 }
 
-.lamp + .lamp {
+.device {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.device + .device {
   margin-block-start: 0;
 }
 
-.lamp {
-  grid-template-rows: auto 1fr;
-  gap: 0.25rem;
-}
-
-.window {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  min-block-size: 5.25rem;
-  border-radius: var(--corner-extra-small);
-  background: var(--window);
-  transition: border-radius var(--spatial-fast);
-}
-
-.lamp:first-child .window {
-  border-start-start-radius: var(--corner-large);
-  border-end-start-radius: var(--corner-large);
-}
-
-.lamp:last-child .window {
-  border-start-end-radius: var(--corner-large);
-  border-end-end-radius: var(--corner-large);
-}
-
-.lamp[data-live] .window {
-  border-radius: var(--corner-large);
-}
-
-.face,
-.leaf {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.5rem 0.25rem;
+/* Not known is not off: a line in pieces instead of one that is crossed out, and other words. */
+.device b {
   font: var(--title-medium);
   line-height: 1.25rem;
   hyphens: auto;
 }
 
-.window .icon {
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
+.drawing {
+  overflow: visible;
+  block-size: 5.5rem;
+  margin-block-end: 0.25rem;
+  fill: var(--line);
 }
 
-.face {
-  position: relative;
-  color: var(--on-surface-variant);
-}
-
-/* Not known is not off: dashes, hatching, a question mark and other words, so that no single sign has to do it. */
-.window:has([data-device='unknown'])::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 2px dashed var(--outline);
-  border-radius: inherit;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--outline-variant) 0 1.5px,
-    var(--surface-container-lowest) 1.5px 8px
-  );
-}
-
-.face[data-device='unknown'] {
-  place-self: center;
-  margin: 0.375rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--corner-small);
-  background: var(--surface-container-lowest);
-  color: var(--on-surface);
-}
-
-.leaf {
-  position: absolute;
-  inset: 0;
+.light {
+  fill: var(--live);
+  opacity: 0;
+  scale: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
   visibility: hidden;
-  background: var(--live);
-  color: var(--on-live);
-  translate: -101%;
   transition:
-    translate var(--spatial-fast),
+    opacity var(--effects-fast),
+    scale var(--spatial-fast),
     visibility var(--spatial-fast);
 }
 
-.leaf:dir(rtl) {
-  translate: 101%;
+.light .lines {
+  fill: var(--lit);
 }
 
-.lamp[data-live] .leaf {
+.device[data-live] .light {
+  opacity: 1;
+  scale: none;
   visibility: visible;
-  translate: none;
 }
 
 /* ---- Buttons ---- */
@@ -348,7 +313,7 @@ p:empty {
   gap: 0.5rem;
   min-block-size: 2.5rem;
   padding: 0.5rem 1rem;
-  border-radius: 1.25rem;
+  border-radius: var(--corner-medium);
   text-align: center;
   text-wrap: balance;
   text-decoration: none;
@@ -602,7 +567,7 @@ summary {
   min-block-size: 2.5rem;
   margin-inline-start: -1rem;
   padding: 0.5rem 1rem;
-  border-radius: 1.25rem;
+  border-radius: var(--corner-medium);
   color: var(--primary);
   font: var(--label-large);
   cursor: pointer;
@@ -746,7 +711,7 @@ details > :not(summary) {
 }
 
 .connect .address {
-  padding-block: 0.5rem;
+  padding-block: 0.625rem;
 }
 
 .connect .note {
@@ -887,15 +852,25 @@ details > :not(summary) {
 /* ---- Colours of one's own, such as Windows' high contrast. They take away backgrounds, so lines have to do it. ---- */
 
 @media (forced-colors: active) {
-  .window,
   .card,
   .answers button {
     border: 1px solid;
   }
 
-  .leaf {
-    border: 4px solid;
-    border-radius: inherit;
+  .notice::after {
+    border: 2px solid;
+  }
+
+  .drawing {
+    fill: CanvasText;
+  }
+
+  .light {
+    fill: Highlight;
+  }
+
+  .light .lines {
+    fill: HighlightText;
   }
 
   .switch input::before {

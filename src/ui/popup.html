@@ -18,34 +18,28 @@
     <main id="content" hidden>
       <div id="reading" class="notice" role="status">
         <h1 id="title" tabindex="-1"></h1>
-        <ul class="windows">
-          <li id="camera" class="lamp">
+        <ul class="devices">
+          <li id="camera" class="device">
+            <svg class="drawing" viewBox="0 0 300 330" aria-hidden="true">
+              <use class="lines" />
+              <g class="light">
+                <use href="#thing-camera-light" />
+                <use class="lines" href="#thing-camera-on" clip-path="url(#thing-camera-lit)" />
+              </g>
+            </svg>
             <span class="quiet" data-i18n="camera"></span>
-            <div class="window">
-              <span class="spoken"></span>
-              <div class="face" aria-hidden="true">
-                <svg class="icon"><use /></svg>
-                <span></span>
-              </div>
-              <div class="leaf" aria-hidden="true">
-                <svg class="icon"><use href="#symbol-videocam-fill" /></svg>
-                <span></span>
-              </div>
-            </div>
+            <b></b>
           </li>
-          <li id="mic" class="lamp">
+          <li id="mic" class="device">
+            <svg class="drawing" viewBox="0 0 300 330" aria-hidden="true">
+              <use class="lines" />
+              <g class="light">
+                <use href="#thing-mic-light" />
+                <use class="lines" href="#thing-mic-on" clip-path="url(#thing-mic-lit)" />
+              </g>
+            </svg>
             <span class="quiet" data-i18n="mic"></span>
-            <div class="window">
-              <span class="spoken"></span>
-              <div class="face" aria-hidden="true">
-                <svg class="icon"><use /></svg>
-                <span></span>
-              </div>
-              <div class="leaf" aria-hidden="true">
-                <svg class="icon"><use href="#symbol-mic-fill" /></svg>
-                <span></span>
-              </div>
-            </div>
+            <b></b>
           </li>
         </ul>
         <p id="detail" class="quiet"></p>

@@ -1,6 +1,7 @@
 ---
 import type { Texts } from '../languages';
 import { REPOSITORY, STORE } from '../site';
+import Lamp from './Lamp.astro';
 
 interface Props {
   texts: Texts['last'];
@@ -10,17 +11,11 @@ const { texts } = Astro.props;
 ---
 
 <section class="scene last" aria-labelledby="last">
-  <div class="frame">
-    <div class="door">
-      <h2 id="last">{texts.title}</h2>
-      <a class="button" href={STORE ?? `${REPOSITORY}#set-it-up`}>
-        {STORE ? texts.in_store : texts.not_in_store}
-      </a>
-    </div>
+  <div class="door">
+    <h2 id="last">{texts.title}</h2>
+    <a class="button" href={STORE ?? `${REPOSITORY}#set-it-up`}>
+      {STORE ? texts.in_store : texts.not_in_store}
+    </a>
   </div>
-  <div class="hall" aria-hidden="true">
-    <svg class="lamp" viewBox="0 0 250 460">
-      <use href="#lamp"></use>
-    </svg>
-  </div>
+  <Lamp name="last" />
 </section>
