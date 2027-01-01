@@ -1,6 +1,6 @@
-import { FILES, MEET_MATCH, type Broadcast, type Device, type Status } from '../shared/contract';
+import { FILES, MEET_MATCH, type Broadcast, type Status } from '../shared/contract';
 import { sentences, t } from '../shared/words';
-import { apart, ask, draw, element, fillPage, openCheck, say, write } from './page';
+import { apart, ask, element, fillPage, openCheck, say, write } from './page';
 import { loadSettings, saveSettings } from './settings';
 import { describeDelivery, describeStatus, sayWhen, type DeviceView } from './wording';
 
@@ -13,8 +13,8 @@ function render(status: Status): void {
   const view = describeStatus(status);
   element('title').textContent = view.title;
   element('detail').textContent = view.detail;
-  renderLamp('camera', view.camera);
-  renderLamp('mic', view.mic);
+  renderDevice('camera', view.camera);
+  renderDevice('mic', view.mic);
 
   const { configured, trying } = status;
   const reads = configured || trying;
@@ -32,25 +32,12 @@ function render(status: Status): void {
   element('content').hidden = false;
 }
 
-/** What the two windows show while they are not lit. */
-const SYMBOLS: Record<'camera' | 'mic', Record<Device, string>> = {
-  camera: { on: 'videocam', off: 'videocam_off', unknown: 'help' },
-  mic: { on: 'mic', off: 'mic_off', unknown: 'help' },
-};
-
-/**
- * Draws on the side that is meant. The other one keeps what it shows, because it is seen until the leaf has passed. So
- * screen readers get neither side, but the word alone, which is right at once.
- */
-function renderLamp(name: 'camera' | 'mic', { device, live, text }: DeviceView): void {
-  const lamp = element(name);
-  lamp.querySelector('.spoken')!.textContent = text;
-  lamp.toggleAttribute('data-live', live);
-  const side = lamp.querySelector<HTMLElement>(live ? '.leaf' : '.face')!;
-  side.querySelector('span')!.textContent = text;
-  if (live) return;
-  side.dataset.device = device;
-  draw(side, SYMBOLS[name][device]);
+/** Draws it as it is now. The light has lines of its own, which stay until it is out. */
+function renderDevice(name: 'camera' | 'mic', { device, live, text }: DeviceView): void {
+  const shown = element(name);
+  shown.toggleAttribute('data-live', live);
+  shown.querySelector('.lines')!.setAttribute('href', `#thing-${name}-${device}`);
+  shown.querySelector('b')!.textContent = text;
 }
 
 function renderDelivery(status: Status): void {

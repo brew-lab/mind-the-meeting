@@ -367,7 +367,7 @@ test.describe('the page behind the invitation', () => {
       return `'sha256-${createHash('sha256').update(inside).digest('base64')}'`;
     };
     const policy =
-      "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
+      "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; img-src data:; " +
       `script-src ${seal('script')}; style-src ${seal('style')}`;
     const page = await context.newPage();
     const complaints: string[] = [];

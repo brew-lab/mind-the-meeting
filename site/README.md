@@ -20,7 +20,9 @@ above, `bun run test:site` runs every check of the website, and `bun run check` 
 Every word is in `src/texts/en.json`, also those for screen readers and search engines. `**bold**` and names such as `$NAME$` work as
 they do in the extension's texts. A no-break space (`\u00a0`) keeps two words on one line.
 
-The extension's window on the page is a drawing, but its words are those in `src/_locales` of the extension. Compare its look with the
+The door, the lamp and everything else that is drawn come from `brand/things.ts`.
+
+The extension's window on the page is a drawing too, but its words are those in `src/_locales` of the extension. Compare its look with the
 popup after a change there.
 
 These sentences get old:

@@ -123,7 +123,10 @@ describe.each(['production', 'pseudo', 'other-store'] as const)('the build "%s"'
       // The stylesheet, and the font in it, which has to be the one that the page asks for in advance.
       const [sheet, font] = ['stylesheet', 'preload'].map((rel) => links(page, rel));
       const css = readFileSync(file(mode, sheet![0]!.attributes.href!), 'utf8');
-      const inside = [...css.matchAll(/url\(["']?([^"')]+)|@import/g)].map(([, to]) => to);
+      const all = [...css.matchAll(/url\((?:"([^"]+)"|'([^']+)'|([^)]+))\)|@import/g)];
+      const inside = all
+        .map(([, one, two, three]) => one ?? two ?? three)
+        .filter((to) => !to?.startsWith('data:'));
       expect(inside).toEqual(font!.map(({ attributes }) => attributes.href));
     }
   });

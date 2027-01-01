@@ -15,33 +15,30 @@
 :root {
   color-scheme: light dark;
 
-  --primary: light-dark(#1c4c5b, #a0cedf);
-  --on-primary: light-dark(#fff, #003543);
+  --primary: light-dark(#1d1c1b, #ebe9e6);
+  --on-primary: light-dark(#f1f0ee, #191919);
   --secondary: light-dark(#6a5c45, #d7c4a8);
-  --surface: light-dark(#f9f9fa, #121415);
-  --on-surface: light-dark(#1a1c1d, #e2e2e3);
-  --on-surface-variant: light-dark(#42484a, #c2c7ca);
-  --outline-variant: light-dark(#c2c7ca, #42484a);
+  --surface: light-dark(#f1f0ee, #191919);
+  --surface-container: light-dark(#e6e4e1, #242423);
+  --on-surface: light-dark(#1d1c1b, #ebe9e6);
+  --on-surface-variant: light-dark(#55524f, #b3b0ac);
+  --outline-variant: light-dark(#c4c0bb, #474543);
 
-  /* Red is for a camera or microphone that is on, and for the lamp that stands for it. Nothing else. */
-  --live: light-dark(#c22e1a, #d13a24);
-  --on-live: #fff;
-  --unlit: light-dark(#fff, #0c0e0f);
-  --plate: light-dark(#fff, #0c0e0f);
-  --window: light-dark(#e2e2e3, #1e2021);
-  --mark: #4a8fa5;
-  --mark-dark: #0c2f3b;
-  --door: light-dark(#1c4c5b, #163d49);
-  --door-light: light-dark(#376474, #2a5867);
-  --door-dark: light-dark(#0c2f3b, #08242d);
-  --on-door: #fff;
-  --wall: light-dark(#e8e8e9, #1e2021);
-  --frame: light-dark(#fff, #333536);
-  --frame-edge: light-dark(#c2c7ca, #0c0e0f);
-  --enamel: light-dark(#fff, #eeeeef);
-  --enamel-ink: #1a1c1d;
-  --brass: light-dark(#d7c4a8, #baa98e);
-  --brass-dark: light-dark(#9f8e75, #84745c);
+  /* What is cut by hand. The light is for a camera or microphone that is on, and for the lamp that stands for it. Nothing
+     else. Lines are paler or darker where they cross it. */
+  --line: light-dark(#6a6764, #9c9a97);
+  --live: light-dark(#dc6047, #d2553e);
+  --lit: light-dark(#651d10, #f9dcd4);
+
+  /* Around a notice. brand/things.ts draws it, and `bun scripts/images.ts` puts it here. */
+  --frame: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><path fill='%236a6764' fill-rule='evenodd' d='M6.2 18.6q-.1-2.5 .3-4.9q.4-2.3 1.8-4q1.5-1.7 3.6-2.4q2.2-.6 4.6-.6q2.5 .1 5.1 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.2 5.2-.3q2.6-.1 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6-.1 5.2-.1q2.7-.1 5.3-.1q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2 0q2.6-.1 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.2q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6-.1 5.1-.1q2.5 0 4.7 .4q2.2 .4 3.8 1.8q1.6 1.4 2.1 3.6q.6 2.3 .6 4.8q0 2.5 0 5.1q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 -.2 5.2q-.2 2.6 -.2 5.2q-.1 2.6 0 5.2q0 2.7 0 5.3q.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 0 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 .2 5.2q.1 2.6 .1 5.2q.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 .1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.1 4.9q-.1 2.4 -.7 4.3q-.7 1.9 -2.3 3q-1.5 1.1 -3.7 1.4q-2.2 .3 -4.8 .3q-2.5 .1 -5.1 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 .2 -5.2 .3q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.4q-2.6-.2 -5.2-.1q-2.6 0 -5.2 .2q-2.6 .1 -5.2 0q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.3-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .3q-2.6 .2 -5.2 .3q-2.6 .1 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.1q-2.5-.1 -4.8-.4q-2.3-.2 -4-1q-1.6-.9 -2.4-2.6q-.8-1.7 -1.1-4q-.2-2.2 -.3-4.8q-.1-2.5 -.1-5.1q-.1-2.6 -.1-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 -.2-5.2q-.1-2.6 -.2-5.2q-.1-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.2-2.6 -.3-5.2q-.2-2.6 -.2-5.2q.1-2.6 .2-5.3q.1-2.6 .1-5.2q-.1-2.6 -.2-5.2q-.2-2.6 -.2-5.2q-.1-2.6 -.1-5.2q.1-2.6 .1-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 .1-5.2q.1-2.6 .2-5.2q0-2.6 -.1-5.2q-.1-2.6 -.2-5.2zM2.3 18.5q0 2.7 0 5.3q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 .1 5.2q0 2.7 .1 5.3q0 2.6 0 5.2q-.1 2.6 -.1 5.2q0 2.6 .1 5.2q.2 2.6 .3 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q.1 2.6 .1 5.2q0 2.6 .1 5.2q0 2.7 .3 5.4q.3 2.8 1.7 5.4q1.4 2.7 4 4q2.7 1.3 5.4 1.6q2.8 .3 5.4 .5q2.7 .1 5.3 .1q2.6 .1 5.2 .2q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.1 5.2-.1q2.6 .1 5.2 .3q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6 0 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2-.1q2.6-.1 5.2-.3q2.6-.2 5.2-.2q2.6-.1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.2q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.7 0 5.3 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6-.1 5.3-.1q2.6 0 5.4-.4q2.8-.3 5.2-2q2.5-1.6 3.8-4.3q1.3-2.7 1.4-5.5q.2-2.8 .1-5.4q-.1-2.6 -.1-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 -.1-5.2q0-2.6 .1-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.3q0-2.6 0-5.2q-.1-2.6 -.2-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .2-5.2q.2-2.6 .3-5.2q.1-2.6 .2-5.2q0-2.6 .1-5.2q0-2.6 .2-5.2q.1-2.6 .3-5.2q.2-2.6 .2-5.2q0-2.6 -.1-5.4q-.1-2.7 -1-5.6q-.8-3 -3.1-5.1q-2.3-2.1 -5.2-2.7q-2.9-.7 -5.6-.7q-2.8-.1 -5.4 0q-2.6 0 -5.2 .3q-2.6 .2 -5.2 .4q-2.6 .2 -5.2 .2q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.3 -5.2-.4q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6-.1 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.3 .1q-2.6 0 -5.2-.1q-2.6-.2 -5.2-.2q-2.6-.1 -5.2 0q-2.6 .1 -5.2 .2q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .2 -5.2 .2q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 .1q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.4-.2q-2.8 0 -5.8 .9q-3 1 -5 3.6q-2.1 2.5 -2.6 5.5q-.6 3 -.5 5.7z'/></svg>");
+}
+
+/* A picture cannot use the colours above, so there are two. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --frame: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><path fill='%239c9a97' fill-rule='evenodd' d='M6.2 18.6q-.1-2.5 .3-4.9q.4-2.3 1.8-4q1.5-1.7 3.6-2.4q2.2-.6 4.6-.6q2.5 .1 5.1 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.2 5.2-.3q2.6-.1 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6-.1 5.2-.1q2.7-.1 5.3-.1q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2 0q2.6 0 5.2-.1q2.6 0 5.2 0q2.6-.1 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.2 5.2-.2q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6-.1 5.1-.1q2.5 0 4.7 .4q2.2 .4 3.8 1.8q1.6 1.4 2.1 3.6q.6 2.3 .6 4.8q0 2.5 0 5.1q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 0 5.2q0 2.6 0 5.2q-.1 2.6 -.2 5.2q-.2 2.6 -.2 5.2q-.1 2.6 0 5.2q0 2.7 0 5.3q.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 0 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 .2 5.2q.1 2.6 .1 5.2q.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 .1 5.2q.1 2.6 .1 5.2q.1 2.6 .1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q-.1 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 -.1 4.9q-.1 2.4 -.7 4.3q-.7 1.9 -2.3 3q-1.5 1.1 -3.7 1.4q-2.2 .3 -4.8 .3q-2.5 .1 -5.1 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 .2 -5.2 .3q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.4q-2.6-.2 -5.2-.1q-2.6 0 -5.2 .2q-2.6 .1 -5.2 0q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.3-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 .3q-2.6 .2 -5.2 .3q-2.6 .1 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2 0q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 0 -5.2-.1q-2.5-.1 -4.8-.4q-2.3-.2 -4-1q-1.6-.9 -2.4-2.6q-.8-1.7 -1.1-4q-.2-2.2 -.3-4.8q-.1-2.5 -.1-5.1q-.1-2.6 -.1-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 -.2-5.2q-.1-2.6 -.2-5.2q-.1-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.2-2.6 -.3-5.2q-.2-2.6 -.2-5.2q.1-2.6 .2-5.3q.1-2.6 .1-5.2q-.1-2.6 -.2-5.2q-.2-2.6 -.2-5.2q-.1-2.6 -.1-5.2q.1-2.6 .1-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.2q.1-2.6 .1-5.2q0-2.6 .1-5.2q.1-2.6 .2-5.2q0-2.6 -.1-5.2q-.1-2.6 -.2-5.2zM2.3 18.5q0 2.7 0 5.3q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.1 5.2q0 2.6 0 5.2q.1 2.6 .2 5.2q0 2.6 .1 5.2q0 2.6 0 5.2q0 2.6 0 5.2q0 2.6 .1 5.2q0 2.7 .1 5.3q0 2.6 0 5.2q-.1 2.6 -.1 5.2q0 2.6 .1 5.2q.2 2.6 .3 5.2q.1 2.6 .2 5.2q0 2.6 0 5.2q0 2.6 -.1 5.2q0 2.6 -.2 5.2q-.1 2.6 -.2 5.2q0 2.6 0 5.2q.1 2.6 .1 5.2q0 2.6 .1 5.2q0 2.7 .3 5.4q.3 2.8 1.7 5.4q1.4 2.7 4 4q2.7 1.3 5.4 1.6q2.8 .3 5.4 .5q2.7 .1 5.3 .1q2.6 .1 5.2 .2q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6-.1 5.2-.1q2.6 0 5.2 0q2.6 .1 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6-.1 5.2-.1q2.6 .1 5.2 .3q2.6 .1 5.2 .1q2.6 .1 5.2 0q2.6 0 5.2 0q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2-.1q2.6-.1 5.2-.2q2.6 0 5.2 0q2.6 .1 5.2 .2q2.6 .1 5.2-.1q2.6-.1 5.2-.3q2.6-.2 5.2-.2q2.6-.1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2-.2q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.6-.1 5.2-.1q2.7 0 5.3 0q2.6 .1 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6-.1 5.2-.1q2.6 .1 5.2 .1q2.6 .1 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 0 5.2 .1q2.6 .1 5.2 .1q2.6 .1 5.2 .2q2.6 0 5.2 .1q2.6 0 5.2 0q2.6 0 5.2 0q2.6 .1 5.2 0q2.6 0 5.2-.1q2.6 0 5.2-.1q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6 0 5.2-.2q2.6-.1 5.2-.2q2.6-.1 5.3-.1q2.6 0 5.4-.4q2.8-.3 5.2-2q2.5-1.6 3.8-4.3q1.3-2.7 1.4-5.5q.2-2.8 .1-5.4q-.1-2.6 -.1-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 -.1-5.2q0-2.6 .1-5.2q0-2.6 0-5.2q-.1-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .1-5.2q.1-2.6 0-5.2q-.1-2.6 -.2-5.2q-.1-2.6 -.1-5.2q0-2.6 .1-5.3q0-2.6 0-5.2q-.1-2.6 -.2-5.2q0-2.6 -.1-5.2q0-2.6 0-5.2q0-2.6 0-5.2q.1-2.6 .2-5.2q.2-2.6 .3-5.2q.1-2.6 .2-5.2q0-2.6 .1-5.2q0-2.6 .2-5.2q.1-2.6 .3-5.2q.2-2.6 .2-5.2q0-2.6 -.1-5.4q-.1-2.7 -1-5.6q-.8-3 -3.1-5.1q-2.3-2.1 -5.2-2.7q-2.9-.7 -5.6-.7q-2.8-.1 -5.4 0q-2.6 0 -5.2 .3q-2.6 .2 -5.2 .4q-2.6 .2 -5.2 .2q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6-.1 -5.2-.3q-2.6-.3 -5.2-.4q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6-.1 -5.2 0q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.2 .1q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .1 -5.3 .1q-2.6 0 -5.2-.1q-2.6-.2 -5.2-.2q-2.6-.1 -5.2 0q-2.6 .1 -5.2 .2q-2.6 0 -5.2 .1q-2.6 0 -5.2 .1q-2.6 0 -5.2 0q-2.6-.1 -5.2-.2q-2.6 0 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.2 0q-2.6 0 -5.2 .1q-2.6 .2 -5.2 .2q-2.6 .1 -5.2 0q-2.6 0 -5.2 0q-2.6-.1 -5.2 .1q-2.6 .1 -5.2 .2q-2.6 .1 -5.2 .2q-2.6 0 -5.2 0q-2.6 0 -5.2-.1q-2.6-.1 -5.2-.2q-2.6-.2 -5.2-.2q-2.6-.1 -5.2-.1q-2.6 0 -5.2 0q-2.6-.1 -5.4-.2q-2.8 0 -5.8 .9q-3 1 -5 3.6q-2.1 2.5 -2.6 5.5q-.6 3 -.5 5.7z'/></svg>");
+  }
 }
 
 /* ---- Everywhere -------------------------------------------------------------------------------------------------- */
@@ -143,7 +140,7 @@ section {
   min-block-size: 3.5rem;
   padding: 0.75rem 1.5rem;
   border: 2px solid transparent; /* Seen when the reader's own colours replace ours. */
-  border-radius: 1.75rem;
+  border-radius: 0.875rem;
   background: var(--primary);
   color: var(--on-primary);
   font-weight: 500;
@@ -159,7 +156,7 @@ section {
 }
 
 .button:active {
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
 }
 
 .skip {
@@ -168,8 +165,8 @@ section {
   z-index: 1;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  background: var(--enamel);
-  color: var(--enamel-ink);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .skip:not(:focus) {
@@ -187,7 +184,6 @@ section {
   gap: 0 0.5rem;
   min-block-size: 5rem;
   padding: 0.5rem clamp(0.5rem, 2.5vw, 2rem);
-  background: var(--wall);
 }
 
 .home {
@@ -228,103 +224,113 @@ section {
   text-decoration: underline;
 }
 
+/* ---- What is cut by hand ----------------------------------------------------------------------------------------- */
+
+.lines {
+  fill: var(--line);
+  fill-rule: evenodd;
+}
+
+.light {
+  fill: var(--live);
+}
+
+.light .lines {
+  fill: var(--lit);
+}
+
+/* A line around something. It is one picture, cut in nine: the corners keep their size, and the edges stretch. The line is a
+   quarter as thick as --corner is large. */
+.framed {
+  --corner: 20px;
+
+  position: relative;
+}
+
+:is(.framed, .door)::after,
+.door::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid;
+  border-image: var(--frame) 16 / var(--corner);
+  pointer-events: none;
+}
+
 /* ---- The door, and the hall beside it ---------------------------------------------------------------------------- */
 
 /* We stand close to the door: it goes off the page at the start and at the bottom. Nothing here has a fixed height,
    so the sign and the words may be longer in another language, and the rest moves down. */
 .scene {
-  --strip: clamp(72px, 25.6vw, 100px);
-  --arch: 12px;
-  --stile: 0px;
+  --strip: clamp(84px, 26vw, 120px);
   --table: 96px;
+  --lamp: 1.55; /* How high the lamp is with its light, in widths of the hall. */
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--strip);
   min-block-size: min(100svh - 5rem, 960px);
   overflow: hidden;
-  background: var(--wall);
 }
 
-.frame {
-  padding-block-start: var(--arch);
-  padding-inline-end: var(--arch);
-  border: 0 solid var(--frame-edge);
-  border-block-start-width: 2px;
-  border-inline-end-width: 2px;
-  background: var(--frame);
-}
-
+/* Two lines: the frame, and the door in it. They are further away than the sign. */
 .door {
+  --corner: 30px;
+  --gap: 14px;
+
   position: relative;
   display: grid;
-  grid-template: auto auto minmax(170px, 1fr) / minmax(0, 1fr) var(--stile);
-  block-size: 100%;
-  overflow: hidden;
-  background: var(--door);
-  color: var(--on-door);
-  box-shadow: 0 0 0 3px var(--door-dark);
+  grid-template: auto auto 1fr / minmax(0, 1fr) auto;
+  padding-block: calc(2 * var(--gap) + 6px) 12px;
+  padding-inline: 10px calc(2 * var(--gap) + 2px);
 }
 
-.panel {
-  grid-column: 1;
-  border: 3px solid;
-  border-color: var(--door-dark) var(--door-light) var(--door-light) var(--door-dark);
+.door::before,
+.door::after {
+  inset-block-end: -60px;
+  inset-inline-start: -60px;
+  opacity: 0.4;
 }
 
-.panel.up {
-  grid-row: 1;
-  margin-block-start: 34px;
-}
+.door::before {
+  --corner: 24px;
 
-.panel.low {
-  grid-row: 3;
-  margin-block-end: -40px;
-}
-
-.panel.one {
-  margin-inline: 22px 76px;
-}
-
-.panel.two {
-  display: none;
+  inset-block-start: var(--gap);
+  inset-inline-end: var(--gap);
 }
 
 .handle {
-  grid-area: 3 / 1 / auto / -1;
-  justify-self: end;
-  inline-size: 124px;
-  margin-block: 32px 12px;
-  margin-inline-end: 10px;
+  grid-area: 3 / 2;
+  align-self: start;
+  inline-size: 76px;
 }
 
-[dir='rtl'] :is(.handle, .doors svg) {
+[dir='rtl'] :is(.handle, .doors svg, .lamp) {
   scale: -1 1;
 }
 
 .hall {
   position: relative;
-  overflow: hidden;
 }
 
-/* The table stands so that the lamp is in the first screen, also when the sign is tall and the door goes on below. */
+/* The table stands so that the lamp is in the first screen, also when the sign is tall and the door goes on below. On a phone,
+   the lamp is a little wider than the hall, and its light falls on the door. */
 .lamp {
   position: absolute;
-  inset-inline-start: 0;
+  inset-inline-start: -14%;
   inset-block-end: min(
-    100% - 1.3 * var(--strip),
+    100% - var(--lamp) * var(--strip),
     max(var(--table), 100% - 100svh + 5rem + var(--table))
   );
-  inline-size: 116%;
+  inline-size: 128%;
   overflow: visible;
 }
 
 .words {
-  position: relative;
-  grid-area: 2 / 1;
+  grid-area: 2 / 1 / auto / -1;
   display: grid;
   gap: 1.25rem;
   justify-items: center;
-  padding: 1.75rem 16px 2.25rem;
+  padding: 1.75rem 6px 2rem;
   text-align: center;
 }
 
@@ -335,6 +341,7 @@ section {
 
 .words .note {
   text-wrap: balance;
+  color: var(--on-surface-variant);
   font-size: 0.9375rem;
 }
 
@@ -345,77 +352,31 @@ section {
   }
 }
 
-.scene .button {
-  background: var(--enamel);
-  color: var(--enamel-ink);
-}
-
-.scene .button:hover {
-  background: color-mix(in srgb, var(--enamel-ink) 10%, var(--enamel));
-}
-
-.scene :focus-visible {
-  outline-color: var(--brass);
-}
-
 /* ---- The sign ---------------------------------------------------------------------------------------------------- */
 
-.sign {
-  position: relative;
-  grid-area: 1 / 1;
-  justify-self: center;
-  inline-size: calc(100% - 20px);
-  margin-block-start: 18px;
+.scene .sign {
+  grid-area: 1 / 1 / auto / -1;
 }
 
 .cord {
-  inline-size: 100%;
-  block-size: 46px;
-  margin-block-end: -2px;
-}
-
-/* The nail. */
-.sign::before {
-  content: '';
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline: 0;
-  inline-size: 14px;
-  block-size: 14px;
+  inline-size: 52%;
+  margin-block-end: -5px; /* Its ends are behind the sign's upper edge. */
   margin-inline: auto;
-  border-radius: 50%;
-  background: var(--brass);
-  box-shadow: 0 3px 0 var(--door-dark);
-}
-
-.plate {
-  container-type: inline-size;
-  position: relative;
-  padding: 18px;
-  border-radius: 10px;
-  background: var(--enamel);
-  color: var(--enamel-ink);
-  box-shadow: 0 5px 0 var(--door-dark);
-}
-
-/* The black rule. It marks the one thing to read. */
-.plate::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border: 3px solid;
-  border-radius: 4px;
-  pointer-events: none;
 }
 
 /* The headline finds its own lines, of about the same length. Where the browser can (new versions of Chrome, Edge and
    Brave), each line then grows to the full width, as a signwriter would paint it. There, --smallest is only the size that no
    line is below, so it leaves room for long words. Only a word that may be too long for a line gets a hyphen. No letter-spacing
    here: Chrome then paints hyphens in the wrong place. */
-h1 {
-  --smallest: 12.5cqi;
+.sign {
+  container-type: inline-size;
+}
 
-  font-size: 14.4cqi;
+h1 {
+  --smallest: 9.5cqi;
+
+  padding: 24px 9cqi;
+  font-size: 10cqi;
   line-height: 1;
   text-align: center;
   text-wrap: balance;
@@ -431,17 +392,11 @@ h1 {
 }
 
 /* The lamp comes on once, shortly after the page is there, and stays on. */
-.shade {
-  fill: var(--live);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .shade {
-    animation: shade 0.18s linear 0.9s backwards;
-  }
-
-  .light {
-    animation: light 0.5s cubic-bezier(0.27, 1.06, 0.18, 1) 0.98s backwards;
+  .lamp .light {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: light 0.35s cubic-bezier(0.27, 1.06, 0.18, 1) 0.9s backwards;
   }
 
   .button {
@@ -449,102 +404,73 @@ h1 {
   }
 }
 
-@keyframes shade {
-  from {
-    fill: var(--unlit);
-  }
-}
-
 @keyframes light {
   from {
     opacity: 0;
+    scale: 0.5;
   }
 }
 
 /* A picture, so this does not depend on the size of text. */
 @media (width >= 704px) {
   .scene {
-    --strip: clamp(150px, 19.5vw, 350px);
-    --arch: 32px;
-    --stile: clamp(84px, 11.25vw, 190px);
-    --table: 128px;
+    --strip: clamp(200px, min(32vw, 72svh), 480px);
+    --table: 110px;
+    --lamp: 1.2;
   }
 
   .door {
-    grid-template-rows: auto auto minmax(90px, 1fr);
+    --corner: 44px;
+    --gap: 40px;
+
+    padding-block: calc(2 * var(--gap) - 8px) 20px;
+    padding-inline: clamp(20px, 5vw, 64px) calc(2 * var(--gap) - 4px);
   }
 
-  .panel.up {
-    margin-block-start: 52px;
-  }
-
-  .panel.one {
-    margin-inline: -3px calc(50% + 30px);
-  }
-
-  .panel.two {
-    display: block;
-    margin-inline: calc(50% + 30px) 0;
+  .door::before {
+    --corner: 34px;
   }
 
   /* Beside the words, not under them. */
   .handle {
     grid-row: 2 / -1;
-    inline-size: clamp(124px, 14.8vw, 240px);
-    margin-block-start: 26px;
-    margin-inline-end: clamp(14px, 1.9vw, 32px);
+    inline-size: clamp(96px, 10.5vw, 150px);
+    margin-block-start: 44px;
   }
 
   .lamp {
-    inline-size: 100%;
+    inset-inline-start: 2%;
+    inline-size: 96%;
   }
 
   .words {
-    gap: 1.75rem;
-
-    /* Keeps clear of the handle, at any size of text. */
-    padding: 2.75rem clamp(64px, 6.5vw, 100px) 3rem;
+    grid-column: 1;
+    gap: 1.5rem;
+    align-content: start;
+    padding: 2.25rem 2rem 2.5rem;
   }
 
   .words p {
-    font-size: 1.25rem;
+    font-size: 1.1875rem;
   }
 
   .words .note {
     font-size: 1rem;
   }
 
-  .sign {
-    inline-size: min(100% - 32px, max(700px, 47vw));
-    margin-block-start: 26px;
+  .scene .framed {
+    --corner: 44px;
   }
 
   .cord {
-    block-size: 86px;
-  }
-
-  .sign::before {
-    inset-block-start: 2px;
-    inline-size: 20px;
-    block-size: 20px;
-  }
-
-  .plate {
-    padding: 36px 42px;
-    border-radius: 14px;
-    box-shadow: 0 7px 0 var(--door-dark);
-  }
-
-  .plate::after {
-    inset: 10px;
-    border-width: 4px;
-    border-radius: 6px;
+    margin-block-end: -7px;
   }
 
   h1 {
-    --smallest: 9.5cqi;
+    --smallest: 9cqi;
 
-    font-size: 11.6cqi;
+    padding: 40px 7.5cqi;
+    font-size: 10.5cqi;
     hyphenate-limit-chars: 16 6 6;
   }
 
@@ -555,24 +481,38 @@ h1 {
   }
 }
 
+/* A wide window: the sign does not grow with it for ever. */
+@media (width >= 1400px) {
+  .door {
+    justify-content: end;
+    grid-template-columns: minmax(0, max(46rem, 46vw)) auto;
+  }
+}
+
 /* A low window, as on a small laptop: the button and the note below it stay in sight. */
 @media (width >= 704px) and (height < 780px) {
-  .sign {
-    inline-size: min(100% - 32px, max(600px, 40vw));
-    margin-block-start: 12px;
+  .door {
+    --gap: 24px;
   }
 
-  .cord {
-    block-size: 50px;
+  .scene .sign {
+    grid-column: 1;
+    justify-self: center;
+    inline-size: min(100%, 78svh);
   }
 
-  .plate {
-    padding-block: 26px;
+  .handle {
+    align-self: center;
+    margin-block: 0;
+  }
+
+  h1 {
+    padding-block: 28px;
   }
 
   .words {
-    gap: 1.125rem;
-    padding-block: 1.5rem;
+    gap: 1rem;
+    padding-block: 1.25rem;
   }
 }
 
@@ -595,13 +535,16 @@ h1 {
   inline-size: 100%;
 }
 
-/* The floor, all the way under both. */
+/* The floor, all the way under both: the upper edge of a frame that has no others. */
 .doors::before {
   content: '';
   grid-area: 2 / 1 / auto / -1;
-  block-size: 6px;
+  block-size: 28px;
+  margin-block: -6px -16px;
   margin-inline: clamp(-40px, -4vw, -16px);
-  background: var(--brass-dark);
+  border: 0 solid;
+  border-block-start-width: 1px;
+  border-image: var(--frame) 16 / 28px 0 0;
 }
 
 .doors p {
@@ -631,7 +574,7 @@ h1 {
 
 .setting-up,
 .asking {
-  background: var(--wall);
+  background: var(--surface-container);
 }
 
 .setting-up h2 + p {
@@ -650,23 +593,18 @@ h1 {
   counter-increment: step;
 }
 
-/* A house number: enamel, with two brass screws. */
+/* A house number. */
 .steps li::before {
   content: counter(step);
   display: grid;
   place-content: center;
-  inline-size: 6rem;
+  inline-size: 5.25rem;
   min-block-size: 4rem;
-  margin-block-end: 1.25rem;
-  border-radius: 10px;
-  background:
-    radial-gradient(circle at 12px 50%, var(--brass) 3.5px, transparent 4px),
-    radial-gradient(circle at calc(100% - 12px) 50%, var(--brass) 3.5px, transparent 4px),
-    var(--door);
-  box-shadow: 0 5px 0 var(--door-dark);
-  color: var(--on-door);
+  margin-block-end: 1rem;
+  border: 1px solid;
+  border-image: var(--frame) 16 / 18px;
   font-weight: 700;
-  font-size: 2.25rem;
+  font-size: 1.75rem;
   line-height: 1;
 }
 
@@ -694,7 +632,7 @@ h1 {
   margin-block-start: 0.5rem;
 }
 
-/* The extension's own window: the notice again, with two windows in it. */
+/* The extension's own window. */
 .popup {
   inline-size: 20rem;
   max-inline-size: 100%;
@@ -708,80 +646,46 @@ h1 {
   background: var(--surface);
 }
 
-.notice {
-  position: relative;
-  padding: 19px 17px 17px;
-  border-radius: 12px;
-  background: var(--plate);
-  box-shadow: 0 0 0 1px var(--outline-variant);
+.screen .framed {
+  --corner: 16px;
+
+  padding: 18px 20px;
   font-size: 0.875rem;
   line-height: 1.4;
   text-align: center;
 }
 
-.notice::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 2px solid;
-  border-radius: 7px;
-  pointer-events: none;
-}
-
-.notice .state {
+.screen .state {
   margin: 0;
   font-weight: 700;
   font-size: 1.375rem;
   line-height: 1.3;
 }
 
-.notice ul {
+.screen ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
-  gap: 2px;
-  margin-block-start: 0.75rem;
+  gap: 8px;
+  margin-block-start: 0.25rem;
   color: var(--on-surface-variant);
   list-style: none;
 }
 
-.notice li {
+.screen li {
   display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr);
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
 }
 
-.notice b {
-  display: grid;
-  gap: 2px;
-  place-content: center;
-  justify-items: center;
-  min-block-size: 84px;
-  padding: 8px 4px;
-  border-radius: 4px;
-  background: var(--window);
-  font-weight: 500;
+.screen b {
+  color: var(--on-surface);
   font-size: 1rem;
 }
 
-.notice li:first-child b {
-  border-start-start-radius: 16px;
-  border-end-start-radius: 16px;
-}
-
-.notice li:last-child b {
-  border-start-end-radius: 16px;
-  border-end-end-radius: 16px;
-}
-
-.notice .live b {
-  border-radius: 16px;
-  background: var(--live);
-  color: var(--on-live);
-}
-
-.notice svg {
-  inline-size: 28px;
-  fill: currentcolor;
+.screen svg {
+  block-size: 88px;
+  margin-block-end: 4px;
+  overflow: visible;
 }
 
 .popup figcaption {
@@ -810,60 +714,43 @@ h1 {
   }
 }
 
-/* ---- What it knows: the sign with two windows, as in the mark ---------------------------------------------------- */
+/* ---- What it knows, and what it does not, which is as good as in pieces ------------------------------------------- */
 
-.windows {
-  position: relative;
-  margin-block: 2rem 2.5rem;
-}
-
-.windows .cord {
-  block-size: 86px;
-}
-
-.windows::before {
-  content: '';
-  position: absolute;
-  inset-block-start: 2px;
-  inset-inline: 0;
-  inline-size: 20px;
-  block-size: 20px;
-  margin-inline: auto;
-  border-radius: 50%;
-  background: var(--mark);
-}
-
-.panes {
+.signs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(12px, 2.4vw, 28px);
-  padding: clamp(12px, 2.4vw, 28px);
-  border-radius: 18px;
-  background: var(--mark);
+  gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
+  margin-block: 1.5rem 3rem;
 }
 
-.pane {
-  padding: clamp(18px, 3vw, 36px);
-  border-radius: 8px;
-  background: var(--enamel);
-  color: var(--enamel-ink);
+.signs .sign {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
 }
 
-.pane.dark {
-  background: var(--mark-dark);
-  color: var(--on-door);
+.signs .cord {
+  inline-size: min(52%, 15rem);
 }
 
-.pane li {
+.signs .framed {
+  --corner: 28px;
+
+  padding: clamp(24px, 3vw, 38px) clamp(22px, 3.4vw, 44px);
+}
+
+.signs .sign + .sign .framed::after {
+  mask: repeating-linear-gradient(125deg, #000 0 17px, transparent 0 28px);
+}
+
+.signs li {
   overflow-wrap: anywhere;
 }
 
-.pane ul {
+.signs ul {
   margin-block-start: 0.75rem;
   padding-inline-start: 1.125rem;
 }
 
-.pane li + li {
+.signs li + li {
   margin-block-start: 0.5rem;
 }
 
@@ -872,7 +759,7 @@ h1 {
 }
 
 @media (width >= 44em) {
-  .panes {
+  .signs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -901,20 +788,21 @@ h1 {
 /* ---- Last words, and the footer ---------------------------------------------------------------------------------- */
 
 .last {
-  min-block-size: max(420px, 1.2 * var(--strip) + 110px); /* The whole lamp. */
+  min-block-size: max(420px, 1.25 * var(--strip) + 110px); /* The whole lamp. */
 }
 
-.last .frame {
-  padding-block-start: 0;
-  border-block-start-width: 0;
-}
-
+/* It begins higher up, so there is no frame at the top. */
 .last .door {
   grid-template: none / minmax(0, 1fr);
   gap: 2rem;
   align-content: center;
   justify-items: start;
-  padding: 3.5rem 1rem;
+  padding-block: 3.5rem;
+}
+
+.last .door::before,
+.last .door::after {
+  inset-block-start: -60px;
 }
 
 .last h2 {
@@ -929,8 +817,20 @@ h1 {
 
 /* The floor. The table in the hall stands on it. */
 .bottom {
-  border-block-start: 6px solid var(--brass-dark);
+  position: relative;
+  background: var(--surface);
   font-size: 1rem;
+}
+
+.bottom::before {
+  content: '';
+  position: absolute;
+  inset: -10px 0 auto;
+  block-size: 32px;
+  border: 0 solid;
+  border-block-start-width: 1px;
+  border-image: var(--frame) 16 / 32px 0 0;
+  pointer-events: none;
 }
 
 .bottom .wide {
@@ -971,7 +871,8 @@ h1 {
 @media (width >= 704px) {
   .last .door {
     /* In line with the text of the other sections. */
-    padding-inline: max(clamp(16px, 5vw, 64px), 50vw - 38rem + 64px) 2rem;
+    justify-content: start;
+    padding-inline-start: max(clamp(16px, 5vw, 64px), 50vw - 38rem + 64px);
   }
 }
 
@@ -996,19 +897,20 @@ h1 {
   .skip,
   .top nav,
   .hall,
-  .panel,
   .handle,
   .cord,
   .doors,
   .popup,
-  .sign::before,
-  .windows::before {
+  .door::before,
+  :is(.door, .framed)::after,
+  .bottom::before {
     display: none;
   }
 
   .scene,
   .door,
-  .panes,
+  .signs,
+  .signs .sign,
   .steps,
   .then,
   .columns {
@@ -1021,36 +923,21 @@ h1 {
     display: none;
   }
 
-  .frame,
-  .plate,
-  .plate::after {
-    border: 0;
-    box-shadow: none;
-  }
-
-  .top,
-  .frame,
   .door,
-  .panes,
-  .pane,
-  .pane.dark,
+  .framed,
+  .signs .framed,
   .scene .button {
     padding: 0;
     background: none;
-    box-shadow: none;
     color: #000;
   }
 
-  .sign,
-  .plate {
+  .sign {
     container-type: normal;
-    justify-self: start;
-    inline-size: auto;
-    margin: 0;
-    padding: 0;
   }
 
   h1 {
+    padding: 0;
     font-size: 28pt;
     text-align: start;
     text-fit: none;
@@ -1089,7 +976,7 @@ h1 {
   }
 
   .steps li,
-  .pane,
+  .signs .sign,
   .columns > div {
     margin-block: 0.75rem;
     break-inside: avoid;
@@ -1097,9 +984,7 @@ h1 {
 
   .steps li::before {
     display: inline;
-    background: none;
-    box-shadow: none;
-    color: #000;
+    border: 0;
     font-size: 1.25rem;
   }
 

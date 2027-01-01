@@ -1,0 +1,30 @@
+---
+/** Lines that are cut by hand, and the light behind them when it is on. Lines are paler or darker where they cross it. */
+interface Props {
+  lines: string[];
+  light?: string;
+  /** Names the light, because each needs a name of its own on the page. */
+  name?: string;
+}
+
+const { lines, light, name } = Astro.props;
+---
+
+<g class="lines">
+  {lines.map((d) => (
+    <path {d} />
+  ))}
+</g>
+{light && (
+  <g class="light">
+    <clipPath id={`light-${name}`}>
+      <path d={light} />
+    </clipPath>
+    <path d={light} />
+    <g class="lines" clip-path={`url(#light-${name})`}>
+      {lines.map((d) => (
+        <path {d} />
+      ))}
+    </g>
+  </g>
+)}

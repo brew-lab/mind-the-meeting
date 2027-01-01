@@ -1,4 +1,4 @@
-/* A real screen on the door, with a line beside it or above it. The address says which one is shown. */
+/* A real screen with a line beside it or above it. The address says which one is shown. */
 section {
   display: none;
   box-sizing: border-box;
@@ -9,8 +9,6 @@ section {
   gap: 24px 64px;
   padding: 0 72px;
   overflow: hidden;
-  background: #1c4c5b;
-  color: #fff;
 }
 
 section:target {
@@ -29,7 +27,7 @@ h1 {
 p {
   grid-row: 3;
   margin: 0;
-  color: #d9e6ea;
+  color: #b3b0ac;
   font-size: 24px;
   font-weight: 400;
   line-height: 1.45;
@@ -37,7 +35,7 @@ p {
 }
 
 strong {
-  color: #fff;
+  color: #ebe9e6;
 }
 
 img {
@@ -45,7 +43,6 @@ img {
   grid-column: 2;
   align-self: center;
   border-radius: 14px;
-  box-shadow: 0 9px #0c2f3b;
 }
 
 #start {

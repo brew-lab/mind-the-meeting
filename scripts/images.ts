@@ -6,10 +6,48 @@ import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
+import { PAINT } from '../brand/draw';
+import { lockup, mark, marquee, social, tile } from '../brand/scenes';
+import { framePicture } from '../brand/things';
 
 const root = resolve(import.meta.dir, '..');
 const brand = resolve(root, 'brand');
 const INTEGRATION = 'custom_components/mind_the_meeting/brand';
+
+// ---- What brand/*.ts draws ------------------------------------------------------------------------------------------
+
+const letters = await Bun.file(resolve(brand, 'letters.svg')).text();
+const drawn = {
+  'mark.svg': mark(96),
+  'mark-48.svg': mark(48, { width: 18 }),
+  'mark-32.svg': mark(32, { width: 22 }),
+  'touch-icon.svg': mark(180, { square: true }),
+  'lockup.svg': lockup(letters, '#1d1c1b'),
+  'lockup-dark.svg': lockup(letters, '#ebe9e6'),
+  'images/parts/social.svg': social(),
+  'images/parts/marquee.svg': marquee(),
+  'images/parts/tile.svg': tile(),
+};
+for (const [file, picture] of Object.entries(drawn)) await Bun.write(resolve(brand, file), picture);
+
+/** The stylesheets that have the frame of a notice in them, first for light and then for dark. */
+for (const file of [
+  'src/ui/style.css',
+  'site/src/styles/style.css',
+  'custom_components/mind_the_meeting/join.html',
+]) {
+  const path = resolve(root, file);
+  const frames = [PAINT.light, PAINT.dark].map(
+    ({ line }) => `url("data:image/svg+xml,${framePicture(line).replaceAll('#', '%23')}")`,
+  );
+  const text = await Bun.file(path).text();
+  await Bun.write(
+    path,
+    text.replace(/(?<=--frame: )url\("[^"]*"\)/g, () => frames.shift()!),
+  );
+}
+
+// ---- Pictures of them ------------------------------------------------------------------------------------------------
 
 /** `edge` is empty room on each side: the store wants 96 pixels of icon in 128. */
 const icons = [
@@ -23,8 +61,8 @@ const icons = [
 ];
 
 const pictures = [
-  { file: 'docs/store/tile-440x280.png', from: 'tile.html', width: 440, height: 280 },
-  { file: 'docs/store/marquee-1400x560.png', from: 'marquee.html', width: 1400, height: 560 },
+  { file: 'docs/store/tile-440x280.png', from: 'parts/tile.svg', width: 440, height: 280 },
+  { file: 'docs/store/marquee-1400x560.png', from: 'parts/marquee.svg', width: 1400, height: 560 },
   ...(await readdir(resolve(brand, 'images')))
     .filter((name) => /^social.*\.html$/.test(name))
     .map((from) => ({
@@ -39,13 +77,14 @@ const pictures = [
 const screens = ['popup', 'start', 'connect', 'sensors', 'automation'];
 
 /** Used as they are. */
-const copies = {
-  'brand/mark.svg': 'site/public/mark.svg',
-  'brand/mark-32.svg': 'site/public/favicon.svg',
-  'brand/lockup.svg': 'site/public/lockup.svg',
-  'brand/lockup-dark.svg': 'site/public/lockup-dark.svg',
-  'site/public/social.png': 'docs/images/social.png',
-};
+const copies = [
+  ['brand/mark.svg', 'static/mark.svg'],
+  ['brand/mark.svg', 'site/public/mark.svg'],
+  ['brand/mark-32.svg', 'site/public/favicon.svg'],
+  ['brand/lockup.svg', 'site/public/lockup.svg'],
+  ['brand/lockup-dark.svg', 'site/public/lockup-dark.svg'],
+  ['site/public/social.png', 'docs/images/social.png'],
+] as const;
 
 const browser = await chromium.launch();
 
@@ -83,5 +122,4 @@ for (const [index, name] of screens.entries()) {
 }
 
 await browser.close();
-for (const [from, to] of Object.entries(copies))
-  await copyFile(resolve(root, from), resolve(root, to));
+for (const [from, to] of copies) await copyFile(resolve(root, from), resolve(root, to));

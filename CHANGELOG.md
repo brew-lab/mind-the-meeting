@@ -6,6 +6,8 @@ What's new in Mind the Meeting. The extension and the Home Assistant integration
 
 ## Unreleased
 
+- A new look, and a lamp as the icon. In the extension's window, a camera or microphone that is on in a call now has a red light behind it. Everything works as before.
+
 ## 0.5.0 (2027-01-01)
 
 - The browser extension is now in the Chrome Web Store. If you loaded it by hand, remove yours, add that one and connect it again with the same name. Your sensors stay.

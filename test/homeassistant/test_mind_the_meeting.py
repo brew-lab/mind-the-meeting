@@ -938,7 +938,7 @@ async def test_the_page_allows_only_itself(hass, hass_client_no_auth, code):
     assert code not in page
     policy = response.headers["Content-Security-Policy"]
     assert re.fullmatch(
-        r"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
+        r"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; img-src data:; "
         r"script-src 'sha256-[\w+/]{43}='; style-src 'sha256-[\w+/]{43}='",
         policy,
     )

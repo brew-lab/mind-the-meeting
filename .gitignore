@@ -13,3 +13,4 @@ __pycache__/
 .DS_Store
 *.log
 *:Zone.Identifier
+brand/images/parts/

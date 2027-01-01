@@ -24,6 +24,7 @@ that, for everyone in the household. Nothing else is needed: no desktop app, no 
 | `src/background/`                    | Merges tabs, sends to Home Assistant, heartbeat, badge               |
 | `src/diagnostics/`                   | Off by default: page hook, recorder                                  |
 | `src/ui/`                            | Popup, starting and settings page, connect window, guided check      |
+| `brand/`                             | What the icons and pictures are drawn from                           |
 | `static/`                            | Pictures, font and symbols, with the licences of the last two        |
 | `custom_components/mind_the_meeting` | The Home Assistant integration                                       |
 | `homeassistant/`                     | What to do in Home Assistant, and a blueprint for a light            |
@@ -242,18 +243,27 @@ ends by itself after an hour, by an alarm, and when the browser restarts.
 
 ## The look
 
-Every page is a notice that somebody hung on a door. The black rule goes around the one thing to read, and there is one notice
-on a page. Sizes and states are those of Material 3. The colours are our own, so that nobody takes this for something by Google.
+Things are drawn with grey lines that look cut by hand. When something is on, there is a red light behind it, and the lines change
+colour where they cross the light. That is the whole idea, and the icon, the pages, the website and the pictures for the store all
+use it.
 
+Every page is a notice that somebody hung on a door. Such a line goes around the one thing to read, and there is one notice on a page.
+Sizes and states are those of Material 3. The colours are our own, so that nobody takes this for something by Google.
+
+- **Drawings.** `brand/things.ts` says what there is: the lamp, the camera, the microphone, the door, the sign. `brand/draw.ts` cuts the
+  lines and the light, and the same numbers always give the same line. The build puts the drawings into the popup as `#thing-`, and the
+  website takes them from the same file. `bun scripts/images.ts` makes the icons and pictures, and writes the line around a notice into
+  the three stylesheets as `--frame`. After a change in `brand/`, run it. Only `brand/mark-16.svg` is drawn by hand, because at 16
+  pixels each of them counts.
 - **Tokens.** All colours are custom properties in `src/ui/style.css`, each with its value for light and dark. So are the styles
   of letters and most corners. The invitation's page may load nothing, so `join.html` repeats the tokens, parts and symbols that it
-  uses, with the system's font. A unit test compares the two.
-- **Red** means one thing: a camera or microphone that is on in a call. Not an error, and not a setting in the lobby. Something to
-  act on is brass, with an icon and heavier letters, and so is the `!` on the toolbar button.
-- **The two windows** in the popup are lit by a red leaf that slides in. It moves only when something changes while the popup is
-  open, and not for people who have turned movement off. Screen readers get the word from an element of its own, because both
-  sides are in the page while the leaf slides. `unknown` must never look like off, so it differs in outline, pattern, icon and
-  word.
+  uses, with the system's font. Its line around the notice is a picture inside the stylesheet, which is why its policy has
+  `img-src data:`. Unit tests compare the pages, the website and the brand.
+- **The red light** means one thing: a camera or microphone that is on in a call, or the lamp that says so. Not an error, and not a
+  setting in the lobby. Something to act on is brass, with an icon and heavier letters, and so is the `!` on the toolbar button.
+- **The camera and the microphone** in the popup have a drawing for each state. On in a call has the light, off is crossed out, and in
+  the lobby there is no light yet. `unknown` must never look like off, so its lines are in pieces. The word below always says the same
+  as the drawing. The light only moves when something changes while the popup is open, and not for people who have turned movement off.
 - **Font.** Google Sans Flex, under the SIL Open Font License, in `static/fonts/`. It is cut down to weights 400 to 700 and to
   Latin letters, and every other script gets the system's font. Its ligatures are left out, because some of them draw Google's
   logo.
